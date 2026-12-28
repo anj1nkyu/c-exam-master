@@ -1,0 +1,1446 @@
+// =========================================================================
+// ⭐ 시험 직전 교수님 족보 (12/30 전날 교수님이 짚어주신 문제를 여기에 바로 추가!)
+// =========================================================================
+window.PROFESSOR_HINTS = [
+  // 예시 형식 (12/30에 자료 주시면 여기에 자동으로 채워 넣습니다!):
+  // {
+  //   id: 'prof_1',
+  //   cats: ['prof', 'weak'],
+  //   source: '시험 전날 족보 #1',
+  //   title: '교수님 예상 문제',
+  //   code: `...`,
+  //   answer: '...',
+  //   hint: '...',
+  //   trace: ['...']
+  // }
+];
+
+// =========================================================================
+// 🖥️ 1~5장 출력값 예측 문제 은행 (총 54문제 — PDF 실제 예제 + 필기 약점 변형)
+// =========================================================================
+window.TRACE_QUESTIONS = [
+  // -------------------- 1~2장 왕초보 기초 --------------------
+  {
+    id: 'q01',
+    cats: ['basic', 'ch14'],
+    source: '2장 p.17 예제',
+    title: '줄바꿈(\\n)이 없을 때의 출력',
+    code: `#include <stdio.h>
+int main(void) {
+    printf("Hello");
+    printf("C");
+    return 0;
+}`,
+    answer: 'HelloC',
+    hint: '💡 printf는 자동으로 줄을 바꿔주지 않아요! \\n(엔터키)이 없으면 글자가 바로 옆에 딱 붙어서 출력됩니다.',
+    trace: [
+      '3행: "Hello" 출력 (줄바꿈 없음, 커서가 o 바로 뒤에 멈춤)',
+      '4행: "C"를 바로 이어서 출력 → 최종 결과: HelloC'
+    ]
+  },
+  {
+    id: 'q02',
+    cats: ['basic', 'ch14'],
+    source: '2장 p.19–20 예제',
+    title: '제어문자 \\n 줄바꿈 출력',
+    code: `#include <stdio.h>
+int main(void) {
+    printf("Hello World!\\n");
+    printf("Kim ChulSoo\\n");
+    return 0;
+}`,
+    answer: 'Hello World!\nKim ChulSoo',
+    fastAnswer: 'Hello World! / Kim ChulSoo',
+    hint: '💡 \\n은 키보드 엔터(줄바꿈) 역할을 하는 제어문자입니다. 두 줄로 나뉘어 출력돼요!',
+    trace: [
+      '3행: "Hello World!" 출력 후 \\n으로 다음 줄로 이동',
+      '4행: "Kim ChulSoo" 출력 후 줄바꿈'
+    ]
+  },
+  {
+    id: 'q03',
+    cats: ['basic', 'ch14'],
+    source: '2장 p.26 예제',
+    title: '변수 선언, 대입(=), %d 빈칸 채우기',
+    code: `#include <stdio.h>
+int main(void) {
+    int x = 100, y = 200;
+    int sum = x + y;
+    printf("합=%d", sum);
+    return 0;
+}`,
+    answer: '합=300',
+    fastAnswer: '300',
+    hint: '💡 %d는 "뒤에 있는 정수 변수(sum) 값을 여기에 끼워 넣어!"라는 빈칸 도장입니다.',
+    trace: [
+      '3행: 상자 x=100, y=200 생성',
+      '4행: +가 =보다 우선순위가 높으므로 100+200=300 계산 후 sum에 저장',
+      '5행: %d 자리에 300이 들어가 "합=300" 출력'
+    ]
+  },
+  {
+    id: 'q04',
+    cats: ['basic', 'ch14'],
+    source: '2장 p.39–40 예제',
+    title: 'scanf 입력받아 두 수 더하기 (&의 역할)',
+    inputGiven: '10 25',
+    code: `#include <stdio.h>
+int main(void) {
+    int x, y;
+    scanf("%d %d", &x, &y);
+    printf("%d", x + y);
+    return 0;
+}`,
+    answer: '35',
+    hint: '💡 scanf는 키보드 입력을 공백으로 끊어 &x(x의 집 주소), &y(y의 집 주소) 상자에 배달합니다!',
+    trace: [
+      '4행: 입력 "10 25"가 각각 x=10, y=25로 저장됨',
+      '5행: x + y = 35가 %d 자리에 출력됨'
+    ]
+  },
+  {
+    id: 'q05',
+    cats: ['basic', 'ch14', 'weak'],
+    source: '2장 p.55–56 Lab 사칙연산',
+    title: '정수 나눗셈 함정 (100 / 200)',
+    inputGiven: '100 200',
+    code: `#include <stdio.h>
+int main(void) {
+    int x, y;
+    scanf("%d %d", &x, &y);
+    printf("%d %d %d", x + y, x - y, x / y);
+    return 0;
+}`,
+    answer: '300 -100 0',
+    hint: '💡 정수 / 정수는 소수점을 싹둑 버립니다! 100 / 200은 0.5가 아니라 0이 됩니다.',
+    trace: [
+      '4행: x=100, y=200 저장',
+      '5행: x+y = 300, x-y = -100',
+      '5행: x/y = 100/200 = 0.5 → 정수 나눗셈이므로 소수점 버림 → 0',
+      '최종 출력: 300 -100 0'
+    ]
+  },
+  {
+    id: 'q06',
+    cats: ['basic', 'ch14'],
+    source: '2장 p.58 Mini Project 변형',
+    title: '하나의 변수(sum)에 값 누적하기',
+    code: `#include <stdio.h>
+int main(void) {
+    int sum = 0;
+    sum = sum + 100;
+    sum = sum + 50 * 2;
+    printf("%d", sum);
+    return 0;
+}`,
+    answer: '200',
+    hint: '💡 C언어에서 =는 "오른쪽 계산 결과를 왼쪽 상자에 덮어써라"입니다. 곱셈(*)이 덧셈(+)보다 먼저!',
+    trace: [
+      '3행: sum = 0',
+      '4행: sum = 0 + 100 → 100',
+      '5행: 50 * 2 = 100 먼저 계산 → sum = 100 + 100 = 200',
+      '6행: 200 출력'
+    ]
+  },
+
+  // -------------------- 3장 변수와 자료형 --------------------
+  {
+    id: 'q07',
+    cats: ['basic', 'ch14'],
+    source: '3장 p.17 예제',
+    title: 'sizeof 연산자 (Visual Studio 기준)',
+    code: `#include <stdio.h>
+int main(void) {
+    printf("%d %d %d %d",
+        (int)sizeof(char), (int)sizeof(short),
+        (int)sizeof(int), (int)sizeof(double));
+    return 0;
+}`,
+    answer: '1 2 4 8',
+    hint: '💡 3장 p.14 별표 암기! char=1, short=2, int=4, double=8 바이트!',
+    trace: [
+      'sizeof(char) = 1 byte',
+      'sizeof(short) = 2 byte',
+      'sizeof(int) = 4 byte',
+      'sizeof(double) = 8 byte → 출력: 1 2 4 8'
+    ]
+  },
+  {
+    id: 'q08',
+    cats: ['weak', 'ch14'],
+    source: '3장 p.25 예제',
+    title: 'short형 오버플로우 (순환 원리)',
+    code: `#include <stdio.h>
+int main(void) {
+    short s = 32767;
+    s = s + 1;
+    printf("%d", s);
+    return 0;
+}`,
+    answer: '-32768',
+    hint: '💡 short(2바이트)의 최댓값은 32767! 여기에 1을 더하면 시계처럼 한 바퀴 돌아 최솟값 -32768이 됩니다.',
+    trace: [
+      '3행: short 범위는 -32768 ~ 32767. s에 최댓값 32767 저장',
+      '4행: 32767 + 1 → 오버플로우 발생! 최솟값 -32768로 순환',
+      '5행: -32768 출력'
+    ]
+  },
+  {
+    id: 'q09',
+    cats: ['weak', 'ch14'],
+    source: '3장 p.30 필기 질문 ("#이 붙는 이유는?")',
+    title: '10진수, 16진수(%#x), 8진수(%#o) 출력',
+    code: `#include <stdio.h>
+int main(void) {
+    printf("%d %#x %#o", 128, 128, 128);
+    return 0;
+}`,
+    answer: '128 0x80 0200',
+    hint: '💡 # 플래그는 진법 접두사(16진수 0x, 8진수 0)를 앞에 자동으로 붙여줍니다! 128 = 8×16 = 0x80, 128 = 2×64 = 0200.',
+    trace: [
+      '%d → 10진수 128',
+      '%#x → 128을 16진수로 변환(80) + # 때문에 앞에 0x 붙임 → 0x80',
+      '%#o → 128을 8진수로 변환(200) + # 때문에 앞에 0 붙임 → 0200',
+      '최종 출력: 128 0x80 0200'
+    ]
+  },
+  {
+    id: 'q10',
+    cats: ['basic', 'ch14'],
+    source: '3장 p.37 Lab',
+    title: '임시 변수 tmp를 이용한 값 교환 (Swap)',
+    code: `#include <stdio.h>
+int main(void) {
+    int a = 10, b = 20, tmp;
+    tmp = a;
+    a = b;
+    b = tmp;
+    printf("%d %d", a, b);
+    return 0;
+}`,
+    answer: '20 10',
+    hint: '💡 컵 2개(콜라, 사이다)를 바꾸려면 빈 컵(tmp)이 하나 필요하죠!',
+    trace: [
+      '3행: a=10, b=20',
+      '4행: tmp = 10 (a 백업)',
+      '5행: a = 20 (b 값을 a에 덮어씀)',
+      '6행: b = 10 (백업해둔 tmp를 b에 넣음)',
+      '7행: 20 10 출력'
+    ]
+  },
+  {
+    id: 'q11',
+    cats: ['weak', 'ch14'],
+    source: '3장 p.41 & p.43 필기 ("이래도 버림")',
+    title: '실수를 정수 변수에 대입할 때 (버림 vs 반올림)',
+    code: `#include <stdio.h>
+int main(void) {
+    float f = 12.7;
+    int a = f;
+    printf("%d", a);
+    return 0;
+}`,
+    answer: '12',
+    hint: '💡 정수 상자(int)에 실수를 넣으면 반올림(13)이 아니라 소수점 아래를 무조건 버립니다!',
+    trace: [
+      '3행: f = 12.7',
+      '4행: int형 변수 a에 12.7 대입 → 소수점 .7 버림(truncation) → a = 12',
+      '5행: 12 출력'
+    ]
+  },
+  {
+    id: 'q12',
+    cats: ['basic', 'ch14'],
+    source: '3장 p.44 필기 (%.2lf 반올림)',
+    title: '%.2lf 소수점 둘째 자리 반올림 출력',
+    code: `#include <stdio.h>
+int main(void) {
+    double x = 3.146;
+    printf("%.2lf", x);
+    return 0;
+}`,
+    answer: '3.15',
+    hint: '💡 int 대입은 버림이지만, printf의 %.2lf 출력은 셋째 자리에서 반올림해 둘째 자리까지 보여줍니다!',
+    trace: [
+      '3행: x = 3.146',
+      '4행: %.2lf는 소수점 둘째 자리까지 반올림 → 3.15 출력'
+    ]
+  },
+  {
+    id: 'q13',
+    cats: ['weak', 'basic', 'ch14'],
+    source: '3장 p.53–54 Quiz & 예제',
+    title: '숫자 1 vs 문자 \'1\', 그리고 아스키코드(%c vs %d)',
+    code: `#include <stdio.h>
+int main(void) {
+    char c = 'A';
+    printf("%c %d %c", c, c, c + 1);
+    return 0;
+}`,
+    answer: 'A 65 B',
+    hint: '💡 아스키코드 필수 암기: \'A\'=65, \'a\'=97, \'0\'=48! %c는 문자로, %d는 아스키 번호로 출력합니다.',
+    trace: [
+      '3행: c에 문자 \'A\'(내부 값 65) 저장',
+      '4행: %c → A, %d → 65, c+1은 66이므로 %c로 출력하면 B',
+      '최종 출력: A 65 B'
+    ]
+  },
+  {
+    id: 'q14',
+    cats: ['weak', 'ch14'],
+    source: '3장 p.53 Quiz 변형',
+    title: '문자 \'1\'과 정수 1의 차이',
+    code: `#include <stdio.h>
+int main(void) {
+    int a = 1;
+    char b = '1';
+    printf("%d %d", a, b);
+    return 0;
+}`,
+    answer: '1 49',
+    hint: '💡 \'0\'의 아스키코드가 48이므로 \'1\'은 49입니다! %d로 출력하면 아스키 번호가 찍혀요.',
+    trace: [
+      '3행: a = 정수 1',
+      '4행: b = 문자 \'1\' (아스키코드 48 + 1 = 49)',
+      '5행: 1 49 출력'
+    ]
+  },
+
+  // -------------------- 4장 수식과 연산자 (핵심 필출!) --------------------
+  {
+    id: 'q15',
+    cats: ['basic', 'ch14'],
+    source: '4장 p.9 예제',
+    title: '정수 산술 연산과 %% 출력',
+    code: `#include <stdio.h>
+int main(void) {
+    int x = 7, y = 4;
+    printf("%d %d %d", x / y, x % y, x * y);
+    return 0;
+}`,
+    answer: '1 3 28',
+    hint: '💡 7을 4로 나누면 몫은 1, 나머지는 3! (정수 나눗셈은 소수점 버림)',
+    trace: [
+      'x / y = 7 / 4 = 1 (몫)',
+      'x % y = 7 % 4 = 3 (나머지)',
+      'x * y = 7 * 4 = 28 → 출력: 1 3 28'
+    ]
+  },
+  {
+    id: 'q16',
+    cats: ['ch14'],
+    source: '4장 p.13 예제 (초→분/초)',
+    title: '나머지 연산자로 초를 분과 초로 변환',
+    inputGiven: '130',
+    code: `#include <stdio.h>
+#define SEC_PER_MIN 60
+int main(void) {
+    int sec, min, rem;
+    scanf("%d", &sec);
+    min = sec / SEC_PER_MIN;
+    rem = sec % SEC_PER_MIN;
+    printf("%d분 %d초", min, rem);
+    return 0;
+}`,
+    answer: '2분 10초',
+    fastAnswer: '2 10',
+    hint: '💡 130초를 60으로 나눈 몫(/)이 분, 나머지(%)가 남는 초입니다.',
+    trace: [
+      '5행: sec = 130',
+      '6행: min = 130 / 60 = 2',
+      '7행: rem = 130 % 60 = 10',
+      '8행: "2분 10초" 출력'
+    ]
+  },
+  {
+    id: 'q17',
+    cats: ['weak', 'ch14'],
+    source: '4장 p.17 예제 ("상당히 중요" 빨간펜!)',
+    title: '전위(++x) vs 후위(x++) 증감 연산자 핵심 예제',
+    code: `#include <stdio.h>
+int main(void) {
+    int x = 1, y;
+    y = ++x;
+    printf("%d %d\\n", x, y);
+    y = x++;
+    printf("%d %d", x, y);
+    return 0;
+}`,
+    answer: '2 2\n3 2',
+    fastAnswer: '2 2 / 3 2',
+    hint: '💡 ++x는 "먼저 1 올리고 대입!", x++는 "지금 값 먼저 대입하고 나중에 1 올림!"',
+    trace: [
+      '3행: x=1',
+      '4행: y = ++x → x를 먼저 2로 올린 뒤 y에 2 대입 (x=2, y=2)',
+      '5행: 첫 줄 출력 → 2 2',
+      '6행: y = x++ → 현재 x값 2를 먼저 y에 대입한 뒤, x를 3으로 증가 (x=3, y=2)',
+      '7행: 둘째 줄 출력 → 3 2'
+    ]
+  },
+  {
+    id: 'q18',
+    cats: ['weak', 'ch14'],
+    source: '4장 p.16–17 약점 변형 #1',
+    title: '후위 증감(-- / ++) 연속 추적',
+    code: `#include <stdio.h>
+int main(void) {
+    int a = 5, b;
+    b = a--;
+    printf("%d %d\\n", a, b);
+    b = --a;
+    printf("%d %d", a, b);
+    return 0;
+}`,
+    answer: '4 5\n3 3',
+    fastAnswer: '4 5 / 3 3',
+    hint: '💡 a--는 지금 a(5)를 먼저 b에 주고 나중에 1 빼기! --a는 먼저 1 빼고 대입!',
+    trace: [
+      '3행: a=5',
+      '4행: b = a-- → b에 5 먼저 대입, 그다음 a가 4로 감소 (a=4, b=5)',
+      '5행: 출력 → 4 5',
+      '6행: b = --a → a를 먼저 3으로 감소, 그다음 b에 3 대입 (a=3, b=3)',
+      '7행: 출력 → 3 3'
+    ]
+  },
+  {
+    id: 'q19',
+    cats: ['weak', 'ch14'],
+    source: '4장 p.16–17 약점 변형 #2',
+    title: 'printf 안에서 전위/후위 증감',
+    code: `#include <stdio.h>
+int main(void) {
+    int x = 10;
+    printf("%d\\n", x++);
+    printf("%d\\n", ++x);
+    printf("%d", x);
+    return 0;
+}`,
+    answer: '10\n12\n12',
+    fastAnswer: '10 / 12 / 12',
+    hint: '💡 첫 printf는 x(10)를 먼저 찍고 나서 x를 11로 올립니다! 그다음 ++x는 11을 12로 올리고 찍어요.',
+    trace: [
+      '3행: x=10',
+      '4행: x++ → 10을 먼저 출력한 뒤 x가 11이 됨',
+      '5행: ++x → x를 12로 먼저 올린 뒤 12 출력',
+      '6행: 현재 x값 12 출력'
+    ]
+  },
+  {
+    id: 'q20',
+    cats: ['ch14'],
+    source: '4장 p.18–19 Lab (근무 일수)',
+    title: '일수를 년 / 주 / 일로 나누기',
+    code: `#include <stdio.h>
+int main(void) {
+    int days = 389;
+    int y = days / 365;
+    int w = (days % 365) / 7;
+    int d = (days % 365) % 7;
+    printf("%d %d %d", y, w, d);
+    return 0;
+}`,
+    answer: '1 3 3',
+    hint: '💡 389 - 365 = 24일이 남고, 24일을 7로 나누면 몫 3주, 나머지 3일!',
+    trace: [
+      '4행: y = 389 / 365 = 1',
+      '5행: days % 365 = 24 → w = 24 / 7 = 3',
+      '6행: d = 24 % 7 = 3',
+      '7행: 1 3 3 출력'
+    ]
+  },
+  {
+    id: 'q21',
+    cats: ['ch14'],
+    source: '4장 p.20–21 Lab (자동 판매기)',
+    title: '거스름돈 동전 개수 계산',
+    code: `#include <stdio.h>
+int main(void) {
+    int change = 730;
+    int c100 = change / 100;
+    change = change % 100;
+    int c10 = change / 10;
+    printf("%d %d", c100, c10);
+    return 0;
+}`,
+    answer: '7 3',
+    hint: '💡 730원에서 100원짜리 7개를 빼고 남은 30원(change % 100)을 10으로 나눕니다.',
+    trace: [
+      '4행: c100 = 730 / 100 = 7',
+      '5행: change = 730 % 100 = 30',
+      '6행: c10 = 30 / 10 = 3',
+      '7행: 7 3 출력'
+    ]
+  },
+  {
+    id: 'q22',
+    cats: ['weak', 'ch14'],
+    source: '4장 p.25 & p.50 예제 (우결합)',
+    title: '연속 대입 연산자 (오른쪽 → 왼쪽 우결합)',
+    code: `#include <stdio.h>
+int main(void) {
+    int a, b, c;
+    c = (b = (a = 3)) + 2;
+    printf("%d %d %d", a, b, c);
+    return 0;
+}`,
+    answer: '3 3 5',
+    hint: '💡 대입 연산자(=)는 오른쪽에서 왼쪽으로 진행(우결합)하며, 대입한 값 자체가 수식의 결과가 됩니다!',
+    trace: [
+      '4행: 가장 안쪽 a = 3 → 결과 3',
+      '4행: b = 3 → 결과 3',
+      '4행: c = 3 + 2 = 5',
+      '5행: 3 3 5 출력'
+    ]
+  },
+  {
+    id: 'q23',
+    cats: ['weak', 'ch14'],
+    source: '4장 p.27–28 Quiz & 예제',
+    title: '복합 대입 연산자 괄호 함정 (x *= y + 1)',
+    code: `#include <stdio.h>
+int main(void) {
+    int x = 10, y = 2;
+    x *= y + 1;
+    printf("%d", x);
+    return 0;
+}`,
+    answer: '30',
+    hint: '💡 x *= y + 1 은 x = x * y + 1(21)이 아닙니다! 우변 전체에 괄호를 친 x = x * (y + 1)입니다!',
+    trace: [
+      '3행: x=10, y=2',
+      '4행: x *= y + 1 → x = x * (y + 1) = 10 * 3 = 30',
+      '5행: 30 출력'
+    ]
+  },
+  {
+    id: 'q24',
+    cats: ['weak', 'ch14'],
+    source: '4장 p.33 중간 점검 ("시험에 나오는 유형" 빨간펜!)',
+    title: '관계 연산자와 산술 연산자 혼합 수식',
+    code: `#include <stdio.h>
+int main(void) {
+    printf("%d %d %d",
+        (3 >= 2) + 5,
+        (2 == 3) + 10,
+        (5 != 4) * 3);
+    return 0;
+}`,
+    answer: '6 10 3',
+    hint: '💡 C언어에서 관계 연산자의 결과는 참이면 숫자 1, 거짓이면 숫자 0입니다! 괄호 안부터 1 또는 0으로 바꿔 계산하세요.',
+    trace: [
+      '(3 >= 2)는 참(1) → 1 + 5 = 6',
+      '(2 == 3)는 거짓(0) → 0 + 10 = 10',
+      '(5 != 4)는 참(1) → 1 * 3 = 3',
+      '최종 출력: 6 10 3'
+    ]
+  },
+  {
+    id: 'q25',
+    cats: ['weak', 'ch14'],
+    source: '4장 p.33 변형 (괄호 없을 때 우선순위!)',
+    title: '관계 연산자 vs 산술 연산자 우선순위 (괄호 없음)',
+    code: `#include <stdio.h>
+int main(void) {
+    printf("%d %d", 3 >= 2 + 5, 3 + 2 == 5);
+    return 0;
+}`,
+    answer: '0 1',
+    hint: '💡 산술 연산자(+)가 관계 연산자(>=, ==)보다 우선순위가 높습니다! 2+5와 3+2를 먼저 계산하세요.',
+    trace: [
+      '3 >= 2 + 5 → 산술 먼저! 3 >= 7 → 거짓(0)',
+      '3 + 2 == 5 → 산술 먼저! 5 == 5 → 참(1)',
+      '최종 출력: 0 1'
+    ]
+  },
+  {
+    id: 'q26',
+    cats: ['ch14'],
+    source: '4장 p.36–40 예제 (비트 논리 연산자)',
+    title: '비트 연산자 &, |, ^ 계산 (9와 10)',
+    code: `#include <stdio.h>
+int main(void) {
+    int x = 9, y = 10; // 9=1001(2), 10=1010(2)
+    printf("%d %d %d", x & y, x | y, x ^ y);
+    return 0;
+}`,
+    answer: '8 11 3',
+    hint: '💡 2진수로 9=1001, 10=1010. &(둘다1)=1000(8), |(하나라도1)=1011(11), ^(다르면1)=0011(3)!',
+    trace: [
+      '9 = 1001₂, 10 = 1010₂',
+      'x & y = 1000₂ = 8',
+      'x | y = 1011₂ = 11',
+      'x ^ y = 0011₂ = 3 → 출력: 8 11 3'
+    ]
+  },
+  {
+    id: 'q27',
+    cats: ['weak', 'ch14'],
+    source: '4장 p.44 예제 (비트 이동 연산자)',
+    title: '비트 시프트 << (2배) 와 >> (1/2배)',
+    code: `#include <stdio.h>
+int main(void) {
+    int x = 9;
+    printf("%d %d", x << 1, x >> 1);
+    return 0;
+}`,
+    answer: '18 4',
+    hint: '💡 << 1은 비트를 왼쪽으로 1칸 밀어 ×2 (9×2=18), >> 1은 오른쪽으로 1칸 밀어 ÷2 버림 (9÷2=4)!',
+    trace: [
+      '9 = 1001₂',
+      '9 << 1 = 10010₂ = 18 (×2)',
+      '9 >> 1 = 0100₂ = 4 (÷2, 마지막 1비트 탈락)',
+      '최종 출력: 18 4'
+    ]
+  },
+  {
+    id: 'q28',
+    cats: ['weak', 'ch14'],
+    source: '4장 p.49 예제 #1 (빨간 별표 ★!)',
+    title: '연산자 우선순위 & 좌결합 추적 (y = a % b / c + d * (e - f))',
+    code: `#include <stdio.h>
+int main(void) {
+    int a = 11, b = 4, c = 2, d = 3, e = 7, f = 5;
+    int y = a % b / c + d * (e - f);
+    printf("%d", y);
+    return 0;
+}`,
+    answer: '7',
+    hint: '💡 ① 괄호 (e-f) 먼저! ② %, /, *는 같은 순위이므로 왼쪽→오른쪽(좌결합) 순서로! ③ 마지막에 +!',
+    trace: [
+      '① 괄호: (e - f) = 7 - 5 = 2',
+      '② 좌결합 % 먼저: a % b = 11 % 4 = 3',
+      '③ 다음 /: 3 / c = 3 / 2 = 1 (정수 나눗셈 버림!)',
+      '④ 곱셈 *: d * 2 = 3 * 2 = 6',
+      '⑤ 덧셈 +: 1 + 6 = 7 → 출력: 7'
+    ]
+  },
+  {
+    id: 'q29',
+    cats: ['weak', 'ch14'],
+    source: '4장 p.50 예제 #2',
+    title: '괄호 유무에 따른 연산자 우선순위 차이',
+    code: `#include <stdio.h>
+int main(void) {
+    int a = 2, b = 3, c = 4, d = 2;
+    printf("%d %d", a + b * c / d, (a + b) * c / d);
+    return 0;
+}`,
+    answer: '8 10',
+    hint: '💡 첫 번째는 *와 /를 왼쪽부터 먼저 계산 후 +a, 두 번째는 (a+b)를 먼저 더한 뒤 *c/d!',
+    trace: [
+      'a + b * c / d → 3*4=12 → 12/2=6 → 2+6 = 8',
+      '(a + b) * c / d → (2+3)=5 → 5*4=20 → 20/2 = 10',
+      '최종 출력: 8 10'
+    ]
+  },
+  {
+    id: 'q30',
+    cats: ['weak', 'ch14'],
+    source: '4장 p.55 & p.57 예제 (필기 "이해 부족" 집중!)',
+    title: '명시적 형변환: 5 / 4 vs (double)5 / 4',
+    code: `#include <stdio.h>
+int main(void) {
+    double f1 = 5 / 4;
+    double f2 = (double)5 / 4;
+    printf("%.2lf %.2lf", f1, f2);
+    return 0;
+}`,
+    answer: '1.00 1.25',
+    hint: '💡 5/4는 정수끼리 먼저 나눠져 1이 된 후 double 1.00이 됩니다! (double)5/4는 5.0/4로 바뀌어 1.25!',
+    trace: [
+      '3행: 5 / 4 = 1 (정수 나눗셈 먼저!) → double f1에 들어가 1.00',
+      '4행: (double)5가 5.0이 된 뒤 5.0 / 4 → 4도 4.0으로 자동 승급 → 1.25',
+      '5행: 1.00 1.25 출력'
+    ]
+  },
+  {
+    id: 'q31',
+    cats: ['weak', 'ch14'],
+    source: '4장 p.57 예제 (형변환 괄호 핵심!)',
+    title: '명시적 형변환: (int)1.3 + (int)1.8 vs (int)(1.3 + 1.8)',
+    code: `#include <stdio.h>
+int main(void) {
+    int a = 1.3 + 1.8;
+    int b = (int)1.3 + (int)1.8;
+    printf("%d %d", a, b);
+    return 0;
+}`,
+    answer: '3 2',
+    hint: '💡 1.3 + 1.8은 먼저 더해서 3.1이 된 뒤 int로 버림(3)! (int)1.3 + (int)1.8은 각각 먼저 버려서 1 + 1 = 2!',
+    trace: [
+      '3행: 1.3 + 1.8 = 3.1 → int a에 대입 시 버림 → 3',
+      '4행: (int)1.3 = 1, (int)1.8 = 1 → 1 + 1 = 2',
+      '5행: 3 2 출력'
+    ]
+  },
+  {
+    id: 'q32',
+    cats: ['weak', 'ch14'],
+    source: '4장 p.55 약점 변형 (괄호 위치 함정)',
+    title: '(double)(7 / 2) vs (double)7 / 2',
+    code: `#include <stdio.h>
+int main(void) {
+    printf("%.1lf %.1lf", (double)(7 / 2), (double)7 / 2);
+    return 0;
+}`,
+    answer: '3.0 3.5',
+    hint: '💡 괄호가 (7 / 2)를 먼저 묶으면 이미 정수 3이 된 뒤에 실수 3.0으로 바뀝니다! 소용없어요!',
+    trace: [
+      '(double)(7 / 2) → 괄호 안 7/2=3 먼저 계산 → (double)3 = 3.0',
+      '(double)7 / 2 → 단항 형변환이 /보다 우선! 7.0 / 2 = 3.5',
+      '최종 출력: 3.0 3.5'
+    ]
+  },
+  {
+    id: 'q33',
+    cats: ['weak', 'ch14'],
+    source: '4장 p.55 필기 메모 ((long)x + 1 vs (long)(x + 1))',
+    title: '형변환 단항 연산자 적용 범위 ((int)x + y)',
+    code: `#include <stdio.h>
+int main(void) {
+    double x = 2.9, y = 2.9;
+    printf("%.1lf %.1lf", (int)x + y, (double)((int)(x + y)));
+    return 0;
+}`,
+    answer: '4.9 5.0',
+    hint: '💡 (int)x + y에서 (int)는 바로 옆 x(2.9→2)에만 적용! 그다음 2 + 2.9 = 4.9로 자동 승급됩니다.',
+    trace: [
+      '(int)x + y → (int)2.9 = 2 → 2 + 2.9 = 4.9 (double로 자동 승급)',
+      '(int)(x + y) → 2.9 + 2.9 = 5.8 → (int)5.8 = 5 → 5.0',
+      '최종 출력: 4.9 5.0'
+    ]
+  },
+  {
+    id: 'q34',
+    cats: ['ch14'],
+    source: '4장 p.58–59 Lab (2차 함수)',
+    title: '실수 다항식 계산',
+    code: `#include <stdio.h>
+int main(void) {
+    double x = 2.0;
+    double y = 3.0 * x * x + 7.0 * x + 9.0;
+    printf("%.1lf", y);
+    return 0;
+}`,
+    answer: '35.0',
+    hint: '💡 x=2.0을 대입: 3×4 + 7×2 + 9 = 12 + 14 + 9!',
+    trace: [
+      '3.0 * 2.0 * 2.0 = 12.0',
+      '7.0 * 2.0 = 14.0',
+      '12.0 + 14.0 + 9.0 = 35.0 → 출력: 35.0'
+    ]
+  },
+
+  // -------------------- 5장 조건문 (필기 강조 & 킬러 함정!) --------------------
+  {
+    id: 'q35',
+    cats: ['ch5', 'basic'],
+    source: '5장 p.10 예제 #1 (영상/영하)',
+    title: '기본 if-else 후 조건문 바깥 문장 실행',
+    inputGiven: '-5',
+    code: `#include <stdio.h>
+int main(void) {
+    int temp;
+    scanf("%d", &temp);
+    if (temp > 0)
+        printf("영상\\n");
+    else
+        printf("영하\\n");
+    printf("온도=%d", temp);
+    return 0;
+}`,
+    answer: '영하\n온도=-5',
+    fastAnswer: '영하 / -5',
+    hint: '💡 if-else가 끝나면 그 아래 줄(온도=%d)은 조건과 상관없이 항상 실행됩니다!',
+    trace: [
+      '4행: temp = -5 입력',
+      '5행: (-5 > 0)은 거짓 → else로 이동',
+      '8행: "영하" 출력 후 줄바꿈',
+      '9행: 조건문 바깥 문장 실행 → "온도=-5" 출력'
+    ]
+  },
+  {
+    id: 'q36',
+    cats: ['weak', 'ch5'],
+    source: '5장 p.14 예제 #3 ("시험에서 로직 따라가며 출력 쓰기"!)',
+    title: '🚨 if-else 중괄호 {} 생략 함정 #1 (합격일 때)',
+    code: `#include <stdio.h>
+int main(void) {
+    int score = 80;
+    if (score >= 60)
+        printf("합격\\n");
+    else
+        printf("불합격\\n");
+        printf("재도전");
+    return 0;
+}`,
+    answer: '합격\n재도전',
+    fastAnswer: '합격 / 재도전',
+    hint: '💡 5장 p.14 필기 핵심! else 뒤에 중괄호 {}가 없으면 바로 아래 1줄("불합격")만 else에 종속되고, "재도전"은 무조건 출력됩니다!',
+    trace: [
+      '3행: score = 80',
+      '4행: (80 >= 60) 참 → 5행 "합격" 출력',
+      '6~7행: else 블록(중괄호 없으므로 7행 딱 1줄만!)은 건너뜀',
+      '8행: 들여쓰기가 돼 있어도 else 밖! 무조건 실행 → "재도전" 출력'
+    ]
+  },
+  {
+    id: 'q37',
+    cats: ['weak', 'ch5'],
+    source: '5장 p.14 약점 변형 (중괄호 있을 때 vs 없을 때)',
+    title: '🚨 if 중괄호 {} 생략 함정 #2 (조건 거짓일 때)',
+    code: `#include <stdio.h>
+int main(void) {
+    int x = 3;
+    if (x > 5)
+        printf("A\\n");
+        printf("B\\n");
+    printf("C");
+    return 0;
+}`,
+    answer: 'B\nC',
+    fastAnswer: 'B / C',
+    hint: '💡 if 뒤에 중괄호가 없으니 A만 if 소속! 조건이 거짓이라 A만 건너뛰고 B와 C는 둘 다 출력됩니다.',
+    trace: [
+      '4행: (3 > 5) 거짓 → 5행("A") 딱 1줄만 건너뜀',
+      '6행: if 바깥이므로 무조건 "B" 출력',
+      '7행: "C" 출력 → 최종: B (줄바꿈) C'
+    ]
+  },
+  {
+    id: 'q38',
+    cats: ['weak', 'ch5'],
+    source: '5장 p.8 필기 ("세미콜론 X")',
+    title: '🚨 if (조건); 세미콜론 함정!',
+    code: `#include <stdio.h>
+int main(void) {
+    int score = 40;
+    if (score >= 60);
+    {
+        printf("합격");
+    }
+    return 0;
+}`,
+    answer: '합격',
+    hint: '💡 if (score >= 60); 끝에 세미콜론이 붙으면 "조건 참일 때 아무것도 안 함"으로 if문이 끝나버려, 아래 { printf("합격"); }이 무조건 실행됩니다!',
+    trace: [
+      '4행: score >= 60은 거짓이지만, 끝의 ; 때문에 빈 문장으로 if문이 종료됨',
+      '5~7행: if와 무관한 일반 블록이므로 무조건 실행 → "합격" 출력'
+    ]
+  },
+  {
+    id: 'q39',
+    cats: ['weak', 'ch5'],
+    source: '5장 p.16–17 예제 (필기 공백 사각지대!)',
+    title: '조건(삼항) 연산자 ? : 출력 예측',
+    code: `#include <stdio.h>
+int main(void) {
+    int x = 15, y = 25;
+    int max = (x > y) ? x : y;
+    int min = (x < y) ? x : y;
+    printf("%d %d", max, min);
+    return 0;
+}`,
+    answer: '25 15',
+    hint: '💡 (조건) ? 참일때값 : 거짓일때값 ! 조건이 참이면 물음표(?) 뒤, 거짓이면 콜론(:) 뒤를 선택합니다.',
+    trace: [
+      '4행: (15 > 25) 거짓 → 콜론 뒤 y(25) 선택 → max = 25',
+      '5행: (15 < 25) 참 → 물음표 뒤 x(15) 선택 → min = 15',
+      '6행: 25 15 출력'
+    ]
+  },
+  {
+    id: 'q40',
+    cats: ['weak', 'ch5'],
+    source: '5장 p.18–22 논리 연산자 (&&, ||, !)',
+    title: '논리 연산자 &&, ||, ! 와 우선순위',
+    code: `#include <stdio.h>
+int main(void) {
+    int a = 1, b = 0, c = 1;
+    printf("%d %d %d", a && b, a || b, !b && c);
+    return 0;
+}`,
+    answer: '0 1 1',
+    hint: '💡 &&는 둘 다 참(1)이어야 1, ||는 하나만 참이어도 1, !는 참↔거짓 반전(!0 = 1)!',
+    trace: [
+      'a && b → 1 && 0 = 0',
+      'a || b → 1 || 0 = 1',
+      '!b && c → !가 &&보다 우선! (!0)=1 → 1 && 1 = 1',
+      '최종 출력: 0 1 1'
+    ]
+  },
+  {
+    id: 'q41',
+    cats: ['weak', 'ch5'],
+    source: '5장 p.18 필기 ("연산자 순위 외우기")',
+    title: '논리 연산자 우선순위: && 가 || 보다 높다!',
+    code: `#include <stdio.h>
+int main(void) {
+    int r = 1 || 0 && 0;
+    printf("%d", r);
+    return 0;
+}`,
+    answer: '1',
+    hint: '💡 &&가 ||보다 우선순위가 높습니다! 0 && 0을 먼저 계산해 0이 되고, 그다음 1 || 0 = 1!',
+    trace: [
+      '① && 먼저: 0 && 0 = 0',
+      '② || 나중: 1 || 0 = 1',
+      '③ 출력: 1'
+    ]
+  },
+  {
+    id: 'q42',
+    cats: ['ch5'],
+    source: '5장 p.23–24 Lab (윤년 판단)',
+    title: '윤년 판단 복합 논리식 추적',
+    inputGiven: '2000',
+    code: `#include <stdio.h>
+int main(void) {
+    int year;
+    scanf("%d", &year);
+    if ((year % 4 == 0 && year % 100 != 0) || year % 400 == 0)
+        printf("윤년");
+    else
+        printf("평년");
+    return 0;
+}`,
+    answer: '윤년',
+    hint: '💡 2000은 100의 배수라 왼쪽 &&는 거짓이지만, 400의 배수라서 오른쪽(year % 400 == 0)이 참! ||는 하나만 참이면 참!',
+    trace: [
+      'year = 2000',
+      '왼쪽: (2000%4==0 참) && (2000%100!=0 거짓) → 0(거짓)',
+      '오른쪽: (2000%400==0) → 1(참)',
+      '0 || 1 = 1(참) → "윤년" 출력'
+    ]
+  },
+  {
+    id: 'q43',
+    cats: ['ch5'],
+    source: '5장 p.23–24 Lab 변형 (1900년)',
+    title: '윤년 판단 함정 연도 (1900년)',
+    inputGiven: '1900',
+    code: `#include <stdio.h>
+int main(void) {
+    int year;
+    scanf("%d", &year);
+    if ((year % 4 == 0 && year % 100 != 0) || year % 400 == 0)
+        printf("윤년");
+    else
+        printf("평년");
+    return 0;
+}`,
+    answer: '평년',
+    hint: '💡 1900은 4의 배수지만 100의 배수이고, 400으로는 안 나누어 떨어집니다(1900 % 400 = 300)!',
+    trace: [
+      '왼쪽: (1900%4==0 참) && (1900%100!=0 거짓) → 0',
+      '오른쪽: (1900%400==0) → 300==0 거짓 → 0',
+      '0 || 0 = 0(거짓) → "평년" 출력'
+    ]
+  },
+  {
+    id: 'q44',
+    cats: ['weak', 'ch5'],
+    source: '5장 p.35 중간 점검 1번 (필기 "이건 뭐지?" 직접 해결!)',
+    title: '연속 if-else if 추적: n이 -1, 0, 5일 때 각각 출력',
+    code: `#include <stdio.h>
+int main(void) {
+    int arr[3] = {-1, 0, 5};
+    for (int i = 0; i < 3; i++) {
+        int n = arr[i];
+        if (n == 0) printf("A");
+        else if (n > 3) printf("B");
+        else printf("C");
+    }
+    return 0;
+}`,
+    answer: 'CAB',
+    hint: '💡 n=-1, n=0, n=5를 차례로 넣어 위에서부터 처음 참인 것 1개만 고르세요! (for문은 그냥 3번 반복한다는 뜻)',
+    trace: [
+      'n = -1: (==0 거짓) → (>3 거짓) → else 실행 → C',
+      'n = 0: (==0 참!) → A (아래 else if/else는 건너뜀)',
+      'n = 5: (==0 거짓) → (>3 참!) → B',
+      '차례로 이어 붙이면: CAB'
+    ]
+  },
+  {
+    id: 'q45',
+    cats: ['ch5'],
+    source: '5장 p.29–30 예제 (학점 부여)',
+    title: '연속 else if 경계값 추적 (80점)',
+    code: `#include <stdio.h>
+int main(void) {
+    int score = 80;
+    char grade;
+    if (score >= 90) grade = 'A';
+    else if (score >= 80) grade = 'B';
+    else if (score >= 70) grade = 'C';
+    else grade = 'F';
+    printf("%c", grade);
+    return 0;
+}`,
+    answer: 'B',
+    hint: '💡 else if는 위에서부터 검사해 처음 참인 블록 딱 하나만 실행하고 빠져나옵니다! 80 >= 70도 참이지만 이미 B에서 끝나요.',
+    trace: [
+      'score = 80',
+      '5행: (80 >= 90) 거짓',
+      '6행: (80 >= 80) 참! → grade = \'B\', 아래 else if는 검사 안 함',
+      '9행: B 출력'
+    ]
+  },
+  {
+    id: 'q46',
+    cats: ['weak', 'ch5'],
+    source: '5장 p.29 변형 (else if 대신 if만 나열했을 때!)',
+    title: '🚨 else if 대신 if를 여러 개 썼을 때 함정',
+    code: `#include <stdio.h>
+int main(void) {
+    int score = 95;
+    char grade = 'F';
+    if (score >= 90) grade = 'A';
+    if (score >= 80) grade = 'B';
+    if (score >= 70) grade = 'C';
+    printf("%c", grade);
+    return 0;
+}`,
+    answer: 'C',
+    hint: '💡 else가 없으면 3개의 if가 전부 독립적으로 실행됩니다! A → B → C로 계속 덮어씌워져요!',
+    trace: [
+      '5행: (95 >= 90) 참 → grade = \'A\'',
+      '6행: else가 없으므로 또 검사! (95 >= 80) 참 → grade = \'B\' 덮어쓰기',
+      '7행: 또 검사! (95 >= 70) 참 → grade = \'C\' 덮어쓰기',
+      '8행: 최종 C 출력!'
+    ]
+  },
+  {
+    id: 'q47',
+    cats: ['ch5'],
+    source: '5장 p.32 예제 (계산기)',
+    title: '문자 비교 (op == \'*\') 조건문 추적',
+    inputGiven: '6 * 7',
+    code: `#include <stdio.h>
+int main(void) {
+    int x, y;
+    char op;
+    scanf("%d %c %d", &x, &op, &y);
+    if (op == '+') printf("%d", x + y);
+    else if (op == '-') printf("%d", x - y);
+    else if (op == '*') printf("%d", x * y);
+    else printf("?");
+    return 0;
+}`,
+    answer: '42',
+    hint: '💡 입력 "6 * 7"이 x=6, op=\'*\'(작은따옴표 문자!), y=7로 들어갑니다.',
+    trace: [
+      '5행: x=6, op=\'*\', y=7',
+      '6~7행: \'+\', \'-\' 거짓',
+      '8행: op == \'*\' 참! → 6 * 7 = 42 출력'
+    ]
+  },
+  {
+    id: 'q48',
+    cats: ['ch5'],
+    source: '5장 p.33–34 Lab (세 수 중 가장 큰 수)',
+    title: '순차적 if 갱신으로 최댓값 찾기',
+    inputGiven: '15 40 25',
+    code: `#include <stdio.h>
+int main(void) {
+    int a, b, c, largest;
+    scanf("%d %d %d", &a, &b, &c);
+    largest = a;
+    if (largest < b) largest = b;
+    if (largest < c) largest = c;
+    printf("%d", largest);
+    return 0;
+}`,
+    answer: '40',
+    hint: '💡 일단 a를 1등(largest)으로 정해두고, b와 c를 차례로 비교해 더 크면 왕좌를 교체합니다!',
+    trace: [
+      '4행: a=15, b=40, c=25',
+      '5행: largest = 15',
+      '6행: (15 < 40) 참 → largest = 40',
+      '7행: (40 < 25) 거짓 → 그대로 40',
+      '8행: 40 출력'
+    ]
+  },
+  {
+    id: 'q49',
+    cats: ['weak', 'ch5'],
+    source: '5장 p.40 예제 (필기 공백 최다 함정!)',
+    title: '🚨 switch문 break 누락 (fall-through 폭포수 실행!)',
+    code: `#include <stdio.h>
+int main(void) {
+    int n = 1;
+    switch (n) {
+        case 0: printf("영"); break;
+        case 1: printf("하나");
+        case 2: printf("둘");
+        default: printf("많음");
+    }
+    return 0;
+}`,
+    answer: '하나둘많음',
+    hint: '💡 case 1에 break;가 없습니다! break를 만날 때까지 아래 case 2, default까지 줄줄이 전부 실행돼요!',
+    trace: [
+      '3행: n = 1 → case 1로 점프',
+      '6행: "하나" 출력 (break 없음 → 아래로 계속 떨어짐!)',
+      '7행: "둘" 출력 (break 없음 → 계속 떨어짐!)',
+      '8행: "많음" 출력 후 switch 종료 → 최종: 하나둘많음'
+    ]
+  },
+  {
+    id: 'q50',
+    cats: ['weak', 'ch5'],
+    source: '5장 p.40–41 변형 (중간에 break가 있을 때)',
+    title: '🚨 switch문 부분 break 누락 추적',
+    code: `#include <stdio.h>
+int main(void) {
+    int n = 1, sum = 0;
+    switch (n) {
+        case 1: sum += 10;
+        case 2: sum += 20; break;
+        case 3: sum += 30;
+        default: sum += 100;
+    }
+    printf("%d", sum);
+    return 0;
+}`,
+    answer: '30',
+    hint: '💡 case 1에는 break가 없어 case 2까지 실행되고, case 2 끝의 break에서 탈출합니다!',
+    trace: [
+      'case 1 점프 → sum = 0 + 10 = 10 (break 없음!)',
+      'case 2 실행 → sum = 10 + 20 = 30 → break 만나 탈출!',
+      'case 3, default는 실행 안 됨 → 출력: 30'
+    ]
+  },
+  {
+    id: 'q51',
+    cats: ['ch5'],
+    source: '5장 p.44–45 예제 (달의 일수 출력)',
+    title: 'switch 의도적 break 생략 (case 묶어 처리)',
+    inputGiven: '4',
+    code: `#include <stdio.h>
+int main(void) {
+    int month, days;
+    scanf("%d", &month);
+    switch (month) {
+        case 2: days = 28; break;
+        case 4:
+        case 6:
+        case 9:
+        case 11: days = 30; break;
+        default: days = 31; break;
+    }
+    printf("%d월=%d일", month, days);
+    return 0;
+}`,
+    answer: '4월=30일',
+    fastAnswer: '4 30',
+    hint: '💡 case 4, 6, 9, 11이 break 없이 묶여 있어 넷 중 어느 것이 와도 days = 30;을 실행하고 break로 나갑니다!',
+    trace: [
+      '4행: month = 4',
+      '7~10행: case 4 → 6 → 9 → 11로 내려가 days = 30; 실행 후 break',
+      '13행: %d 자리에 month(4), days(30) 들어가 "4월=30일" 출력'
+    ]
+  },
+  {
+    id: 'q52',
+    cats: ['weak', 'ch5'],
+    source: '5장 p.46–47 Lab ("시험볼 때 코드 읽고 출력 쓰기"!)',
+    title: '중첩 if-else 회원 가입 조건 검사 (케이스 1)',
+    inputGiven: '90 60 60',
+    code: `#include <stdio.h>
+int main(void) {
+    int math, phy, chem;
+    scanf("%d %d %d", &math, &phy, &chem);
+    if (math >= 50 && phy >= 50 && chem >= 50) {
+        if ((math + phy >= 150) || (math + chem >= 150))
+            printf("가입 가능");
+        else
+            printf("다음 기회에");
+    } else {
+        printf("과락");
+    }
+    return 0;
+}`,
+    answer: '가입 가능',
+    hint: '💡 바깥 if: 세 과목 모두 50점 이상인가? → 통과! 안쪽 if: (수학+물리>=150) 또는 (수학+화학>=150)?',
+    trace: [
+      '4행: math=90, phy=60, chem=60',
+      '5행(바깥 if): 90>=50 && 60>=50 && 60>=50 → 모두 참! 안쪽 진입',
+      '6행(안쪽 if): math+phy = 150 >= 150 (참!) → "가입 가능" 출력'
+    ]
+  },
+  {
+    id: 'q53',
+    cats: ['weak', 'ch5'],
+    source: '5장 p.46–47 Lab 변형 (과락 케이스)',
+    title: '중첩 if-else 회원 가입 조건 검사 (케이스 2)',
+    inputGiven: '100 100 40',
+    code: `#include <stdio.h>
+int main(void) {
+    int math, phy, chem;
+    scanf("%d %d %d", &math, &phy, &chem);
+    if (math >= 50 && phy >= 50 && chem >= 50) {
+        if ((math + phy >= 150) || (math + chem >= 150))
+            printf("가입 가능");
+        else
+            printf("다음 기회에");
+    } else {
+        printf("과락");
+    }
+    return 0;
+}`,
+    answer: '과락',
+    hint: '💡 수학+물리가 200점이어도 바깥 if(세 과목 모두 50 이상)에서 chem=40 때문에 탈락합니다!',
+    trace: [
+      '4행: math=100, phy=100, chem=40',
+      '5행(바깥 if): chem>=50이 거짓! &&는 하나라도 거짓이면 전체 거짓',
+      '10행(바깥 else): 안쪽 if는 아예 안 들어가고 바로 "과락" 출력'
+    ]
+  },
+  {
+    id: 'q54',
+    cats: ['ch5'],
+    source: '5장 p.48–49 Lab (온도별 날씨)',
+    title: '6구간 연속 else if 경계값 추적',
+    inputGiven: '20',
+    code: `#include <stdio.h>
+int main(void) {
+    int t;
+    scanf("%d", &t);
+    if (t < -10) printf("매우 추움");
+    else if (t < 0) printf("추움");
+    else if (t < 10) printf("쌀쌀");
+    else if (t < 20) printf("쾌적");
+    else if (t < 30) printf("더움");
+    else printf("폭염");
+    return 0;
+}`,
+    answer: '더움',
+    hint: '💡 부등호가 < (미만)인지 <= (이하)인지 꼼꼼히 보세요! 20 < 20은 거짓입니다!',
+    trace: [
+      '4행: t = 20',
+      '5~7행: -10, 0, 10 미만 모두 거짓',
+      '8행: (20 < 20)은 거짓! (등호 없음 주의)',
+      '9행: (20 < 30) 참! → "더움" 출력'
+    ]
+  },
+
+  // -------------------- 4~5장 고난도·고중요도 가중치 집중 추가 (10문제) --------------------
+  {
+    id: 'q55',
+    cats: ['weak', 'ch14'],
+    source: '4장 핵심 가중치 (전위/후위 + 산술 결합)',
+    title: '🔥 전위(++a)와 후위(b--)가 수식에 섞였을 때',
+    code: `#include <stdio.h>
+int main(void) {
+    int a = 3, b = 5;
+    int r = ++a + b--;
+    printf("%d %d %d", a, b, r);
+    return 0;
+}`,
+    answer: '4 4 9',
+    hint: '💡 ++a는 먼저 4로 올린 값(4)을 쓰고, b--는 지금 값(5)을 먼저 더한 뒤 나중에 b를 4로 줄입니다!',
+    trace: [
+      '++a → a가 먼저 4가 되고 수식에 4 사용',
+      'b-- → 수식에 현재 b(5)를 먼저 사용, 그 후 b가 4로 감소',
+      'r = 4 + 5 = 9',
+      '최종 출력: a=4, b=4, r=9 → 4 4 9'
+    ]
+  },
+  {
+    id: 'q56',
+    cats: ['weak', 'ch14'],
+    source: '4장 핵심 가중치 (연산자 우선순위 + 우결합)',
+    title: '🔥 대입 우결합 + 복합 대입 + 산술 우선순위',
+    code: `#include <stdio.h>
+int main(void) {
+    int a = 2, b = 3, c = 4;
+    a += b *= c - 1;
+    printf("%d %d", a, b);
+    return 0;
+}`,
+    answer: '11 9',
+    hint: '💡 복합 대입(+=, *=)도 우결합(오른쪽 → 왼쪽)! 먼저 b *= (c - 1)을 계산한 뒤 그 결과를 a에 더합니다.',
+    trace: [
+      '① 오른쪽부터: c - 1 = 3',
+      '② b *= 3 → b = 3 * 3 = 9 (결과값 9)',
+      '③ a += 9 → a = 2 + 9 = 11',
+      '④ 출력: 11 9'
+    ]
+  },
+  {
+    id: 'q57',
+    cats: ['weak', 'ch14'],
+    source: '4장 핵심 가중치 (관계 + 산술 + 논리 우선순위 총정리)',
+    title: '🔥 산술 > 관계 > 논리(&& > ||) 우선순위 종합',
+    code: `#include <stdio.h>
+int main(void) {
+    int a = 5, b = 3, c = 2;
+    printf("%d", a - b == c && b > 5 || c == 2);
+    return 0;
+}`,
+    answer: '1',
+    hint: '💡 우선순위: (-) 먼저 → (==, >) 관계 → (&&) 먼저 → (||) 마지막! 왼쪽 &&가 0이어도 오른쪽 c==2가 1이라 최종 1!',
+    trace: [
+      '① 산술: a - b = 2',
+      '② 관계: (2 == 2)→1, (3 > 5)→0, (2 == 2)→1',
+      '③ 논리 && 먼저: 1 && 0 = 0',
+      '④ 논리 || 나중: 0 || 1 = 1 → 출력: 1'
+    ]
+  },
+  {
+    id: 'q58',
+    cats: ['weak', 'ch14'],
+    source: '4장 핵심 가중치 (형변환 괄호 종합 함정)',
+    title: '🔥 명시적 형변환 3종 비교 (정수 나눗셈 vs 실수 나눗셈)',
+    code: `#include <stdio.h>
+int main(void) {
+    int a = 9, b = 2;
+    printf("%.1lf %.1lf %.1lf",
+        (double)(a / b),
+        (double)a / b,
+        a / (double)b);
+    return 0;
+}`,
+    answer: '4.0 4.5 4.5',
+    hint: '💡 괄호로 (a / b)를 먼저 묶은 첫 번째만 4.0! 둘 중 하나라도 (double)로 먼저 바꾸면 나머지 하나도 자동 승급되어 4.5!',
+    trace: [
+      '(double)(9 / 2) → 정수 4 먼저 계산 → 4.0',
+      '(double)9 / 2 → 9.0 / 2.0 = 4.5',
+      '9 / (double)2 → 9.0 / 2.0 = 4.5',
+      '최종 출력: 4.0 4.5 4.5'
+    ]
+  },
+  {
+    id: 'q59',
+    cats: ['weak', 'ch14'],
+    source: '4장 핵심 가중치 (형변환 + 나머지/나눗셈)',
+    title: '🔥 (int) 형변환 우선순위: (int)x / 2 vs (int)(x / 2)',
+    code: `#include <stdio.h>
+int main(void) {
+    double x = 5.9;
+    printf("%d %d", (int)x / 2, (int)(x / 2));
+    return 0;
+}`,
+    answer: '2 2',
+    hint: '💡 둘 다 2가 나올까요, 다를까요? 하나씩 직접 계산해 보세요! (int)5.9=5 → 5/2=2, 5.9/2=2.95 → (int)2.95=2!',
+    trace: [
+      '(int)x / 2 → (int)5.9 = 5 → 정수 나눗셈 5 / 2 = 2',
+      '(int)(x / 2) → 실수 나눗셈 5.9 / 2 = 2.95 → (int)2.95 = 2',
+      '함정 역습! 둘 다 2 → 출력: 2 2'
+    ]
+  },
+  {
+    id: 'q60',
+    cats: ['weak', 'ch14'],
+    source: '4장 핵심 가중치 (형변환 결과가 달라지는 케이스!)',
+    title: '🔥 (int)x * 2 vs (int)(x * 2) 차이',
+    code: `#include <stdio.h>
+int main(void) {
+    double x = 2.7;
+    printf("%d %d", (int)x * 2, (int)(x * 2));
+    return 0;
+}`,
+    answer: '4 5',
+    hint: '💡 (int)x * 2는 x를 먼저 2로 버린 뒤 ×2 = 4! (int)(x * 2)는 5.4를 먼저 만든 뒤 버림 = 5!',
+    trace: [
+      '(int)x * 2 → (int)2.7 = 2 → 2 * 2 = 4',
+      '(int)(x * 2) → 2.7 * 2 = 5.4 → (int)5.4 = 5',
+      '최종 출력: 4 5'
+    ]
+  },
+  {
+    id: 'q61',
+    cats: ['weak', 'ch5'],
+    source: '5장 핵심 가중치 (dangling else — else는 누구 짝?)',
+    title: '🔥 중괄호 없는 중첩 if-else (else는 가장 가까운 if의 짝!)',
+    code: `#include <stdio.h>
+int main(void) {
+    int a = 3, b = 10;
+    if (a > 5)
+        if (b > 5)
+            printf("A");
+    else
+        printf("B");
+    printf("C");
+    return 0;
+}`,
+    answer: 'C',
+    hint: '💡 엄청난 단골 함정! 들여쓰기에 속지 마세요! 중괄호가 없으면 else는 무조건 "가장 가까운 안쪽 if(b > 5)"와 짝입니다. 바깥 if(a > 5)가 거짓이면 안쪽 if-else 전체를 건너뛰어요!',
+    trace: [
+      '4행: a=3이므로 (a > 5)는 거짓!',
+      '5~8행: else는 바깥 if가 아니라 안쪽 if(b > 5)에 붙어 있음 → 통째로 건너뜀!',
+      '9행: 바깥 문장 "C"만 출력 → 최종: C'
+    ]
+  },
+  {
+    id: 'q62',
+    cats: ['weak', 'ch5'],
+    source: '5장 핵심 가중치 (조건 연산자 중첩 / 식 결합)',
+    title: '🔥 삼항 연산자(? :)와 산술 연산 조합',
+    code: `#include <stdio.h>
+int main(void) {
+    int x = 7, y = 4;
+    int r = (x % 2 == 0) ? x / 2 : x * 3 + 1;
+    printf("%d", r);
+    return 0;
+}`,
+    answer: '22',
+    hint: '💡 7은 홀수라 (7 % 2 == 0)이 거짓! 콜론(:) 뒤의 x * 3 + 1을 계산하세요.',
+    trace: [
+      'x = 7 → 7 % 2 = 1 → (1 == 0) 거짓!',
+      '콜론(:) 뒤 선택: 7 * 3 + 1 = 22',
+      '출력: 22'
+    ]
+  },
+  {
+    id: 'q63',
+    cats: ['weak', 'ch5'],
+    source: '5장 핵심 가중치 (switch + 수식 + fall-through)',
+    title: '🔥 switch(수식) 계산 후 break 누락 추적',
+    code: `#include <stdio.h>
+int main(void) {
+    int x = 8, res = 1;
+    switch (x % 3) {
+        case 0: res += 10; break;
+        case 1: res += 20;
+        case 2: res *= 2;
+        default: res += 5;
+    }
+    printf("%d", res);
+    return 0;
+}`,
+    answer: '7',
+    hint: '💡 먼저 switch 괄호 안 8 % 3 = 2를 구하세요! case 2로 점프한 뒤 break가 없어서 default까지 실행됩니다!',
+    trace: [
+      '4행: 8 % 3 = 2 → case 2로 점프',
+      '7행: res = 1 * 2 = 2 (break 없음 → 아래로 떨어짐!)',
+      '8행: default 실행 → res = 2 + 5 = 7',
+      '10행: 7 출력'
+    ]
+  },
+  {
+    id: 'q64',
+    cats: ['weak', 'ch5'],
+    source: '5장 핵심 가중치 (조건문 안 대입 = 실수 함정!)',
+    title: '🔥 if (x = 0) vs if (x = 5) — == 대신 = 를 썼을 때!',
+    code: `#include <stdio.h>
+int main(void) {
+    int x = 10;
+    if (x = 0)
+        printf("A");
+    else
+        printf("B");
+    printf("%d", x);
+    return 0;
+}`,
+    answer: 'B0',
+    hint: '💡 C언어에서 0은 거짓, 0이 아닌 모든 숫자는 참! if (x = 0)은 비교가 아니라 x에 0을 대입하고, 그 결과값 0(거짓)으로 판단합니다!',
+    trace: [
+      '4행: x = 0 대입 실행 → x가 0으로 바뀜! 식의 값은 0(거짓)',
+      '6~7행: 거짓이므로 else 실행 → "B" 출력',
+      '8행: 바뀐 x값 0 출력 → 최종: B0'
+    ]
+  }
+];
