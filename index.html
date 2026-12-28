@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>C언어 1~5장 필기시험 마스터</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <!-- 상단 고정 화이트 헤더 + 언더라인 탭 (스크린샷 스타일) -->
+  <header class="top-bar">
+    <div class="top-bar-inner">
+      <div class="header-row">
+        <div class="header-left">
+          <div class="logo-badge">C;</div>
+          <div>
+            <div class="title-row">
+              <h1>C언어 1~5장 필기시험 마스터</h1>
+              <span class="exam-pill">12/31 시험 대비</span>
+            </div>
+            <p class="subtitle">코드 출력값 쓰기 &amp; 개념 반복 암기 (4~5장 고난도 집중 반영)</p>
+          </div>
+        </div>
+        <div class="header-actions">
+          <button id="btn-cheatsheet" class="btn-cs">📋 시험 직전 치트시트 (1~5장)</button>
+          <button id="btn-theme" class="btn-icon" title="다크/라이트 모드 전환">🌙</button>
+          <button id="btn-reset" class="btn-reset">🗑️ 초기화</button>
+        </div>
+      </div>
+
+      <nav class="underline-tabs" role="tablist">
+        <button class="tab-btn active" data-tab="trace" role="tab">
+          🖥️ 출력값 예측 훈련
+          <span class="tab-count" id="badge-trace">0/64</span>
+        </button>
+        <button class="tab-btn" data-tab="flashcard" role="tab">
+          🔁 개념 반복 암기 카드
+          <span class="tab-count" id="badge-flashcard">0/32</span>
+        </button>
+        <button class="tab-btn" data-tab="speed" role="tab">
+          ⚡ 1초 컷 스피드 드릴
+        </button>
+        <button class="tab-btn" data-tab="infinite" role="tab">
+          ♾️ 무한 랜덤 양치기
+        </button>
+        <button class="tab-btn" data-tab="warmup" role="tab">
+          🐣 5분 왕초보 워밍업
+          <span class="tab-count" id="badge-warmup">0/8</span>
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <main class="page-wrap">
+
+    <!-- ==================== TAB 1: 출력값 예측 훈련 (기본 탭) ==================== -->
+    <section id="tab-trace" class="tab-panel active">
+      <div class="filter-wrap">
+        <div class="filter-chips" id="trace-filters">
+          <button class="chip active" data-cat="weak">🔥 필기강조·약점 필출 (<span id="cnt-weak">0</span>)</button>
+          <button class="chip" data-cat="ch5">🔀 5장 조건문 (<span id="cnt-ch5">0</span>)</button>
+          <button class="chip" data-cat="ch14">📘 1~4장 기출·필기 (<span id="cnt-ch14">0</span>)</button>
+          <button class="chip" data-cat="basic">🐣 왕초보 기초 (<span id="cnt-basic">0</span>)</button>
+          <button class="chip" data-cat="all">전체 (<span id="cnt-all">0</span>)</button>
+          <button class="chip" data-cat="prof">⭐ 시험 직전 족보 (<span id="cnt-prof">0</span>)</button>
+          <button class="chip" data-cat="wrong">🚨 오답만 다시 풀기 (<span id="cnt-wrong">0</span>)</button>
+        </div>
+        <div class="trace-sub-controls">
+          <label class="fast-toggle" title="긴 한글 문장 대신 핵심 숫자/단어만 빠르게 입력해 양치기합니다">
+            <input type="checkbox" id="toggle-fast-mode" />
+            <span>⚡ 핵심 값만 빠르게 입력</span>
+          </label>
+          <button id="btn-shuffle-trace" class="btn-mini">🔀 문제 섞기</button>
+        </div>
+      </div>
+
+      <div class="progress-meta">
+        <span id="trace-progress-label">진행률: 0 / 0 완료</span>
+        <span id="trace-retry-pill" class="retry-pill hidden">🔄 다시 도전 대기: 0개</span>
+        <span class="progress-pct" id="trace-progress-pct">0%</span>
+      </div>
+      <div class="progress-track">
+        <div class="progress-fill" id="trace-progress-bar" style="width: 0%"></div>
+      </div>
+
+      <div id="trace-question-area"></div>
+    </section>
+
+    <!-- ==================== TAB 2: 개념 반복 암기 카드 ==================== -->
+    <section id="tab-flashcard" class="tab-panel">
+      <div class="filter-wrap">
+        <div class="filter-chips" id="fc-filters">
+          <button class="chip active" data-fc="all">전체 카드</button>
+          <button class="chip" data-fc="ch4">4장 연산자·우선순위·형변환</button>
+          <button class="chip" data-fc="ch5">5장 조건문 함정</button>
+          <button class="chip" data-fc="ch3">3장 변수·자료형</button>
+          <button class="chip" data-fc="ch12">1~2장 기초·입출력</button>
+        </div>
+        <div class="trace-sub-controls">
+          <span class="muted-text" id="fc-status-text">남은 카드: 0장</span>
+          <button id="btn-fc-reset" class="btn-mini">🔄 덱 초기화</button>
+        </div>
+      </div>
+      <div id="flashcard-stage"></div>
+    </section>
+
+    <!-- ==================== TAB 3: 1초 컷 스피드 드릴 ==================== -->
+    <section id="tab-speed" class="tab-panel">
+      <div class="filter-wrap">
+        <div class="filter-chips" id="speed-filters">
+          <button class="chip active" data-sp="all">전체 믹스</button>
+          <button class="chip" data-sp="ops">우선순위·형변환·연산</button>
+          <button class="chip" data-sp="cond">조건문·스위치·아스키</button>
+          <button class="chip" data-sp="format">형식 지정자 &amp; 자료형</button>
+        </div>
+        <div class="trace-sub-controls">
+          <span class="stat-chip">⚡ 콤보 <strong id="speed-combo">0</strong></span>
+          <span class="stat-chip">🏆 최고 <strong id="speed-best">0</strong></span>
+          <span class="stat-chip">🎯 <strong id="speed-acc">0%</strong></span>
+        </div>
+      </div>
+      <div id="speed-stage"></div>
+    </section>
+
+    <!-- ==================== TAB 4: 무한 랜덤 양치기 ==================== -->
+    <section id="tab-infinite" class="tab-panel">
+      <div class="filter-wrap">
+        <div class="filter-chips" id="infinite-topic-chips">
+          <button class="chip active" data-topic="mix">🎲 전 유형 랜덤</button>
+          <button class="chip" data-topic="inc">📈 전위/후위 (++x/x++)</button>
+          <button class="chip" data-topic="cast">🔄 형변환 괄호</button>
+          <button class="chip" data-topic="prec">⚖️ 우선순위·관계</button>
+          <button class="chip" data-topic="divmod">➗ 나머지·좌결합</button>
+          <button class="chip" data-topic="compound">📦 복합 대입</button>
+          <button class="chip" data-topic="ifbrace">🚨 if 중괄호 생략</button>
+          <button class="chip" data-topic="switchfall">🌊 switch fall-through</button>
+        </div>
+        <div class="trace-sub-controls">
+          <span class="stat-chip">🔥 연속 <strong id="inf-streak">0</strong></span>
+          <span class="stat-chip">✅ 누적 <strong id="inf-total">0</strong></span>
+        </div>
+      </div>
+      <div id="infinite-question-area"></div>
+    </section>
+
+    <!-- ==================== TAB 5: 5분 왕초보 워밍업 ==================== -->
+    <section id="tab-warmup" class="tab-panel">
+      <div class="progress-meta">
+        <span id="warmup-progress-text">워밍업 완료 0 / 8</span>
+        <span class="muted-text">2~3장 기초가 헷갈릴 때 5분 만에 뚫고 가세요!</span>
+      </div>
+      <div class="progress-track">
+        <div class="progress-fill" id="warmup-progress-bar" style="width: 0%"></div>
+      </div>
+      <div class="warmup-stepper" id="warmup-stepper"></div>
+      <div class="q-card" id="warmup-card"></div>
+    </section>
+
+  </main>
+
+  <!-- 시험 직전 치트시트 모달 -->
+  <div id="cheatsheet-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true">
+    <div class="modal-dialog">
+      <div class="modal-header">
+        <div>
+          <h2>📋 시험 직전 1분 치트시트 &amp; 왕초보 용어 사전</h2>
+          <p class="modal-sub">문제 풀다 헷갈리면 언제든 펼쳐보세요! (ESC로 닫기)</p>
+        </div>
+        <button id="btn-close-modal" class="btn-icon">✕</button>
+      </div>
+      <div class="modal-tabs" id="cheatsheet-tabs">
+        <button class="chip active" data-cs="glossary">🗣️ 왕초보 1초 번역기</button>
+        <button class="chip" data-cs="types">📦 자료형 &amp; 형식지정자</button>
+        <button class="chip" data-cs="precedence">⚖️ 우선순위 &amp; 형변환</button>
+        <button class="chip" data-cs="traps">🚨 5장 킬러 함정 5선</button>
+        <button class="chip" data-cs="ascii">🔤 아스키 &amp; 이스케이프</button>
+      </div>
+      <div class="modal-body" id="cheatsheet-body"></div>
+    </div>
+  </div>
+
+  <script src="data/warmup.js"></script>
+  <script src="data/cheatsheet.js"></script>
+  <script src="data/questions.js"></script>
+  <script src="data/flashcards.js"></script>
+  <script src="data/speed_drill.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
