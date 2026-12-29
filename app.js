@@ -13,6 +13,7 @@
     solvedIds: [],
     wrongIds: [],
     wrongAnswers: {},
+    attempts: {},
     infStreak: 0,
     infTotal: 0,
     fcMastered: [],
@@ -27,6 +28,7 @@
       const raw = localStorage.getItem(STORAGE_KEY);
       const merged = raw ? { ...defaultState, ...JSON.parse(raw) } : { ...defaultState };
       if (!merged.wrongAnswers || typeof merged.wrongAnswers !== 'object') merged.wrongAnswers = {};
+      if (!merged.attempts || typeof merged.attempts !== 'object') merged.attempts = {};
       return merged;
     } catch {
       return { ...defaultState };
@@ -385,12 +387,15 @@
       area.innerHTML = `
         <div class="empty-state">
           <h3>🏆 현재 세트 완전 정복 완료!</h3>
-          <p>틀린 문제까지 모두 내 손으로 맞혀서 클리어했습니다. 섞어서 한 번 더 양치기하거나 무한 랜덤 드릴로 넘어가 보세요!</p>
+          <p>틀린 문제까지 모두 내 손으로 맞혀서 클리어했습니다. 아래 버튼으로 이번 사이클 오답을 복사해 채팅에 붙여넣으면 바로 약점을 정밀 분석해 드려요!</p>
           <div style="display:flex; gap:10px; justify-content:center; margin-top:14px; flex-wrap:wrap;">
+            <button class="btn btn-warning" id="btn-complete-export">📋 이번 사이클 오답 AI 분석용 복사</button>
             <button class="btn btn-primary" id="btn-restart-set">🔀 섞어서 다시 풀기</button>
             <button class="btn btn-secondary" id="btn-to-inf">♾️ 무한 랜덤 양치기로 이동</button>
           </div>
         </div>`;
+      const completeExportBtn = document.getElementById('btn-complete-export');
+      if (completeExportBtn) completeExportBtn.addEventListener('click', () => exportWrongReport(completeExportBtn));
       document.getElementById('btn-restart-set').addEventListener('click', () => buildTraceQueue(traceCat, true));
       document.getElementById('btn-to-inf').addEventListener('click', () => document.querySelector('.tab-btn[data-tab="infinite"]').click());
       return;
@@ -401,7 +406,17 @@
     traceSubmitted = false;
     const isMultiLine = q.answer.includes('\n');
     const useFastTip = state.fastMode && q.fastAnswer;
-    const showPrevWrongs = traceCat === 'wrong' || item.isRetry;
+    const isSolved = state.solvedIds.includes(q.id);
+    const isWrong = state.wrongIds.includes(q.id);
+    const lastAttempt = (state.attempts && state.attempts[q.id]) || null;
+    const statusBadge = item.isRetry
+      ? '<span class="tag tag-retry">🔄 다시 도전 (틀렸던 문제)</span>'
+      : (isSolved
+        ? '<span class="tag tag-solved">✅ 이미 맞힘</span>'
+        : (isWrong
+          ? '<span class="tag tag-wrong-mark">❌ 오답 기록</span>'
+          : '<span class="tag tag-unsolved">⬜ 미풀이</span>'));
+    const showPrevWrongs = traceCat === 'wrong' || item.isRetry || (!isSolved && isWrong);
     const prevWrongs = (state.wrongAnswers && Array.isArray(state.wrongAnswers[q.id])) ? state.wrongAnswers[q.id] : [];
     const prevWrongHtml = showPrevWrongs
       ? (prevWrongs.length > 0
@@ -421,6 +436,11 @@
           ? `<div class="prev-wrong-empty">📝 이전 오답 답안 기록이 없습니다. (이 업데이트 이후 틀린 문제부터 내가 쓴 답이 자동 저장됩니다)</div>`
           : ''))
       : '';
+    const solvedBannerHtml = (!showPrevWrongs && isSolved)
+      ? `<div class="solved-record-box">
+           ✅ <strong>이미 맞힌 문제입니다</strong>${lastAttempt && lastAttempt.at ? ` (${escapeHtml(lastAttempt.at)})` : ''}${lastAttempt && lastAttempt.lastAns ? ` · 내 답안: <code>${escapeHtml(lastAttempt.lastAns.replace(/\n/g, ' / '))}</code>` : ''} — 다시 풀어보거나 <strong>→</strong> 키로 넘어가세요.
+         </div>`
+      : '';
 
     area.innerHTML = `
       <div class="card">
@@ -429,7 +449,7 @@
             <span class="tag">${tracePos + 1} / ${traceQueue.length}</span>
             <span class="tag tag-source">${escapeHtml(getNeutralChapterLabel(q))}</span>
             ${q.cats.includes('weak') ? '<span class="tag tag-hot">🔥 필기강조·필출</span>' : ''}
-            ${item.isRetry ? '<span class="tag tag-retry">🔄 다시 도전 (틀렸던 문제)</span>' : ''}
+            ${statusBadge}
           </div>
           <button class="btn btn-sm btn-warning" id="btn-toggle-hint">💡 한 줄 힌트</button>
         </div>
@@ -439,6 +459,8 @@
         ${q.inputGiven ? `<div class="input-given-box">📥 <strong>주어진 키보드 입력값 (scanf):</strong> <code>${escapeHtml(q.inputGiven)}</code></div>` : ''}
 
         ${renderCodeWindow(q.code)}
+
+        ${solvedBannerHtml}
 
         ${prevWrongHtml}
 
@@ -488,6 +510,17 @@
       const isOk = res.ok;
       traceSubmitted = true;
 
+      const now = new Date();
+      const at = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
+      const cleanedAns = userVal.trim() || '(비어 있음)';
+      if (!state.attempts || typeof state.attempts !== 'object') state.attempts = {};
+      state.attempts[q.id] = {
+        status: isOk ? 'correct' : 'wrong',
+        lastAns: cleanedAns,
+        at,
+        newlineOnly: !!res.newlineOnlyError
+      };
+
       if (isOk) {
         if (!state.solvedIds.includes(q.id)) state.solvedIds.push(q.id);
         state.wrongIds = state.wrongIds.filter(id => id !== q.id);
@@ -495,10 +528,8 @@
         if (!state.wrongIds.includes(q.id)) state.wrongIds.push(q.id);
         if (!state.wrongAnswers || typeof state.wrongAnswers !== 'object') state.wrongAnswers = {};
         if (!Array.isArray(state.wrongAnswers[q.id])) state.wrongAnswers[q.id] = [];
-        const now = new Date();
-        const at = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
         state.wrongAnswers[q.id] = [
-          { ans: userVal.trim() || '(비어 있음)', at, newlineOnly: !!res.newlineOnlyError },
+          { ans: cleanedAns, at, newlineOnly: !!res.newlineOnlyError },
           ...state.wrongAnswers[q.id]
         ].slice(0, 3);
         // 듀오링고식 완전 정복: 틀린 문제를 현재 세트 맨 뒤에 다시 도전으로 추가
@@ -557,6 +588,97 @@
   document.getElementById('btn-shuffle-trace').addEventListener('click', () => {
     buildTraceQueue(traceCat, true);
   });
+
+  // 아직 안 푼 첫 문제로 바로 이동
+  const jumpUnsolvedBtn = document.getElementById('btn-jump-unsolved');
+  if (jumpUnsolvedBtn) {
+    jumpUnsolvedBtn.addEventListener('click', () => {
+      if (traceQueue.length === 0) return;
+      let idx = traceQueue.findIndex(item => !state.solvedIds.includes(item.q.id) && !state.wrongIds.includes(item.q.id));
+      if (idx === -1) {
+        idx = traceQueue.findIndex(item => !state.solvedIds.includes(item.q.id));
+      }
+      if (idx !== -1) {
+        tracePos = idx;
+        renderTraceQuestion();
+      } else {
+        alert('현재 세트의 모든 문제를 한 번 이상 풀고 맞혔습니다! 🎉');
+      }
+    });
+  }
+
+  // AI 오답 분석용 텍스트 리포트 생성 및 클립보드 복사
+  function exportWrongReport(triggerBtn) {
+    const all = getAllQuestions();
+    const qMap = new Map(all.map(q => [q.id, q]));
+    const historyIds = new Set([
+      ...state.wrongIds,
+      ...Object.keys(state.wrongAnswers || {})
+    ]);
+    const list = [...historyIds].map(id => qMap.get(id)).filter(Boolean);
+
+    const chCounts = {};
+    list.forEach(q => {
+      const label = getNeutralChapterLabel(q);
+      chCounts[label] = (chCounts[label] || 0) + 1;
+    });
+    const chSummary = Object.entries(chCounts).map(([k, v]) => `${k} ${v}개`).join(', ') || '없음';
+
+    const lines = [
+      `[C언어 필기시험 마스터 — 오답 분석 리포트]`,
+      `- 전체 문제: ${all.length}개 | 맞힘(정복): ${state.solvedIds.length}개 | 현재 남은 오답: ${state.wrongIds.length}개 | 누적 틀린 이력: ${list.length}개`,
+      `- 단원별 오답 분포: ${chSummary}`,
+      ``
+    ];
+
+    if (list.length === 0) {
+      lines.push('현재 기록된 오답이 없습니다.');
+    } else {
+      list.forEach((q, idx) => {
+        const stillWrong = state.wrongIds.includes(q.id);
+        const hist = (state.wrongAnswers && state.wrongAnswers[q.id]) || [];
+        lines.push(`${idx + 1}. [${q.id}] (${getNeutralChapterLabel(q)}) ${q.title} — ${stillWrong ? '현재 오답 ❌' : '재도전 극복 ✅'}`);
+        lines.push(`   출처: ${q.source}`);
+        if (hist.length > 0) {
+          hist.forEach((w, wi) => {
+            lines.push(`   내 오답(${wi + 1}, ${w.at || '-'}): ${w.ans.replace(/\n/g, ' ↵ ')}${w.newlineOnly ? ' [줄바꿈 오답]' : ''}`);
+          });
+        } else {
+          lines.push(`   내 오답: (업데이트 이전 오답이라 답안 미기록)`);
+        }
+        lines.push(`   정답: ${q.answer.replace(/\n/g, ' ↵ ')}`);
+      });
+    }
+
+    const report = lines.join('\n');
+    const done = () => {
+      if (!triggerBtn) return;
+      const orig = triggerBtn.textContent;
+      triggerBtn.textContent = '✅ 복사 완료! 채팅에 Ctrl+V';
+      setTimeout(() => { triggerBtn.textContent = orig; }, 2400);
+    };
+
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(report).then(done).catch(() => {
+        const ta = document.createElement('textarea');
+        ta.value = report;
+        document.body.appendChild(ta);
+        ta.select();
+        try { document.execCommand('copy'); done(); } catch { window.prompt('아래 내용을 Ctrl+C로 복사해 채팅에 붙여넣으세요:', report); }
+        document.body.removeChild(ta);
+      });
+    } else {
+      const ta = document.createElement('textarea');
+      ta.value = report;
+      document.body.appendChild(ta);
+      ta.select();
+      try { document.execCommand('copy'); done(); } catch { window.prompt('아래 내용을 Ctrl+C로 복사해 채팅에 붙여넣으세요:', report); }
+      document.body.removeChild(ta);
+    }
+  }
+
+  const exportWrongBtn = document.getElementById('btn-export-wrong');
+  if (exportWrongBtn) exportWrongBtn.addEventListener('click', () => exportWrongReport(exportWrongBtn));
 
   // 좌우 화살표 키보드 이동 (← 이전 / → 건너뛰기·다음, 입력 중 커서 이동 방해 안 함 / Alt+←·→는 언제든 동작)
   document.addEventListener('keydown', e => {
