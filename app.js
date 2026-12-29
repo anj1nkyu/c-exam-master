@@ -71,9 +71,9 @@
       html = html.replace(/'(\\.|[^'\\])'/g, m => saveTok(m, 'tok-str'));
 
       // 키워드 & 타입 & 함수 & 숫자
-      html = html.replace(/\b(if|else|switch|case|default|break|return|for|while|sizeof)\b/g, '<span class="tok-kw">$1</span>');
+      html = html.replace(/\b(if|else|switch|case|default|break|continue|return|for|while|do|sizeof)\b/g, '<span class="tok-kw">$1</span>');
       html = html.replace(/\b(int|short|long|float|double|char|void|unsigned)\b/g, '<span class="tok-type">$1</span>');
-      html = html.replace(/\b(printf|scanf|getchar|main|pow)\b/g, '<span class="tok-fn">$1</span>');
+      html = html.replace(/\b(printf|scanf|getchar|main|pow|rand|srand|time)\b/g, '<span class="tok-fn">$1</span>');
       html = html.replace(/\b(\d+(\.\d+)?)\b/g, '<span class="tok-num">$1</span>');
 
       tokens.forEach((t, i) => {
@@ -292,6 +292,7 @@
     document.getElementById('cnt-basic').textContent = all.filter(q => q.cats.includes('basic')).length;
     document.getElementById('cnt-ch14').textContent = all.filter(q => q.cats.includes('ch14')).length;
     document.getElementById('cnt-ch5').textContent = all.filter(q => q.cats.includes('ch5')).length;
+    document.getElementById('cnt-ch6').textContent = all.filter(q => q.cats.includes('ch6')).length;
     document.getElementById('cnt-prof').textContent = all.filter(q => q.cats.includes('prof')).length;
     document.getElementById('cnt-wrong').textContent = state.wrongIds.length;
     document.getElementById('badge-trace').textContent = `${state.solvedIds.length}/${all.length}`;
@@ -508,7 +509,7 @@
   const pick = arr => arr[randInt(0, arr.length - 1)];
 
   function generateInfiniteQuestion(topic) {
-    const topics = ['inc', 'cast', 'prec', 'divmod', 'compound', 'ifbrace', 'switchfall'];
+    const topics = ['inc', 'cast', 'prec', 'divmod', 'compound', 'ifbrace', 'switchfall', 'loopcnt', 'breakcont'];
     const t = topic === 'mix' ? pick(topics) : topic;
 
     if (t === 'inc') {
@@ -670,6 +671,96 @@
           pass ? `참이므로 "A" 출력, else의 "B"는 건너뜀` : `거짓이므로 else의 "B" 출력`,
           `"C"는 중괄호 바깥이므로 무조건 출력 → 결과: ${pass ? 'A / C' : 'B / C'}`
         ]
+      };
+    }
+
+    if (t === 'loopcnt') {
+      const mode = randInt(0, 1);
+      if (mode === 0) {
+        const start = randInt(8, 15);
+        const step = randInt(2, 4);
+        const vals = [];
+        const tr = [];
+        let i = start;
+        while (i > 0) {
+          vals.push(i);
+          tr.push(`i=${i} (${i} > 0 참) → "${i}" 출력, cnt=${vals.length} → i=${i - step}`);
+          i -= step;
+        }
+        tr.push(`i=${i} (${i} > 0 거짓) → 탈출! 최종 출력: ${vals.join(' ')} / ${vals.length}`);
+        return {
+          tag: '🔄 감소 for 반복 횟수',
+          title: `for(i=${start}; i>0; i-=${step}) 출력값과 총 횟수`,
+          code: `#include <stdio.h>\nint main(void) {\n    int i, cnt = 0;\n    for (i = ${start}; i > 0; i -= ${step}) {\n        printf("%d ", i);\n        cnt++;\n    }\n    printf("\\n%d", cnt);\n    return 0;\n}`,
+          answer: `${vals.join(' ')}\n${vals.length}`,
+          hint: 'i에서 step씩 빼면서 0보다 큰 동안 몇 번 실행되는지 하나씩 손으로 세어 보세요!',
+          trace: tr
+        };
+      } else {
+        const n = randInt(4, 7);
+        const semi = randInt(0, 1) === 1;
+        if (semi) {
+          const fin = n + 1;
+          return {
+            tag: '🚨 for 뒤 세미콜론 함정',
+            title: `for(i=1; i<=${n}; i++); 직후 sum += i`,
+            code: `#include <stdio.h>\nint main(void) {\n    int i, sum = 0;\n    for (i = 1; i <= ${n}; i++);\n        sum += i;\n    printf("%d %d", i, sum);\n    return 0;\n}`,
+            answer: `${fin} ${fin}`,
+            hint: 'for문 끝의 세미콜론(;)을 놓치지 마세요! 공회전 후 i가 경계값+1이 된 채 sum += i가 딱 1번 실행됩니다.',
+            trace: [
+              `4행 끝에 ; 이 있어 빈 문장만 ${n}번 반복 → i=${fin}에서 탈출`,
+              `5행: sum += ${fin} 딱 1회 실행 → sum=${fin}`,
+              `출력: ${fin} ${fin}`
+            ]
+          };
+        } else {
+          let sum = 0;
+          const tr = [];
+          for (let i = 1; i <= n; i++) {
+            sum += i;
+            tr.push(`i=${i} → sum=${sum}`);
+          }
+          tr.push(`탈출 직후 i=${n + 1} → 출력: ${sum} ${n + 1}`);
+          return {
+            tag: '🔄 for 누적합 & 종료 후 i',
+            title: `1부터 ${n}까지 누적합과 종료 직후 i`,
+            code: `#include <stdio.h>\nint main(void) {\n    int i, sum = 0;\n    for (i = 1; i <= ${n}; i++) {\n        sum += i;\n    }\n    printf("%d %d", sum, i);\n    return 0;\n}`,
+            answer: `${sum} ${n + 1}`,
+            hint: `1부터 ${n}까지 더한 값과, 반복문을 빠져나온 직후 i(${n}+1)를 차례로 출력합니다!`,
+            trace: tr
+          };
+        }
+      }
+    }
+
+    if (t === 'breakcont') {
+      const m = pick([2, 3, 4]);
+      const limit = randInt(7, 10);
+      const isBreak = randInt(0, 1) === 1;
+      const out = [];
+      const tr = [];
+      for (let i = 1; i < limit; i++) {
+        if (i % m === 0) {
+          if (isBreak) {
+            tr.push(`i=${i} (${i}%${m}==0 참) → break! 반복문 즉시 종료`);
+            break;
+          } else {
+            tr.push(`i=${i} (${i}%${m}==0 참) → continue! 출력 건너뛰고 i++`);
+            continue;
+          }
+        }
+        out.push(i);
+        tr.push(`i=${i} → "${i} " 출력`);
+      }
+      return {
+        tag: isBreak ? '🚧 break 루프 탈출' : '⏭️ continue 회차 건너뛰기',
+        title: `${m}의 배수에서 ${isBreak ? 'break' : 'continue'} 실행 결과`,
+        code: `#include <stdio.h>\nint main(void) {\n    int i;\n    for (i = 1; i < ${limit}; i++) {\n        if (i % ${m} == 0) ${isBreak ? 'break' : 'continue'};\n        printf("%d ", i);\n    }\n    return 0;\n}`,
+        answer: out.join(' '),
+        hint: isBreak
+          ? `break는 ${m}의 배수를 만나는 순간 반복문을 완전히 종료합니다!`
+          : `continue는 ${m}의 배수일 때만 출력을 건너뛰고 끝(${limit - 1})까지 계속 돕니다!`,
+        trace: tr
       };
     }
 

@@ -1442,5 +1442,547 @@ int main(void) {
       '6~7행: 거짓이므로 else 실행 → "B" 출력',
       '8행: 바뀐 x값 0 출력 → 최종: B0'
     ]
+  },
+
+  // -------------------- 6장 반복문 (필기 PDF 전수 반영 + 고난도 함정) --------------------
+  {
+    id: 'q65',
+    cats: ['weak', 'ch6'],
+    source: '6장 p.10–11 필기',
+    title: 'while(i < 3) 출력값과 루프 종료 직후 i',
+    code: `#include <stdio.h>
+int main(void) {
+    int i = 0;
+    while (i < 3) {
+        printf("%d ", i);
+        i++;
+    }
+    printf("\\n%d", i);
+    return 0;
+}`,
+    answer: '0 1 2\n3',
+    fastAnswer: '0 1 2 3',
+    hint: '💡 i가 2일 때 출력하고 i++로 3이 된 뒤, 조건(3 < 3)이 거짓이라 빠져나옵니다! 탈출한 순간 i는 2가 아니라 3이에요.',
+    trace: [
+      'i=0 → (0 < 3) 참 → "0 " 출력 → i=1',
+      'i=1 → (1 < 3) 참 → "1 " 출력 → i=2',
+      'i=2 → (2 < 3) 참 → "2 " 출력 → i=3',
+      'i=3 → (3 < 3) 거짓 → while 탈출!',
+      '8행: 탈출 직후 i 값인 3 출력 → 최종: 0 1 2 / 3'
+    ]
+  },
+  {
+    id: 'q66',
+    cats: ['weak', 'ch6'],
+    source: '6장 p.12–13 필기 (빨간 별표! 잘 나오는 문제)',
+    title: '🔥 팩토리얼 while(i >= 1) 결과와 종료 후 i',
+    code: `#include <stdio.h>
+int main(void) {
+    int i = 5;
+    int factorial = 1;
+    while (i >= 1) {
+        factorial *= i;
+        i--;
+    }
+    printf("%d %d", factorial, i);
+    return 0;
+}`,
+    answer: '120 0',
+    hint: '💡 p.13 필기 질문("이때 값은 1인가, 0인가?")! i=1일 때도 조건(1 >= 1)이 참이라 한 번 더 돌고 i--가 실행되어 0이 되어야 탈출합니다!',
+    trace: [
+      '시작: i=5, factorial=1 (곱셈은 1로 초기화!)',
+      'i=5 → factorial=5, i=4',
+      'i=4 → factorial=20, i=3',
+      'i=3 → factorial=60, i=2',
+      'i=2 → factorial=120, i=1',
+      'i=1 → (1 >= 1) 참! factorial=120, i=0',
+      'i=0 → (0 >= 1) 거짓 → 탈출! 출력: 120 0'
+    ]
+  },
+  {
+    id: 'q67',
+    cats: ['weak', 'ch6'],
+    source: '6장 p.13 필기 (곱셈=1, 덧셈=0 초기화)',
+    title: '🔥 팩토리얼을 0으로 초기화하면 생기는 대참사',
+    code: `#include <stdio.h>
+int main(void) {
+    int i = 1, sum = 0, fact = 0;
+    while (i <= 4) {
+        sum += i;
+        fact *= i;
+        i++;
+    }
+    printf("%d %d", sum, fact);
+    return 0;
+}`,
+    answer: '10 0',
+    hint: '💡 덧셈은 빈 상자(0)에 더해야 제 값이 나오지만, 곱셈은 0에 아무리 곱해도 평생 0입니다! 곱셈 누적은 무조건 1로 시작해야 해요.',
+    trace: [
+      '시작: sum=0, fact=0 (fact 초기화 실수!)',
+      'i=1..4 반복: sum = 0+1+2+3+4 = 10',
+      'fact = 0*1*2*3*4 = 계속 0!',
+      '최종 출력: 10 0'
+    ]
+  },
+  {
+    id: 'q68',
+    cats: ['weak', 'ch6'],
+    source: '6장 p.15 필기 (%5d vs %05d)',
+    title: '너비 지정 %5d(오른쪽 정렬)와 %05d(0 채움)',
+    code: `#include <stdio.h>
+int main(void) {
+    printf("[%5d]\\n", 7);
+    printf("[%05d]", 7);
+    return 0;
+}`,
+    answer: '[    7]\n[00007]',
+    hint: '💡 p.15 필기! %5d는 5칸을 만들고 숫자를 오른쪽 정렬(앞은 공백 4칸), %05d는 빈 4자리를 숫자 0으로 채웁니다.',
+    trace: [
+      '3행: 7은 1자리 → 총 5칸 맞추려고 앞에 공백 4칸 → [    7]',
+      '4행: %05d → 빈 앞자리 4칸을 0으로 채움 → [00007]'
+    ]
+  },
+  {
+    id: 'q69',
+    cats: ['weak', 'ch6'],
+    source: '6장 p.17 필기 (누적합과 초기화)',
+    title: '1부터 5까지 누적합 while (sum = 0의 이유)',
+    code: `#include <stdio.h>
+int main(void) {
+    int i = 1, sum = 0;
+    while (i <= 5) {
+        sum += i;
+        i++;
+    }
+    printf("%d %d", sum, i);
+    return 0;
+}`,
+    answer: '15 6',
+    hint: '💡 sum = 0은 "저금통을 깨끗이 비워두고 시작한다"는 뜻! 안 비우면 쓰레기값이 들어갑니다. 루프 종료 후 i는 5가 아니라 6!',
+    trace: [
+      '시작: sum=0, i=1',
+      'i=1 → sum=1, i=2',
+      'i=2 → sum=3, i=3',
+      'i=3 → sum=6, i=4',
+      'i=4 → sum=10, i=5',
+      'i=5 → sum=15, i=6',
+      'i=6 → (6 <= 5) 거짓 → 탈출! 출력: 15 6'
+    ]
+  },
+  {
+    id: 'q70',
+    cats: ['weak', 'ch6'],
+    source: '6장 p.18 필기 (while(0) vs while(-1))',
+    title: '🔥 while(0) 거짓 vs while(-1) 참!',
+    code: `#include <stdio.h>
+int main(void) {
+    int cnt = 0;
+    while (0) {
+        cnt += 10;
+    }
+    while (-1) {
+        cnt += 1;
+        break;
+    }
+    printf("%d", cnt);
+    return 0;
+}`,
+    answer: '1',
+    hint: '💡 C언어에서는 0만 거짓(False)이고, 양수든 음수(-1)든 0이 아니면 전부 참(True)입니다!',
+    trace: [
+      '4행: while(0) → 거짓이므로 실행 안 함 (cnt=0)',
+      '7행: while(-1) → -1은 0이 아니므로 참! 진입 → cnt=1 → break로 탈출',
+      '11행: 출력: 1'
+    ]
+  },
+  {
+    id: 'q71',
+    cats: ['weak', 'ch6'],
+    source: '6장 p.22 중간점검 (빨간 글씨: 다수 출제!)',
+    title: '🔥 n = 0일 때 while(n > 0) 출력과 n',
+    code: `#include <stdio.h>
+int main(void) {
+    int n = 0;
+    while (n > 0) {
+        printf("%d\\n", n);
+        n = n - 3;
+    }
+    printf("끝:%d", n);
+    return 0;
+}`,
+    answer: '끝:0',
+    fastAnswer: '0',
+    hint: '💡 while은 문지기처럼 "들어가기 전에" 먼저 조건을 검사합니다! 0 > 0은 처음부터 거짓이라 몸체를 한 번도 실행하지 않아요.',
+    trace: [
+      '3행: n = 0',
+      '4행: 조건 (0 > 0) 거짓 → 반복문 몸체 0회 실행!',
+      '8행: n은 그대로 0 → 출력: 끝:0'
+    ]
+  },
+  {
+    id: 'q72',
+    cats: ['weak', 'ch6'],
+    source: '6장 p.22 중간점검 (while → do-while 변형!)',
+    title: '🔥 n = 0일 때 do-while(n > 0) 출력과 n',
+    code: `#include <stdio.h>
+int main(void) {
+    int n = 0;
+    do {
+        printf("%d\\n", n);
+        n = n - 3;
+    } while (n > 0);
+    printf("끝:%d", n);
+    return 0;
+}`,
+    answer: '0\n끝:-3',
+    fastAnswer: '0 -3',
+    hint: '💡 p.22 필기("흠, 모르겠음") 해결! do-while은 "선(先) 실행, 후(後) 검사"라서 조건이 처음부터 거짓이어도 무조건 1번은 실행됩니다!',
+    trace: [
+      '3행: n = 0',
+      '4~6행: 일단 무조건 1회 실행! "0" 출력 후 n = 0 - 3 = -3',
+      '7행: 조건 (-3 > 0) 거짓 → 탈출!',
+      '8행: 바뀐 n(-3) 출력 → 최종: 0 / 끝:-3'
+    ]
+  },
+  {
+    id: 'q73',
+    cats: ['weak', 'ch6'],
+    source: '6장 p.21 예제 (do-while 메뉴 검증)',
+    title: 'do-while (i < 1 || i > 3) 메뉴 선택 반복 횟수',
+    inputGiven: '5 0 2',
+    code: `#include <stdio.h>
+int main(void) {
+    int i = 0, cnt = 0;
+    do {
+        cnt++;
+        scanf("%d", &i);
+    } while (i < 1 || i > 3);
+    printf("반복:%d 메뉴:%d", cnt, i);
+    return 0;
+}`,
+    answer: '반복:3 메뉴:2',
+    fastAnswer: '3 2',
+    hint: '💡 p.21 필기 해결! i < 1 || i > 3은 "1~3 범위를 벗어나면 계속 다시 물어봐!"라는 뜻. 즉 1, 2, 3 중 하나가 들어오면 멈춥니다.',
+    trace: [
+      '1회차: cnt=1, 입력 i=5 → (5<1 || 5>3) 참 → 다시 반복!',
+      '2회차: cnt=2, 입력 i=0 → (0<1 || 0>3) 참 → 다시 반복!',
+      '3회차: cnt=3, 입력 i=2 → (2<1 || 2>3) 거짓 → 탈출!',
+      '출력: 반복:3 메뉴:2'
+    ]
+  },
+  {
+    id: 'q74',
+    cats: ['weak', 'ch6'],
+    source: '6장 p.28 Lab (정수 자릿수 계산)',
+    title: 'do-while (num != 0) 자릿수 세기 (0 입력도 1자리!)',
+    code: `#include <stdio.h>
+int main(void) {
+    long long num = 1205;
+    int count = 0;
+    do {
+        count++;
+        num /= 10;
+    } while (num != 0);
+    printf("%d", count);
+    return 0;
+}`,
+    answer: '4',
+    hint: '💡 p.28 필기("! = 뭐지?") 해결! !=는 "같지 않다"는 뜻입니다. 10으로 나눌 때마다 일의 자리가 하나씩 잘려 나가고, 0이 될 때까지 몇 번 잘랐는지 셉니다!',
+    trace: [
+      '1회차: count=1, num = 1205/10 = 120 → (120 != 0) 참',
+      '2회차: count=2, num = 120/10 = 12 → (12 != 0) 참',
+      '3회차: count=3, num = 12/10 = 1 → (1 != 0) 참',
+      '4회차: count=4, num = 1/10 = 0 → (0 != 0) 거짓 → 탈출!',
+      '출력: 4 (만약 num=0이어도 do-while이라 1자리로 출력됨!)'
+    ]
+  },
+  {
+    id: 'q75',
+    cats: ['weak', 'ch6'],
+    source: '6장 p.31–33 필기 (for 실행 순서)',
+    title: 'for (i = 0; i < 4; i++) 출력과 탈출 후 i',
+    code: `#include <stdio.h>
+int main(void) {
+    int i;
+    for (i = 0; i < 4; i++) {
+        printf("%d ", i);
+    }
+    printf("\\n%d", i);
+    return 0;
+}`,
+    answer: '0 1 2 3\n4',
+    fastAnswer: '0 1 2 3 4',
+    hint: '💡 for 실행 순서: ①초기화(딱 1번) → ②조건 → ③몸체 → ④증감 → ②조건! 탈출하는 순간 i는 4가 되어 있습니다.',
+    trace: [
+      'i=0 → 0<4 참 → "0 " 출력 → i++(1)',
+      'i=1 → 1<4 참 → "1 " 출력 → i++(2)',
+      'i=2 → 2<4 참 → "2 " 출력 → i++(3)',
+      'i=3 → 3<4 참 → "3 " 출력 → i++(4)',
+      'i=4 → 4<4 거짓 → 탈출! 7행에서 i=4 출력 → 0 1 2 3 / 4'
+    ]
+  },
+  {
+    id: 'q76',
+    cats: ['weak', 'ch6'],
+    source: '6장 p.38 예제 (for 복합 조건 &&)',
+    title: '🔥 for 조건식에 논리 연산자(&&)가 들어간 누적합',
+    code: `#include <stdio.h>
+int main(void) {
+    int i, sum = 0;
+    for (i = 1; i < 10 && sum < 10; i++) {
+        sum += i;
+    }
+    printf("%d %d", sum, i);
+    return 0;
+}`,
+    answer: '10 5',
+    hint: '💡 sum이 10 이상이 되는 순간 바로 멈추지 않고, 그 회차 끝의 i++까지 실행한 뒤 조건 검사(sum < 10 거짓)에서 탈출합니다!',
+    trace: [
+      'i=1: sum=0 < 10 참 → sum=1 → i=2',
+      'i=2: sum=1 < 10 참 → sum=3 → i=3',
+      'i=3: sum=3 < 10 참 → sum=6 → i=4',
+      'i=4: sum=6 < 10 참 → sum=10 → i=5',
+      'i=5: sum=10 < 10 거짓! → 탈출! 출력: 10 5'
+    ]
+  },
+  {
+    id: 'q77',
+    cats: ['weak', 'ch6'],
+    source: '6장 p.39 필기 (빨간 글씨: 몇 번 반복되는가?)',
+    title: '🔥 감소하는 for 루프의 출력값과 반복 횟수',
+    code: `#include <stdio.h>
+int main(void) {
+    int i, cnt = 0;
+    for (i = 10; i > 0; i -= 3) {
+        printf("%d ", i);
+        cnt++;
+    }
+    printf("\\n%d회", cnt);
+    return 0;
+}`,
+    answer: '10 7 4 1\n4회',
+    fastAnswer: '10 7 4 1 4',
+    hint: '💡 시험 단골 "for 루프가 몇 번 도는가?"! 손가락으로 i값을 3씩 빼면서 0보다 큰지 하나씩 세어 보세요.',
+    trace: [
+      '1회: i=10 (10>0 참) → "10 ", cnt=1 → i=7',
+      '2회: i=7 (7>0 참) → "7 ", cnt=2 → i=4',
+      '3회: i=4 (4>0 참) → "4 ", cnt=3 → i=1',
+      '4회: i=1 (1>0 참) → "1 ", cnt=4 → i=-2',
+      'i=-2 (-2>0 거짓) → 탈출! 총 4회'
+    ]
+  },
+  {
+    id: 'q78',
+    cats: ['weak', 'ch6'],
+    source: '6장 p.41 중간점검 2번',
+    title: '감소 for문과 문자열 조합 출력 (Student 스타일)',
+    code: `#include <stdio.h>
+int main(void) {
+    int i;
+    for (i = 10; i > 0; i = i - 2)
+        printf("S%d\\n", i);
+    return 0;
+}`,
+    answer: 'S10\nS8\nS6\nS4\nS2',
+    fastAnswer: 'S10 S8 S6 S4 S2',
+    hint: '💡 10부터 2씩 줄어들며 0보다 큰 동안(10, 8, 6, 4, 2) 총 5줄이 출력됩니다! i=0은 (0 > 0) 거짓이라 제외!',
+    trace: [
+      'i=10 → S10',
+      'i=8 → S8',
+      'i=6 → S6',
+      'i=4 → S4',
+      'i=2 → S2',
+      'i=0 → (0 > 0) 거짓 → 종료!'
+    ]
+  },
+  {
+    id: 'q79',
+    cats: ['weak', 'ch6'],
+    source: '6장 킬러 함정 (for 뒤 세미콜론 ;)',
+    title: '🔥 for (i = 1; i <= 5; i++); — 세미콜론 1개의 배신',
+    code: `#include <stdio.h>
+int main(void) {
+    int i, sum = 0;
+    for (i = 1; i <= 5; i++);
+        sum += i;
+    printf("%d %d", i, sum);
+    return 0;
+}`,
+    answer: '6 6',
+    hint: '💡 4행 끝의 세미콜론(;) 때문에 for문은 빈 공회전만 5번 돌고 끝납니다! sum += i;는 반복문 밖에서 딱 1번만 실행돼요.',
+    trace: [
+      '4행: for (i=1; i<=5; i++); → 빈 문장만 반복해 i가 6이 된 채 종료!',
+      '5행: sum += i; 가 딱 1번 실행 → sum = 0 + 6 = 6',
+      '6행: 최종 출력: 6 6'
+    ]
+  },
+  {
+    id: 'q80',
+    cats: ['weak', 'ch6'],
+    source: '6장 p.42 필기 (중첩 for 실행 횟수)',
+    title: '중첩 for문 총 실행 횟수 (바깥 × 안쪽)',
+    code: `#include <stdio.h>
+int main(void) {
+    int i, j, cnt = 0;
+    for (i = 0; i < 4; i++) {
+        for (j = 0; j < 3; j++) {
+            cnt++;
+        }
+    }
+    printf("%d", cnt);
+    return 0;
+}`,
+    answer: '12',
+    hint: '💡 시계의 시침과 분침! 시침(i)이 1칸 움직일 때마다 분침(j)이 3번 돕니다. 총 4 × 3 = 12번!',
+    trace: [
+      '바깥 루프 i: 0, 1, 2, 3 (총 4회)',
+      '안쪽 루프 j: 각 i마다 0, 1, 2 (총 3회)',
+      '전체 cnt++ 실행 횟수 = 4 × 3 = 12'
+    ]
+  },
+  {
+    id: 'q81',
+    cats: ['weak', 'ch6'],
+    source: '6장 p.43 필기 (printf("\\n") 위치 질문)',
+    title: '중첩 for문 안쪽 괄호가 없을 때 \\n의 위치',
+    code: `#include <stdio.h>
+int main(void) {
+    int x, y;
+    for (y = 0; y < 2; y++) {
+        for (x = 0; x < 3; x++)
+            printf("*");
+        printf("\\n");
+    }
+    return 0;
+}`,
+    answer: '***\n***',
+    fastAnswer: '*** ***',
+    hint: '💡 p.43 필기 해결! 안쪽 for문에 중괄호 {}가 없으므로 printf("*"); 1줄만 안쪽 소속이고, printf("\\n");은 바깥 for문에 속해 별 3개를 찍고 한 번만 줄바꿈합니다!',
+    trace: [
+      'y=0: 안쪽 x=0,1,2 → "***" 출력 → 바깥 printf("\\n") 실행(줄바꿈)',
+      'y=1: 안쪽 x=0,1,2 → "***" 출력 → 바깥 printf("\\n") 실행(줄바꿈)',
+      '최종 출력: *** / *** (만약 \\n을 안쪽 for에 넣으면 *이 세로로 6줄 찍힙니다!)'
+    ]
+  },
+  {
+    id: 'q82',
+    cats: ['weak', 'ch6'],
+    source: '6장 p.45 중간점검',
+    title: '중첩 for문 (j가 3에서 1로 감소)',
+    code: `#include <stdio.h>
+int main(void) {
+    int i, j;
+    for (i = 1; i < 3; i++)
+        for (j = 3; j >= 1; j--)
+            printf("%d*%d=%d\\n", i, j, i * j);
+    return 0;
+}`,
+    answer: '1*3=3\n1*2=2\n1*1=1\n2*3=6\n2*2=4\n2*1=2',
+    fastAnswer: '1*3=3 1*2=2 1*1=1 2*3=6 2*2=4 2*1=2',
+    hint: '💡 i는 1, 2 (2회), 각 i마다 j는 3, 2, 1 (3회)로 거꾸로 내려갑니다! 총 2×3 = 6줄.',
+    trace: [
+      'i=1, j=3→2→1: 1*3=3, 1*2=2, 1*1=1',
+      'i=2, j=3→2→1: 2*3=6, 2*2=4, 2*1=2'
+    ]
+  },
+  {
+    id: 'q83',
+    cats: ['weak', 'ch6'],
+    source: '6장 p.45 필기 (★ 중첩 루프의 break 범위!)',
+    title: '🔥 안쪽 for문의 break는 바깥 for문도 탈출할까?',
+    code: `#include <stdio.h>
+int main(void) {
+    int i, j;
+    for (i = 1; i <= 3; i++) {
+        for (j = 1; j <= 3; j++) {
+            if (j == 2) break;
+            printf("%d-%d ", i, j);
+        }
+    }
+    return 0;
+}`,
+    answer: '1-1 2-1 3-1',
+    hint: '💡 p.45 필기 핵심! break는 자기가 속한 "가장 가까운 안쪽 루프 딱 1개"만 탈출합니다. 바깥 for(i)는 끝까지 돕니다!',
+    trace: [
+      'i=1: j=1 → "1-1 " 출력 / j=2 → break(안쪽 j 루프만 탈출!)',
+      'i=2: j=1 → "2-1 " 출력 / j=2 → break(안쪽 j 루프만 탈출!)',
+      'i=3: j=1 → "3-1 " 출력 / j=2 → break(안쪽 j 루프만 탈출!)',
+      '최종 출력: 1-1 2-1 3-1'
+    ]
+  },
+  {
+    id: 'q84',
+    cats: ['weak', 'ch6'],
+    source: '6장 p.51 중간점검 3번 (★ 빨간 별표! 시험 출제 형식)',
+    title: '🔥 3의 배수에서 break — 줄바꿈 유무 주의!',
+    code: `#include <stdio.h>
+int main(void) {
+    int i;
+    for (i = 1; i < 10; i++) {
+        if (i % 3 == 0) break;
+        printf("%d\\n", i);
+    }
+    return 0;
+}`,
+    answer: '1\n2',
+    fastAnswer: '1 2',
+    hint: '💡 p.51 빨간 필기("시험문제 이렇게 출제, 줄바꿈 유무 중요!")! break는 i=3을 만나는 순간 반복문 전체를 완전히 종료시킵니다.',
+    trace: [
+      'i=1 → 1%3=1 (거짓) → "1" 출력 후 줄바꿈',
+      'i=2 → 2%3=2 (거짓) → "2" 출력 후 줄바꿈',
+      'i=3 → 3%3=0 (참) → break! 반복문 즉시 종료 → 최종: 1 / 2'
+    ]
+  },
+  {
+    id: 'q85',
+    cats: ['weak', 'ch6'],
+    source: '6장 p.51 중간점검 4번 (★ break → continue 변형!)',
+    title: '🔥 3의 배수에서 continue — 줄바꿈 유무 주의!',
+    code: `#include <stdio.h>
+int main(void) {
+    int i;
+    for (i = 1; i < 10; i++) {
+        if (i % 3 == 0) continue;
+        printf("%d\\n", i);
+    }
+    return 0;
+}`,
+    answer: '1\n2\n4\n5\n7\n8',
+    fastAnswer: '1 2 4 5 7 8',
+    hint: '💡 continue는 "이번 역만 통과(무시)하고 다음 열차 타기"! i=3, 6, 9일 때만 printf를 건너뛰고 끝(9)까지 실행됩니다.',
+    trace: [
+      'i=1, 2: 출력 → 1, 2',
+      'i=3: 3%3==0 참 → continue(printf 무시하고 i++로 이동!)',
+      'i=4, 5: 출력 → 4, 5',
+      'i=6: continue(무시)',
+      'i=7, 8: 출력 → 7, 8',
+      'i=9: continue(무시) → i=10 종료! 최종: 1 / 2 / 4 / 5 / 7 / 8'
+    ]
+  },
+  {
+    id: 'q86',
+    cats: ['weak', 'ch6'],
+    source: '6장 p.54 Quiz (숫자 삼각형 중첩 for)',
+    title: '중첩 for문 숫자 삼각형 출력',
+    code: `#include <stdio.h>
+int main(void) {
+    int i, j;
+    for (i = 1; i <= 4; i++) {
+        for (j = 1; j <= i; j++) {
+            printf("%d", j);
+        }
+        printf("\\n");
+    }
+    return 0;
+}`,
+    answer: '1\n12\n123\n1234',
+    fastAnswer: '1 12 123 1234',
+    hint: '💡 바깥 i는 "줄 번호"(1~4줄), 안쪽 j는 "그 줄에 1부터 i까지 나란히 찍기"! 한 줄이 끝날 때마다 \\n으로 줄을 바꿉니다.',
+    trace: [
+      'i=1: j=1 → "1" 출력 후 줄바꿈',
+      'i=2: j=1,2 → "12" 출력 후 줄바꿈',
+      'i=3: j=1,2,3 → "123" 출력 후 줄바꿈',
+      'i=4: j=1,2,3,4 → "1234" 출력 후 줄바꿈'
+    ]
   }
 ];

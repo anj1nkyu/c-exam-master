@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>C언어 1~5장 필기시험 마스터</title>
+  <title>C언어 1~6장 필기시험 마스터</title>
   <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
@@ -15,14 +15,14 @@
           <div class="logo-badge">C;</div>
           <div>
             <div class="title-row">
-              <h1>C언어 1~5장 필기시험 마스터</h1>
+              <h1>C언어 1~6장 필기시험 마스터</h1>
               <span class="exam-pill">12/31 시험 대비</span>
             </div>
-            <p class="subtitle">코드 출력값 쓰기 &amp; 개념 반복 암기 (4~5장 고난도 집중 반영)</p>
+            <p class="subtitle">코드 출력값 쓰기 &amp; 개념 반복 암기 (4~6장 고난도 집중 반영)</p>
           </div>
         </div>
         <div class="header-actions">
-          <button id="btn-cheatsheet" class="btn-cs">📋 시험 직전 치트시트 (1~5장)</button>
+          <button id="btn-cheatsheet" class="btn-cs">📋 시험 직전 치트시트 (1~6장)</button>
           <button id="btn-theme" class="btn-icon" title="다크/라이트 모드 전환">🌙</button>
           <button id="btn-reset" class="btn-reset">🗑️ 초기화</button>
         </div>
@@ -31,11 +31,11 @@
       <nav class="underline-tabs" role="tablist">
         <button class="tab-btn active" data-tab="trace" role="tab">
           🖥️ 출력값 예측 훈련
-          <span class="tab-count" id="badge-trace">0/64</span>
+          <span class="tab-count" id="badge-trace">0/86</span>
         </button>
         <button class="tab-btn" data-tab="flashcard" role="tab">
           🔁 개념 반복 암기 카드
-          <span class="tab-count" id="badge-flashcard">0/32</span>
+          <span class="tab-count" id="badge-flashcard">0/42</span>
         </button>
         <button class="tab-btn" data-tab="speed" role="tab">
           ⚡ 1초 컷 스피드 드릴
@@ -58,6 +58,7 @@
       <div class="filter-wrap">
         <div class="filter-chips" id="trace-filters">
           <button class="chip active" data-cat="weak">🔥 필기강조·약점 필출 (<span id="cnt-weak">0</span>)</button>
+          <button class="chip" data-cat="ch6">🔄 6장 반복문 (<span id="cnt-ch6">0</span>)</button>
           <button class="chip" data-cat="ch5">🔀 5장 조건문 (<span id="cnt-ch5">0</span>)</button>
           <button class="chip" data-cat="ch14">📘 1~4장 기출·필기 (<span id="cnt-ch14">0</span>)</button>
           <button class="chip" data-cat="basic">🐣 왕초보 기초 (<span id="cnt-basic">0</span>)</button>
@@ -91,6 +92,7 @@
       <div class="filter-wrap">
         <div class="filter-chips" id="fc-filters">
           <button class="chip active" data-fc="all">전체 카드</button>
+          <button class="chip" data-fc="ch6">6장 반복문·break/continue</button>
           <button class="chip" data-fc="ch4">4장 연산자·우선순위·형변환</button>
           <button class="chip" data-fc="ch5">5장 조건문 함정</button>
           <button class="chip" data-fc="ch3">3장 변수·자료형</button>
@@ -109,6 +111,7 @@
       <div class="filter-wrap">
         <div class="filter-chips" id="speed-filters">
           <button class="chip active" data-sp="all">전체 믹스</button>
+          <button class="chip" data-sp="loop">반복문·break·continue</button>
           <button class="chip" data-sp="ops">우선순위·형변환·연산</button>
           <button class="chip" data-sp="cond">조건문·스위치·아스키</button>
           <button class="chip" data-sp="format">형식 지정자 &amp; 자료형</button>
@@ -134,6 +137,8 @@
           <button class="chip" data-topic="compound">📦 복합 대입</button>
           <button class="chip" data-topic="ifbrace">🚨 if 중괄호 생략</button>
           <button class="chip" data-topic="switchfall">🌊 switch fall-through</button>
+          <button class="chip" data-topic="loopcnt">🔄 for/while 반복·누적</button>
+          <button class="chip" data-topic="breakcont">🚧 break vs continue</button>
         </div>
         <div class="trace-sub-controls">
           <span class="stat-chip">🔥 연속 <strong id="inf-streak">0</strong></span>
@@ -173,6 +178,7 @@
         <button class="chip" data-cs="types">📦 자료형 &amp; 형식지정자</button>
         <button class="chip" data-cs="precedence">⚖️ 우선순위 &amp; 형변환</button>
         <button class="chip" data-cs="traps">🚨 5장 킬러 함정 5선</button>
+        <button class="chip" data-cs="loops">🔄 6장 반복문 · break/continue</button>
         <button class="chip" data-cs="ascii">🔤 아스키 &amp; 이스케이프</button>
       </div>
       <div class="modal-body" id="cheatsheet-body"></div>

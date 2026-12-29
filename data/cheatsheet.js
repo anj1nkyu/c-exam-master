@@ -83,5 +83,27 @@ window.CHEATSHEET_DATA = {
       </table>
       <p><strong>💡 입력 버퍼 주의 (3장 p.59):</strong> 숫자 <code>scanf("%d", &amp;n)</code> 뒤 곧바로 문자 <code>scanf("%c", &amp;c)</code>를 쓰면 엔터키(<code>'\\n'</code>)가 먹혀버립니다 → 중간에 <code>getchar();</code>로 버퍼를 비워야 함!</p>
     </div>
+  `,
+  loops: `
+    <div class="cs-card">
+      <h4>🔄 6장 반복문 3총사 비교 (필기 핵심 총정리!)</h4>
+      <table class="cs-table">
+        <thead><tr><th>종류</th><th>최소 실행</th><th>특징 &amp; 용도</th><th>주의 포인트</th></tr></thead>
+        <tbody>
+          <tr><td><code>while (조건)</code></td><td><b>0회</b></td><td>조건 먼저 검사 (횟수 모를 때)</td><td><code>while(1)</code>·<code>while(-1)</code>은 참(무한), <code>while(0)</code>은 거짓</td></tr>
+          <tr><td><code>do { ... } while (조건);</code></td><td><b>1회</b></td><td>일단 실행 후 조건 검사 (메뉴·자릿수)</td><td><b>끝에 세미콜론 <code>;</code> 필수!</b></td></tr>
+          <tr><td><code>for (초기; 조건; 증감)</code></td><td><b>0회</b></td><td>횟수 정해졌을 때</td><td><code>for(;;)</code>는 무한 반복</td></tr>
+        </tbody>
+      </table>
+      <ul>
+        <li><b><code>for</code> 실행 순서 (p.31)</b> : <b>①초기화(1회) → ②조건 → ③몸체 → ④증감 → ②조건</b> (탈출 직후 <code>i</code>는 경계값 +1!)</li>
+        <li><b>초기화 공식 (p.13, 17)</b> : 덧셈 누적 <code>sum = 0</code> / 곱셈·팩토리얼 누적 <code>fact = 1</code></li>
+        <li><b><code>for (...);</code> 함정</b> : 세미콜론 붙이면 공회전만 하고 종료! (다음 줄이 1번만 실행됨)</li>
+        <li><b>중첩 루프 (p.42–43)</b> : 총 실행 횟수 = <code>바깥 × 안쪽</code>, <code>printf("\\n")</code>은 바깥 루프 안(안쪽 루프 끝)에 배치</li>
+        <li><b><code>break;</code> (p.45–46)</b> : 자신이 속한 <b>가장 가까운 루프 딱 1개만</b> 즉시 탈출! (바깥 루프는 계속 실행)</li>
+        <li><b><code>continue;</code> (p.49–51)</b> : 뒤 문장 무시하고 다음 반복(<code>for</code>는 증감식 <code>i++</code>)으로 점프!</li>
+        <li><b>서식 &amp; 난수</b> : <code>%5d</code>(공백 오른쪽 정렬), <code>%05d</code>(앞자리 <code>0</code> 채움), 난수는 <code>srand(time(NULL));</code> (<code>&lt;stdlib.h&gt;</code>, <code>&lt;time.h&gt;</code>)</li>
+      </ul>
+    </div>
   `
 };
