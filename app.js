@@ -12,6 +12,7 @@
     warmupIdx: 0,
     solvedIds: [],
     wrongIds: [],
+    wrongAnswers: {},
     infStreak: 0,
     infTotal: 0,
     fcMastered: [],
@@ -24,7 +25,9 @@
   function loadState() {
     try {
       const raw = localStorage.getItem(STORAGE_KEY);
-      return raw ? { ...defaultState, ...JSON.parse(raw) } : { ...defaultState };
+      const merged = raw ? { ...defaultState, ...JSON.parse(raw) } : { ...defaultState };
+      if (!merged.wrongAnswers || typeof merged.wrongAnswers !== 'object') merged.wrongAnswers = {};
+      return merged;
     } catch {
       return { ...defaultState };
     }
@@ -33,9 +36,19 @@
     try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch {}
   }
 
-  // 전체 출력 예측 문제 (1~5장 + 시험 직전 교수님 족보)
+  // 전체 출력 예측 문제 (1~6장 + 시험 직전 교수님 족보)
   function getAllQuestions() {
     return [...(window.PROFESSOR_HINTS || []), ...(window.TRACE_QUESTIONS || [])];
+  }
+
+  // 스포일러 방지용 중립 단원 라벨 (정답 제출 전 함정명/힌트성 제목 노출 차단)
+  function getNeutralChapterLabel(q) {
+    if (q.cats.includes('prof')) return '⭐ 시험 직전 족보';
+    if (q.cats.includes('quiz')) return '📝 수업 퀴즈';
+    if (q.cats.includes('ch6')) return '6장 반복문';
+    if (q.cats.includes('ch5')) return '5장 조건문';
+    if (q.cats.includes('basic')) return '왕초보 기초';
+    return '1~4장';
   }
 
   // ==================== 유틸리티: HTML 이스케이프 & C 문법 하이라이팅 ====================
@@ -381,24 +394,46 @@
     traceSubmitted = false;
     const isMultiLine = q.answer.includes('\n');
     const useFastTip = state.fastMode && q.fastAnswer;
+    const showPrevWrongs = traceCat === 'wrong' || item.isRetry;
+    const prevWrongs = (state.wrongAnswers && Array.isArray(state.wrongAnswers[q.id])) ? state.wrongAnswers[q.id] : [];
+    const prevWrongHtml = showPrevWrongs
+      ? (prevWrongs.length > 0
+        ? `<div class="prev-wrong-box">
+             <div class="prev-wrong-title">📝 내가 이전에 썼던 오답 (왜 이렇게 생각했을까?)</div>
+             ${prevWrongs.map((w, wi) => `
+               <div class="prev-wrong-item">
+                 <div class="prev-wrong-meta">
+                   <span>${wi === 0 ? '최근 시도' : `${wi + 1}번째 전`}${w.at ? ` · ${escapeHtml(w.at)}` : ''}</span>
+                   ${w.newlineOnly ? '<span class="prev-wrong-badge">줄바꿈 오답</span>' : ''}
+                 </div>
+                 <pre>${escapeHtml(w.ans)}</pre>
+               </div>
+             `).join('')}
+           </div>`
+        : (traceCat === 'wrong'
+          ? `<div class="prev-wrong-empty">📝 이전 오답 답안 기록이 없습니다. (이 업데이트 이후 틀린 문제부터 내가 쓴 답이 자동 저장됩니다)</div>`
+          : ''))
+      : '';
 
     area.innerHTML = `
       <div class="card">
         <div class="q-header">
           <div class="tag-group">
             <span class="tag">${tracePos + 1} / ${traceQueue.length}</span>
-            <span class="tag tag-source">${escapeHtml(q.source)}</span>
+            <span class="tag tag-source">${escapeHtml(getNeutralChapterLabel(q))}</span>
             ${q.cats.includes('weak') ? '<span class="tag tag-hot">🔥 필기강조·필출</span>' : ''}
             ${item.isRetry ? '<span class="tag tag-retry">🔄 다시 도전 (틀렸던 문제)</span>' : ''}
           </div>
           <button class="btn btn-sm btn-warning" id="btn-toggle-hint">💡 한 줄 힌트</button>
         </div>
 
-        <p class="q-prompt">${escapeHtml(q.title)} — 화면에 출력되는 결과를 적으시오.</p>
+        <p class="q-prompt">다음 C 코드의 콘솔 출력 결과를 적으시오.</p>
 
         ${q.inputGiven ? `<div class="input-given-box">📥 <strong>주어진 키보드 입력값 (scanf):</strong> <code>${escapeHtml(q.inputGiven)}</code></div>` : ''}
 
         ${renderCodeWindow(q.code)}
+
+        ${prevWrongHtml}
 
         <div class="hint-box hidden" id="trace-hint-box">${escapeHtml(q.hint)}</div>
 
@@ -451,6 +486,14 @@
         state.wrongIds = state.wrongIds.filter(id => id !== q.id);
       } else {
         if (!state.wrongIds.includes(q.id)) state.wrongIds.push(q.id);
+        if (!state.wrongAnswers || typeof state.wrongAnswers !== 'object') state.wrongAnswers = {};
+        if (!Array.isArray(state.wrongAnswers[q.id])) state.wrongAnswers[q.id] = [];
+        const now = new Date();
+        const at = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
+        state.wrongAnswers[q.id] = [
+          { ans: userVal.trim() || '(비어 있음)', at, newlineOnly: !!res.newlineOnlyError },
+          ...state.wrongAnswers[q.id]
+        ].slice(0, 3);
         // 듀오링고식 완전 정복: 틀린 문제를 현재 세트 맨 뒤에 다시 도전으로 추가
         traceQueue.push({ q, isRetry: true });
       }
@@ -465,9 +508,10 @@
               ? '🎉 정답입니다! 정확히 추적했어요!'
               : (res.newlineOnlyError
                 ? '📏 값은 맞았지만 줄바꿈(\\n)이 다릅니다! 실제 시험(콘솔 기준) 감점 방지용 오답 처리!'
-                : '❌ 아쉽지만 오답! 오답노트에 저장했고, 세트 끝에 🔄 다시 도전으로 한 번 더 출제됩니다.')}
+                : '❌ 아쉽지만 오답! 오답노트에 내 답안을 저장했고, 세트 끝에 🔄 다시 도전으로 한 번 더 출제됩니다.')}
           </div>
           ${res.newlineOnlyError ? `<div class="strict-nl-warn">💡 팁: 줄바꿈을 넣으려면 <strong>Shift + Enter</strong>를 누르세요. (6장 p.51 빨간 필기: 줄바꿈 유무 중요!)</div>` : ''}
+          <div class="reveal-topic-box">🎯 <strong>출제 포인트:</strong> ${escapeHtml(q.title)} <span class="reveal-source">(${escapeHtml(q.source)})</span></div>
           <div class="compare-grid">
             <div class="compare-col">
               <div class="col-label">내 답안</div>
@@ -936,12 +980,11 @@
       <div class="card">
         <div class="q-header">
           <div class="tag-group">
-            <span class="tag tag-hot">${escapeHtml(q.tag)}</span>
-            <span class="tag tag-source">무한 랜덤 생성 문제</span>
+            <span class="tag tag-source">무한 랜덤 실전 문제</span>
           </div>
           <button class="btn btn-sm btn-warning" id="btn-inf-hint">💡 힌트</button>
         </div>
-        <p class="q-prompt">${escapeHtml(q.title)} — 출력 결과를 적으시오.</p>
+        <p class="q-prompt">다음 C 코드의 콘솔 출력 결과를 적으시오.</p>
         ${renderCodeWindow(q.code, 'drill.c')}
         <div class="hint-box hidden" id="inf-hint-box">${escapeHtml(q.hint)}</div>
         <div class="answer-area">
@@ -978,6 +1021,7 @@
       document.getElementById('inf-feedback').innerHTML = `
         <div class="feedback-box ${ok ? 'correct' : 'wrong'}">
           <div class="feedback-title">${ok ? `🎉 정답! (${state.infStreak}연속 정답 중!)` : (res.newlineOnlyError ? '📏 값은 맞았지만 줄바꿈(\\n)이 다릅니다! (Shift+Enter로 줄바꿈)' : '❌ 오답! 아래 추적을 보고 바로 다음 문제로 감을 잡아요!')}</div>
+          <div class="reveal-topic-box">🎯 <strong>출제 유형:</strong> ${escapeHtml(q.tag)} — ${escapeHtml(q.title)}</div>
           <div class="compare-grid">
             <div class="compare-col"><div class="col-label">내 답안</div><pre>${escapeHtml(inp.value.trim() || '(비어 있음)')}</pre></div>
             <div class="compare-col"><div class="col-label">정답</div><pre>${escapeHtml(q.answer)}</pre></div>

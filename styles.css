@@ -324,6 +324,73 @@ body {
   font-size: 13px;
   font-weight: 700;
 }
+
+/* Spoiler-free Reveal & Previous Wrong Answers History */
+.reveal-topic-box {
+  margin: 8px 0 12px;
+  padding: 9px 12px;
+  border-radius: 8px;
+  background: var(--primary-soft);
+  color: var(--text);
+  font-size: 13.5px;
+  border: 1px solid var(--border);
+}
+.reveal-source {
+  color: var(--text-muted);
+  font-size: 12.5px;
+}
+.prev-wrong-box {
+  margin: 12px 0;
+  padding: 12px 14px;
+  border-radius: 10px;
+  background: var(--danger-soft);
+  border: 1px solid rgba(220, 38, 38, 0.25);
+}
+.prev-wrong-title {
+  font-size: 13px;
+  font-weight: 800;
+  color: var(--danger);
+  margin-bottom: 8px;
+}
+.prev-wrong-item {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 8px 10px;
+  margin-top: 6px;
+}
+.prev-wrong-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 11.5px;
+  color: var(--text-muted);
+  margin-bottom: 4px;
+}
+.prev-wrong-badge {
+  background: var(--warning-soft);
+  color: var(--warning);
+  padding: 2px 7px;
+  border-radius: 999px;
+  font-weight: 700;
+  font-size: 11px;
+}
+.prev-wrong-item pre {
+  margin: 0;
+  font-family: 'Consolas', 'D2Coding', monospace;
+  font-size: 13px;
+  white-space: pre-wrap;
+  color: var(--text);
+}
+.prev-wrong-empty {
+  margin: 10px 0;
+  padding: 8px 12px;
+  border-radius: 8px;
+  background: var(--surface-2);
+  color: var(--text-muted);
+  font-size: 12.5px;
+}
 .muted-text { font-size: 12.5px; color: var(--text-muted); font-weight: 600; }
 .stat-chip {
   background: var(--surface);
