@@ -309,16 +309,23 @@
 
   function updateTraceCounts() {
     const all = getAllQuestions();
-    document.getElementById('cnt-all').textContent = all.length;
-    document.getElementById('cnt-weak').textContent = all.filter(q => q.cats.includes('weak')).length;
-    document.getElementById('cnt-basic').textContent = all.filter(q => q.cats.includes('basic')).length;
-    document.getElementById('cnt-ch14').textContent = all.filter(q => q.cats.includes('ch14')).length;
-    document.getElementById('cnt-ch5').textContent = all.filter(q => q.cats.includes('ch5')).length;
-    document.getElementById('cnt-ch6').textContent = all.filter(q => q.cats.includes('ch6')).length;
-    document.getElementById('cnt-quiz').textContent = all.filter(q => q.cats.includes('quiz')).length;
-    document.getElementById('cnt-prof').textContent = all.filter(q => q.cats.includes('prof')).length;
-    document.getElementById('cnt-wrong').textContent = state.wrongIds.length;
-    document.getElementById('badge-trace').textContent = `${state.solvedIds.length}/${all.length}`;
+    const setText = (id, val) => {
+      const el = document.getElementById(id);
+      if (el) el.textContent = val;
+    };
+    const profCount = all.filter(q => q.cats.includes('prof')).length;
+    setText('cnt-all', all.length);
+    setText('cnt-weak', all.filter(q => q.cats.includes('weak')).length);
+    setText('cnt-basic', all.filter(q => q.cats.includes('basic')).length);
+    setText('cnt-ch14', all.filter(q => q.cats.includes('ch14')).length);
+    setText('cnt-ch5', all.filter(q => q.cats.includes('ch5')).length);
+    setText('cnt-ch6', all.filter(q => q.cats.includes('ch6')).length);
+    setText('cnt-quiz', all.filter(q => q.cats.includes('quiz')).length);
+    setText('cnt-prof', profCount);
+    setText('cnt-wrong', state.wrongIds.length);
+    setText('badge-trace', `${state.solvedIds.length}/${all.length}`);
+    const profChip = document.getElementById('chip-prof');
+    if (profChip) profChip.classList.toggle('hidden', profCount === 0);
   }
 
   function buildTraceQueue(cat, shuffle = false) {
@@ -445,8 +452,8 @@
           <textarea id="trace-input" class="answer-input" rows="${isMultiLine ? 3 : 1}" placeholder="${useFastTip ? '핵심 값 또는 전체 출력 입력 (Enter로 제출)' : (isMultiLine ? '콘솔과 똑같이 줄을 바꿔 입력하세요 (줄바꿈: Shift+Enter, 제출: Enter)' : '출력 결과를 그대로 입력하세요 (Enter로 제출)')}"></textarea>
           <div class="answer-actions">
             <div style="display:flex; gap:8px;">
-              <button class="btn btn-ghost btn-sm" id="btn-prev-q" ${tracePos === 0 ? 'disabled' : ''}>← 이전</button>
-              <button class="btn btn-ghost btn-sm" id="btn-skip-q">건너뛰기 →</button>
+              <button class="btn btn-ghost btn-sm" id="btn-prev-q" ${tracePos === 0 ? 'disabled' : ''}>← 이전 (←)</button>
+              <button class="btn btn-ghost btn-sm" id="btn-skip-q">건너뛰기 (→)</button>
             </div>
             <button class="btn btn-primary" id="btn-submit-q">정답 확인하기 (Enter)</button>
           </div>
@@ -549,6 +556,34 @@
 
   document.getElementById('btn-shuffle-trace').addEventListener('click', () => {
     buildTraceQueue(traceCat, true);
+  });
+
+  // 좌우 화살표 키보드 이동 (← 이전 / → 건너뛰기·다음, 입력 중 커서 이동 방해 안 함 / Alt+←·→는 언제든 동작)
+  document.addEventListener('keydown', e => {
+    if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
+    const tracePanel = document.getElementById('tab-trace');
+    if (!tracePanel || !tracePanel.classList.contains('active')) return;
+    if (!modal.classList.contains('hidden')) return;
+    if (traceQueue.length === 0) return;
+
+    const activeEl = document.activeElement;
+    if (!e.altKey && activeEl && activeEl.id === 'trace-input' && !traceSubmitted && activeEl.value.length > 0) {
+      return;
+    }
+
+    if (e.key === 'ArrowLeft') {
+      e.preventDefault();
+      if (tracePos > 0) {
+        tracePos--;
+        renderTraceQuestion();
+      }
+    } else if (e.key === 'ArrowRight') {
+      e.preventDefault();
+      if (tracePos < traceQueue.length) {
+        tracePos++;
+        renderTraceQuestion();
+      }
+    }
   });
 
   const fastToggle = document.getElementById('toggle-fast-mode');
