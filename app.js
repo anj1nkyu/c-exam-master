@@ -6,6 +6,8 @@
   const defaultState = {
     theme: 'light',
     fastMode: false,
+    strictNewline: true,
+    guideRead: [],
     warmupDone: [],
     warmupIdx: 0,
     solvedIds: [],
@@ -72,8 +74,8 @@
 
       // 키워드 & 타입 & 함수 & 숫자
       html = html.replace(/\b(if|else|switch|case|default|break|continue|return|for|while|do|sizeof)\b/g, '<span class="tok-kw">$1</span>');
-      html = html.replace(/\b(int|short|long|float|double|char|void|unsigned)\b/g, '<span class="tok-type">$1</span>');
       html = html.replace(/\b(printf|scanf|getchar|main|pow|rand|srand|time)\b/g, '<span class="tok-fn">$1</span>');
+      html = html.replace(/\b(int|short|long|float|double|char|void|unsigned)\b/g, '<span class="tok-type">$1</span>');
       html = html.replace(/\b(\d+(\.\d+)?)\b/g, '<span class="tok-num">$1</span>');
 
       tokens.forEach((t, i) => {
@@ -115,22 +117,29 @@
       .toLowerCase();
   }
 
-  function checkAnswer(userRaw, q, isFastMode) {
+  function checkAnswer(userRaw, q, isFastMode, isStrictNewline = false) {
     const u = normalizeAns(userRaw);
-    if (!u) return false;
+    if (!u) return { ok: false, newlineOnlyError: false };
     const exact = normalizeAns(q.answer);
-    if (u === exact) return true;
-    // 여러 줄 출력을 공백 또는 슬래시(/)로 한 줄에 적은 경우도 유연 허용
-    const exactOneLine = exact.replace(/\n+/g, ' ');
-    const uOneLine = u.replace(/\s*\/\s*/g, ' ').replace(/\n+/g, ' ').replace(/\s+/g, ' ').trim();
-    if (uOneLine === exactOneLine) return true;
+    if (u === exact) return { ok: true, newlineOnlyError: false };
 
     if (isFastMode && q.fastAnswer) {
       const fast = normalizeAns(q.fastAnswer);
       const fastOneLine = fast.replace(/\s*\/\s*/g, ' ').replace(/\n+/g, ' ').replace(/\s+/g, ' ').trim();
-      if (u === fast || uOneLine === fastOneLine) return true;
+      const uOneLineFast = u.replace(/\s*\/\s*/g, ' ').replace(/\n+/g, ' ').replace(/\s+/g, ' ').trim();
+      if (u === fast || uOneLineFast === fastOneLine) return { ok: true, newlineOnlyError: false };
     }
-    return false;
+
+    // 여러 줄 출력을 공백 또는 슬래시(/)로 한 줄에 적은 경우
+    const exactOneLine = exact.replace(/\n+/g, ' ');
+    const uOneLine = u.replace(/\s*\/\s*/g, ' ').replace(/\n+/g, ' ').replace(/\s+/g, ' ').trim();
+    if (uOneLine === exactOneLine) {
+      if (isStrictNewline && !isFastMode && q.answer.includes('\n')) {
+        return { ok: false, newlineOnlyError: true };
+      }
+      return { ok: true, newlineOnlyError: false };
+    }
+    return { ok: false, newlineOnlyError: false };
   }
 
   // ==================== 테마 & 탭 & 모달 ====================
@@ -293,6 +302,7 @@
     document.getElementById('cnt-ch14').textContent = all.filter(q => q.cats.includes('ch14')).length;
     document.getElementById('cnt-ch5').textContent = all.filter(q => q.cats.includes('ch5')).length;
     document.getElementById('cnt-ch6').textContent = all.filter(q => q.cats.includes('ch6')).length;
+    document.getElementById('cnt-quiz').textContent = all.filter(q => q.cats.includes('quiz')).length;
     document.getElementById('cnt-prof').textContent = all.filter(q => q.cats.includes('prof')).length;
     document.getElementById('cnt-wrong').textContent = state.wrongIds.length;
     document.getElementById('badge-trace').textContent = `${state.solvedIds.length}/${all.length}`;
@@ -394,10 +404,10 @@
 
         <div class="answer-area">
           <div class="answer-label">
-            <span>🖥️ 콘솔 출력 예상 답안 ${isMultiLine ? '(여러 줄 출력 — 줄바꿈 또는 공백으로 구분)' : '(한 줄 출력)'}</span>
+            <span>🖥️ 콘솔 출력 예상 답안 ${isMultiLine ? (state.strictNewline && !state.fastMode ? '(⚠️ 여러 줄 — Shift+Enter로 줄바꿈 필수!)' : '(여러 줄 출력 — 줄바꿈 또는 공백으로 구분)') : '(한 줄 출력)'}</span>
             ${useFastTip ? `<span style="color:var(--primary)">⚡ 빠른 입력 모드 ON: 핵심 값만 적어도 정답!</span>` : ''}
           </div>
-          <textarea id="trace-input" class="answer-input" rows="${isMultiLine ? 2 : 1}" placeholder="${useFastTip ? '핵심 값 또는 전체 출력 입력 (Enter로 제출)' : '출력 결과를 그대로 입력하세요 (Enter로 제출, 줄바꿈은 Shift+Enter)'}"></textarea>
+          <textarea id="trace-input" class="answer-input" rows="${isMultiLine ? 3 : 1}" placeholder="${useFastTip ? '핵심 값 또는 전체 출력 입력 (Enter로 제출)' : (isMultiLine ? '콘솔과 똑같이 줄을 바꿔 입력하세요 (줄바꿈: Shift+Enter, 제출: Enter)' : '출력 결과를 그대로 입력하세요 (Enter로 제출)')}"></textarea>
           <div class="answer-actions">
             <div style="display:flex; gap:8px;">
               <button class="btn btn-ghost btn-sm" id="btn-prev-q" ${tracePos === 0 ? 'disabled' : ''}>← 이전</button>
@@ -432,7 +442,8 @@
         return;
       }
       const userVal = inputEl.value;
-      const isOk = checkAnswer(userVal, q, state.fastMode);
+      const res = checkAnswer(userVal, q, state.fastMode, state.strictNewline);
+      const isOk = res.ok;
       traceSubmitted = true;
 
       if (isOk) {
@@ -452,8 +463,11 @@
           <div class="feedback-title">
             ${isOk
               ? '🎉 정답입니다! 정확히 추적했어요!'
-              : '❌ 아쉽지만 오답! 오답노트에 저장했고, 세트 끝에 🔄 다시 도전으로 한 번 더 출제됩니다.'}
+              : (res.newlineOnlyError
+                ? '📏 값은 맞았지만 줄바꿈(\\n)이 다릅니다! 실제 시험(콘솔 기준) 감점 방지용 오답 처리!'
+                : '❌ 아쉽지만 오답! 오답노트에 저장했고, 세트 끝에 🔄 다시 도전으로 한 번 더 출제됩니다.')}
           </div>
+          ${res.newlineOnlyError ? `<div class="strict-nl-warn">💡 팁: 줄바꿈을 넣으려면 <strong>Shift + Enter</strong>를 누르세요. (6장 p.51 빨간 필기: 줄바꿈 유무 중요!)</div>` : ''}
           <div class="compare-grid">
             <div class="compare-col">
               <div class="col-label">내 답안</div>
@@ -498,6 +512,123 @@
     state.fastMode = fastToggle.checked;
     saveState();
     renderTraceQuestion();
+  });
+
+  const strictNlToggle = document.getElementById('toggle-strict-nl');
+  strictNlToggle.addEventListener('change', () => {
+    state.strictNewline = strictNlToggle.checked;
+    saveState();
+    renderTraceQuestion();
+  });
+
+  // ==================== TAB: 📖 눈으로 읽는 핵심 개념서 (1~6장) ====================
+  let guideCh = 'all';
+  function renderStudyGuide() {
+    const all = window.STUDY_GUIDE || [];
+    const readSet = new Set(state.guideRead);
+    const readCount = readSet.size;
+    document.getElementById('badge-guide').textContent = `${readCount}/${all.length}`;
+    document.getElementById('guide-status-text').textContent = `읽음: ${readCount} / ${all.length}`;
+    document.getElementById('guide-progress-bar').style.width = `${all.length ? Math.round((readCount / all.length) * 100) : 0}%`;
+
+    const list = guideCh === 'all'
+      ? all
+      : (guideCh === 'hot' ? all.filter(g => g.hot) : all.filter(g => g.ch === guideCh));
+
+    const container = document.getElementById('guide-container');
+    container.innerHTML = list.map((g, idx) => {
+      const isRead = readSet.has(g.id);
+      return `
+        <article class="guide-card ${isRead ? 'is-read' : ''}" data-gid="${g.id}">
+          <div class="guide-card-head">
+            <div class="tag-group">
+              <span class="tag">${idx + 1} / ${list.length}</span>
+              <span class="tag tag-source">${escapeHtml(g.badge)}</span>
+              ${g.hot ? '<span class="tag tag-hot">🔥 필출·핵심</span>' : ''}
+            </div>
+            <button class="guide-read-btn ${isRead ? 'done' : ''}" data-read-id="${g.id}">
+              ${isRead ? '✅ 읽음 완료' : '☐ 읽음 체크'}
+            </button>
+          </div>
+          <h3 class="guide-card-title">${escapeHtml(g.title)}</h3>
+          <div class="analogy-box">${g.analogy}</div>
+          <ul class="guide-points">
+            ${g.points.map(p => `<li>${p}</li>`).join('')}
+          </ul>
+          ${renderCodeWindow(g.code, `${g.ch}_${g.id}.c`)}
+          <div class="guide-console-box">
+            <div class="guide-console-label">🖥️ 콘솔 실행 결과 (줄바꿈 그대로)</div>
+            <pre>${escapeHtml(g.consoleOut)}</pre>
+          </div>
+          <div class="trace-steps">
+            <h4>🔍 눈으로 따라가는 실행 흐름</h4>
+            <ol>${g.trace.map(t => `<li>${escapeHtml(t)}</li>`).join('')}</ol>
+          </div>
+          <div class="guide-mini-quiz">
+            <div style="font-weight:800; font-size:14.5px; margin-bottom:8px;">✅ 1초 개념 확인: ${escapeHtml(g.miniQ)}</div>
+            <div class="choice-grid" data-gquiz="${g.id}">
+              ${g.choices.map((ch, ci) => `<button class="choice-btn" data-ans="${ci}">${ci + 1}. ${escapeHtml(ch)}</button>`).join('')}
+            </div>
+            <div id="gfb-${g.id}"></div>
+          </div>
+        </article>
+      `;
+    }).join('');
+
+    container.querySelectorAll('.guide-read-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const id = btn.dataset.readId;
+        if (state.guideRead.includes(id)) {
+          state.guideRead = state.guideRead.filter(x => x !== id);
+        } else {
+          state.guideRead.push(id);
+        }
+        saveState();
+        renderStudyGuide();
+      });
+    });
+
+    container.querySelectorAll('.choice-grid[data-gquiz]').forEach(grid => {
+      const gid = grid.dataset.gquiz;
+      const g = all.find(x => x.id === gid);
+      grid.querySelectorAll('.choice-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const picked = Number(btn.dataset.ans);
+          const ok = picked === g.ans;
+          grid.querySelectorAll('.choice-btn').forEach((b, i) => {
+            b.disabled = true;
+            if (i === g.ans) b.classList.add('correct');
+            else if (i === picked) b.classList.add('wrong');
+          });
+          if (ok && !state.guideRead.includes(gid)) {
+            state.guideRead.push(gid);
+            saveState();
+            const cardEl = grid.closest('.guide-card');
+            if (cardEl) cardEl.classList.add('is-read');
+            const rBtn = cardEl?.querySelector('.guide-read-btn');
+            if (rBtn) { rBtn.classList.add('done'); rBtn.textContent = '✅ 읽음 완료'; }
+            document.getElementById('badge-guide').textContent = `${state.guideRead.length}/${all.length}`;
+            document.getElementById('guide-status-text').textContent = `읽음: ${state.guideRead.length} / ${all.length}`;
+            document.getElementById('guide-progress-bar').style.width = `${all.length ? Math.round((state.guideRead.length / all.length) * 100) : 0}%`;
+          }
+          document.getElementById(`gfb-${gid}`).innerHTML = `
+            <div class="feedback-box ${ok ? 'correct' : 'wrong'}" style="margin-top:10px;">
+              <div class="feedback-title">${ok ? '🎉 이해 완료! 자동으로 읽음 체크되었습니다.' : '😅 아래 해설만 3초 보고 넘어가세요!'}</div>
+              <div style="font-size:13.5px;">${escapeHtml(g.exp)}</div>
+            </div>
+          `;
+        });
+      });
+    });
+  }
+
+  document.querySelectorAll('#guide-filters .chip').forEach(c => {
+    c.addEventListener('click', () => {
+      document.querySelectorAll('#guide-filters .chip').forEach(x => x.classList.remove('active'));
+      c.classList.add('active');
+      guideCh = c.dataset.ch;
+      renderStudyGuide();
+    });
   });
 
   // ==================== TAB 2: ♾️ 무한 랜덤 양치기 생성기 (4~5장 고난도 집중!) ====================
@@ -834,7 +965,8 @@
 
     function submitInf() {
       if (infSubmitted) { renderInfinite(); return; }
-      const ok = checkAnswer(inp.value, q, false);
+      const res = checkAnswer(inp.value, q, false, state.strictNewline);
+      const ok = res.ok;
       infSubmitted = true;
       state.infTotal++;
       state.infStreak = ok ? state.infStreak + 1 : 0;
@@ -845,7 +977,7 @@
 
       document.getElementById('inf-feedback').innerHTML = `
         <div class="feedback-box ${ok ? 'correct' : 'wrong'}">
-          <div class="feedback-title">${ok ? `🎉 정답! (${state.infStreak}연속 정답 중!)` : '❌ 오답! 아래 추적을 보고 바로 다음 문제로 감을 잡아요!'}</div>
+          <div class="feedback-title">${ok ? `🎉 정답! (${state.infStreak}연속 정답 중!)` : (res.newlineOnlyError ? '📏 값은 맞았지만 줄바꿈(\\n)이 다릅니다! (Shift+Enter로 줄바꿈)' : '❌ 오답! 아래 추적을 보고 바로 다음 문제로 감을 잡아요!')}</div>
           <div class="compare-grid">
             <div class="compare-col"><div class="col-label">내 답안</div><pre>${escapeHtml(inp.value.trim() || '(비어 있음)')}</pre></div>
             <div class="compare-col"><div class="col-label">정답</div><pre>${escapeHtml(q.answer)}</pre></div>
@@ -1056,7 +1188,9 @@
   function initAll() {
     applyTheme();
     fastToggle.checked = !!state.fastMode;
+    strictNlToggle.checked = state.strictNewline !== false;
     renderWarmup();
+    renderStudyGuide();
     buildTraceQueue('weak', false);
     renderInfinite();
     buildFcDeck('all');

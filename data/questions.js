@@ -1984,5 +1984,657 @@ int main(void) {
       'i=3: j=1,2,3 → "123" 출력 후 줄바꿈',
       'i=4: j=1,2,3,4 → "1234" 출력 후 줄바꿈'
     ]
+  },
+
+  // -------------------- 수업 Quiz #1~#5 + 바이트/범위 + 전 단원 중간점검 보강 (q87~q114) --------------------
+  {
+    id: 'q87',
+    cats: ['quiz', 'ch14', 'weak'],
+    source: '수업 Quiz #1 (여행 비용 계산)',
+    title: '📝 Quiz #1: 괄호 우선순위 포함 여행 비용 계산',
+    inputGiven: '3 1000000 200000 50000',
+    code: `#include <stdio.h>
+int main(void) {
+    int sum, flight, hotel, money, nights;
+    scanf("%d %d %d %d", &nights, &flight, &hotel, &money);
+    sum = flight + (hotel + money) * nights;
+    printf("총 여행 비용: %d", sum);
+    return 0;
+}`,
+    answer: '총 여행 비용: 1750000',
+    fastAnswer: '1750000',
+    hint: '💡 (hotel + money) 괄호를 먼저 더한 뒤 * nights를 곱하고, 마지막에 flight를 더하세요!',
+    trace: [
+      'nights=3, flight=1000000, hotel=200000, money=50000',
+      '(hotel + money) = 250000',
+      '250000 * 3 = 750000',
+      '1000000 + 750000 = 1750000'
+    ]
+  },
+  {
+    id: 'q88',
+    cats: ['quiz', 'ch14', 'weak'],
+    source: '수업 Quiz #2 (학번·이름 이스케이프 출력)',
+    title: '📝 Quiz #2: \\" 와 \\\\\\\\ 이스케이프 출력 추적',
+    inputGiven: '20221277 안진규',
+    code: `#include <stdio.h>
+int main(void) {
+    int id;
+    char name[10];
+    scanf("%d %s", &id, name);
+    printf("학번 : \\"%d\\" \\\\\\\\ 이름 : \\"%s\\"", id, name);
+    return 0;
+}`,
+    answer: '학번 : "20221277" \\\\ 이름 : "안진규"',
+    fastAnswer: '"20221277" \\\\ "안진규"',
+    hint: '💡 큰따옴표 안의 \\"는 " 하나로, \\\\\\\\(역슬래시 4개)는 \\\\(역슬래시 2개)로 줄어들어 출력됩니다!',
+    trace: [
+      'id=20221277, name="안진규" 입력 (문자열 배열이라 scanf에 & 안 씀)',
+      '\\"%d\\" → "20221277"',
+      '\\\\\\\\ → \\\\ (역슬래시 2개 출력)',
+      '\\"%s\\" → "안진규"'
+    ]
+  },
+  {
+    id: 'q89',
+    cats: ['quiz', 'ch14', 'weak'],
+    source: '수업 Quiz #2 변형 (이스케이프 & %%)',
+    title: '📝 Quiz #2 변형: 큰따옴표, 역슬래시, 줄바꿈, %% 동시 출력',
+    code: `#include <stdio.h>
+int main(void) {
+    printf("\\"C\\\\Lang\\"\\n100%%");
+    return 0;
+}`,
+    answer: '"C\\Lang"\n100%',
+    fastAnswer: '"C\\Lang" 100%',
+    hint: '💡 \\"는 ", \\\\는 \\ 1개, \\n은 줄바꿈, %%는 % 1개로 바뀌어 찍힙니다!',
+    trace: [
+      '첫 줄: \\" → ", \\\\ → \\, \\" → " ⇒ "C\\Lang"',
+      '\\n으로 다음 줄 이동',
+      '둘째 줄: 100 + (%% → %) ⇒ 100%'
+    ]
+  },
+  {
+    id: 'q90',
+    cats: ['quiz', 'ch14', 'weak'],
+    source: '수업 Quiz #3 (자동 판매기 1000/500/100/10)',
+    title: '📝 Quiz #3: 거스름돈 1000원·500원·100원·10원 계산',
+    inputGiven: '10000 2750',
+    code: `#include <stdio.h>
+int main(void) {
+    int money, price, change;
+    scanf("%d %d", &money, &price);
+    change = money - price;
+    printf("%d\\n", change);
+    int b1000 = change / 1000; change %= 1000;
+    int c500 = change / 500;   change %= 500;
+    int c100 = change / 100;   change %= 100;
+    int c10 = change / 10;
+    printf("%d %d %d %d", b1000, c500, c100, c10);
+    return 0;
+}`,
+    answer: '7250\n7 0 2 5',
+    fastAnswer: '7250 7 0 2 5',
+    hint: '💡 큰 단위부터 나누고(/) 남은 잔돈(%)을 다음 단위로 넘깁니다! 7250 → 1000원 7장 → 250원 남음!',
+    trace: [
+      'change = 10000 - 2750 = 7250 (첫 줄 출력)',
+      'b1000 = 7250/1000 = 7, 남은 change = 250',
+      'c500 = 250/500 = 0, 남은 change = 250',
+      'c100 = 250/100 = 2, 남은 change = 50',
+      'c10 = 50/10 = 5 → 둘째 줄: 7 0 2 5'
+    ]
+  },
+  {
+    id: 'q91',
+    cats: ['quiz', 'ch5', 'weak'],
+    source: '수업 Quiz #4 (switch 계산기 % 추가)',
+    title: '📝 Quiz #4: switch(op) 계산기에서 나머지(%) 연산',
+    inputGiven: '100 % 30',
+    code: `#include <stdio.h>
+int main(void) {
+    int x, y;
+    char op;
+    scanf("%d %c %d", &x, &op, &y);
+    switch (op) {
+        case '+': printf("%d", x + y); break;
+        case '-': printf("%d", x - y); break;
+        case '*': printf("%d", x * y); break;
+        case '/': printf("%d", x / y); break;
+        case '%': printf("%d", x % y); break;
+        default: printf("ERR"); break;
+    }
+    return 0;
+}`,
+    answer: '10',
+    hint: '💡 switch(op)는 op가 \'%\'이므로 case \'%\': 로 바로 점프해 100 % 30의 나머지를 출력합니다!',
+    trace: [
+      '입력: x=100, op=\'%\', y=30',
+      'case \'%\': 진입 → 100 % 30 = 10 출력 후 break!'
+    ]
+  },
+  {
+    id: 'q92',
+    cats: ['quiz', 'ch5', 'ch6', 'weak'],
+    source: '수업 Quiz #4 (가위바위보 3판 전적)',
+    title: '📝 Quiz #4: (user - comp + 3) % 3 승패 공식 3판 추적',
+    code: `#include <stdio.h>
+int main(void) {
+    int u[3] = {0, 1, 2}, c[3] = {2, 1, 0};
+    int win = 0, draw = 0, lose = 0;
+    for (int i = 0; i < 3; i++) {
+        if (u[i] == c[i]) draw++;
+        else if ((u[i] - c[i] + 3) % 3 == 1) win++;
+        else lose++;
+    }
+    printf("%d승 %d무 %d패", win, draw, lose);
+    return 0;
+}`,
+    answer: '1승 1무 1패',
+    fastAnswer: '1 1 1',
+    hint: '💡 3판을 하나씩 대입! 음수가 나오지 않게 +3을 더한 뒤 %3을 계산합니다. (0-2+3)%3 = 1!',
+    trace: [
+      'i=0: u=0, c=2 → (0-2+3)%3 = 1%3 = 1 → win=1',
+      'i=1: u=1, c=1 → 같음 → draw=1',
+      'i=2: u=2, c=0 → (2-0+3)%3 = 5%3 = 2 ≠ 1 → lose=1',
+      '최종 출력: 1승 1무 1패'
+    ]
+  },
+  {
+    id: 'q93',
+    cats: ['quiz', 'ch6', 'weak'],
+    source: '수업 Quiz #5 (숫자 역삼각형)',
+    title: '📝 Quiz #5: 중첩 for문 숫자 역삼각형 (num = 4)',
+    code: `#include <stdio.h>
+int main(void) {
+    int num = 4, i, k;
+    for (i = 0; i < num; i++) {
+        for (k = 1; k <= num - i; k++)
+            printf("%d", k);
+        printf("\\n");
+    }
+    return 0;
+}`,
+    answer: '1234\n123\n12\n1',
+    fastAnswer: '1234 123 12 1',
+    hint: '💡 바깥 i가 0, 1, 2, 3으로 커질수록 안쪽 끝(num - i)이 4 → 3 → 2 → 1로 한 칸씩 줄어듭니다!',
+    trace: [
+      'i=0: k=1..4 → 1234',
+      'i=1: k=1..3 → 123',
+      'i=2: k=1..2 → 12',
+      'i=3: k=1..1 → 1'
+    ]
+  },
+  {
+    id: 'q94',
+    cats: ['quiz', 'ch6', 'weak'],
+    source: '수업 Quiz #5 (홀수 별 피라미드)',
+    title: '📝 Quiz #5: 공백 + 홀수 개(*) 별 피라미드 (num = 5)',
+    code: `#include <stdio.h>
+int main(void) {
+    int num = 5, i, k;
+    for (i = 1; i <= num; i += 2) {
+        for (k = 0; k < (num - i) / 2; k++) printf(" ");
+        for (k = 0; k < i; k++) printf("*");
+        printf("\\n");
+    }
+    return 0;
+}`,
+    answer: '  *\n ***\n*****',
+    fastAnswer: '* *** *****',
+    hint: '💡 i는 1, 3, 5로 2씩 증가! 별이 1개 → 3개 → 5개로 늘어나고, 앞 공백은 (5-i)/2 = 2개 → 1개 → 0개입니다.',
+    trace: [
+      'i=1: 공백 (5-1)/2=2칸 + 별 1개 → "  *"',
+      'i=3: 공백 (5-3)/2=1칸 + 별 3개 → " ***"',
+      'i=5: 공백 (5-5)/2=0칸 + 별 5개 → "*****"'
+    ]
+  },
+  {
+    id: 'q95',
+    cats: ['quiz', 'ch6', 'weak'],
+    source: '수업 Quiz #5 (홀수 입력 검증 do-while)',
+    title: '📝 Quiz #5: 양의 홀수가 들어올 때까지 반복하는 do-while',
+    inputGiven: '10 4 7',
+    code: `#include <stdio.h>
+int main(void) {
+    int num, tries = 0;
+    do {
+        tries++;
+        scanf("%d", &num);
+    } while (num < 1 || num % 2 != 1);
+    printf("시도:%d 홀수:%d", tries, num);
+    return 0;
+}`,
+    answer: '시도:3 홀수:7',
+    fastAnswer: '3 7',
+    hint: '💡 num < 1 || num % 2 != 1 은 "1보다 작거나(음수/0) 홀수가 아니면(짝수면) 계속 다시 받아라!"라는 뜻입니다.',
+    trace: [
+      '1회: tries=1, num=10 → 10%2==0 (참! 다시)',
+      '2회: tries=2, num=4 → 4%2==0 (참! 다시)',
+      '3회: tries=3, num=7 → (7<1 거짓 || 7%2!=1 거짓) → 탈출!',
+      '출력: 시도:3 홀수:7'
+    ]
+  },
+  {
+    id: 'q96',
+    cats: ['weak', 'ch14'],
+    source: '3장 p.14–17 (🔥 바이트 크기 1-2-4-4-8 암기!)',
+    title: 'Visual Studio 기준 자료형 7종 sizeof 바이트 출력',
+    code: `#include <stdio.h>
+int main(void) {
+    printf("%zu %zu %zu %zu %zu %zu %zu",
+        sizeof(char), sizeof(short), sizeof(int),
+        sizeof(long), sizeof(long long),
+        sizeof(float), sizeof(double));
+    return 0;
+}`,
+    answer: '1 2 4 4 8 4 8',
+    hint: '💡 컵 크기 공식! 정수 5개는 "1-2-4-4-8", 실수 2개는 "4-8"!',
+    trace: [
+      'char=1, short=2, int=4, long=4(VS), long long=8',
+      'float=4, double=8 → 출력: 1 2 4 4 8 4 8'
+    ]
+  },
+  {
+    id: 'q97',
+    cats: ['weak', 'ch14'],
+    source: '3장 p.22–28 (unsigned short vs short 오버플로우)',
+    title: '🔥 unsigned short(65535+1) vs short(32767+1)',
+    code: `#include <stdio.h>
+int main(void) {
+    unsigned short u = 65535;
+    short s = 32767;
+    u = u + 1;
+    s = s + 1;
+    printf("%u %d", u, s);
+    return 0;
+}`,
+    answer: '0 -32768',
+    hint: '💡 둘 다 2바이트지만 unsigned는 0~65535(최대+1=0), signed short는 -32768~32767(최대+1=-32768)!',
+    trace: [
+      'unsigned short u: 65535 + 1 → 0 (한 바퀴 돌아 최솟값 0)',
+      'short s: 32767 + 1 → -32768 (최솟값 -32768)'
+    ]
+  },
+  {
+    id: 'q98',
+    cats: ['weak', 'ch14'],
+    source: '3장 p.14 (char 1바이트 범위 -128~127)',
+    title: 'char형 오버플로우 (127 + 1)',
+    code: `#include <stdio.h>
+int main(void) {
+    char c = 127;
+    c = c + 1;
+    printf("%d", c);
+    return 0;
+}`,
+    answer: '-128',
+    hint: '💡 char는 1바이트(-128 ~ 127)! 최댓값 127을 1 넘기면 최솟값 -128이 됩니다.',
+    trace: [
+      'c = 127 (char 최댓값)',
+      'c + 1 → 오버플로우 발생 → -128'
+    ]
+  },
+  {
+    id: 'q99',
+    cats: ['weak', 'ch14'],
+    source: '4장 p.31 예제 (관계 연산자 6종)',
+    title: '관계 연산자 ==, !=, >, <, >=, <= 결과(1/0)',
+    code: `#include <stdio.h>
+int main(void) {
+    int x = 3, y = 4;
+    printf("%d %d %d %d %d %d",
+        x == y, x != y, x > y, x < y, x >= y, x <= y);
+    return 0;
+}`,
+    answer: '0 1 0 1 0 1',
+    hint: '💡 참은 1, 거짓은 0! x=3, y=4를 6개 비교식에 차례로 넣어보세요.',
+    trace: [
+      '3==4(0), 3!=4(1), 3>4(0), 3<4(1), 3>=4(0), 3<=4(1)',
+      '출력: 0 1 0 1 0 1'
+    ]
+  },
+  {
+    id: 'q100',
+    cats: ['weak', 'ch14'],
+    source: '4장 p.42–43 예제 (비트 이동 15 << 2, 15 >> 2)',
+    title: '15 << 2 (×4) 와 15 >> 2 (÷4 버림)',
+    code: `#include <stdio.h>
+int main(void) {
+    printf("%d %d", 15 << 2, 15 >> 2);
+    return 0;
+}`,
+    answer: '60 3',
+    hint: '💡 << k 는 × 2^k, >> k 는 ÷ 2^k(소수점 버림)! k=2이므로 4를 곱하고 4로 나눕니다.',
+    trace: [
+      '15 << 2 = 15 * 4 = 60',
+      '15 >> 2 = 15 / 4 = 3 (버림)'
+    ]
+  },
+  {
+    id: 'q101',
+    cats: ['weak', 'ch14'],
+    source: '4장 p.61 (pow vs ^ 비트 XOR 함정)',
+    title: '🔥 pow(2.0, 3.0) 거듭제곱 vs 2 ^ 3 (XOR!)',
+    code: `#include <stdio.h>
+#include <math.h>
+int main(void) {
+    printf("%.1lf %d", pow(2.0, 3.0), 2 ^ 3);
+    return 0;
+}`,
+    answer: '8.0 1',
+    hint: '💡 C언어에서 ^는 거듭제곱이 아니라 비트 XOR입니다! 2(10) ^ 3(11) = 01(1)!',
+    trace: [
+      'pow(2.0, 3.0) = 2의 3제곱 = 8.0',
+      '2 ^ 3 = 10(2진) ^ 11(2진) = 01(2진) = 1'
+    ]
+  },
+  {
+    id: 'q102',
+    cats: ['weak', 'ch5'],
+    source: '5장 p.35 중간점검 2번 (컵 사이즈 경계값)',
+    title: '연속 else if 경계값 추적 (n = 100, n = 200)',
+    code: `#include <stdio.h>
+int main(void) {
+    int a[2] = {100, 200};
+    for (int i = 0; i < 2; i++) {
+        int n = a[i];
+        if (n < 100) printf("small ");
+        else if (n < 200) printf("medium ");
+        else printf("large ");
+    }
+    return 0;
+}`,
+    answer: 'medium large',
+    hint: '💡 < (미만) 기호 주의! 100 < 100은 거짓이므로 medium, 200 < 200도 거짓이므로 large입니다.',
+    trace: [
+      'n=100: (100<100) 거짓 → (100<200) 참 → "medium "',
+      'n=200: (200<100) 거짓 → (200<200) 거짓 → else → "large "'
+    ]
+  },
+  {
+    id: 'q103',
+    cats: ['weak', 'ch6'],
+    source: '6장 p.41 중간점검 1번',
+    title: 'for(i=1; i<5; i++) printf("%d\\n", 2 * i)',
+    code: `#include <stdio.h>
+int main(void) {
+    int i;
+    for (i = 1; i < 5; i++)
+        printf("%d\\n", 2 * i);
+    return 0;
+}`,
+    answer: '2\n4\n6\n8',
+    fastAnswer: '2 4 6 8',
+    hint: '💡 i는 1, 2, 3, 4 (5 미만!)까지 4번 돌며 2*i를 줄바꿈(\\n)해 출력합니다.',
+    trace: [
+      'i=1 → 2',
+      'i=2 → 4',
+      'i=3 → 6',
+      'i=4 → 8',
+      'i=5 → (5 < 5) 거짓 종료'
+    ]
+  },
+  {
+    id: 'q104',
+    cats: ['weak', 'ch6'],
+    source: '6장 p.50 continue 예제 (짝수만 출력)',
+    title: 'if (i % 2 == 1) continue; — 홀수 건너뛰기',
+    code: `#include <stdio.h>
+int main(void) {
+    int i;
+    for (i = 0; i < 10; i++) {
+        if (i % 2 == 1) continue;
+        printf("%d ", i);
+    }
+    return 0;
+}`,
+    answer: '0 2 4 6 8',
+    hint: '💡 i % 2 == 1이면 홀수! 홀수일 때만 continue로 printf를 건너뛰므로 짝수(0 포함)만 나옵니다.',
+    trace: [
+      'i=0, 2, 4, 6, 8: 조건 거짓 → 출력',
+      'i=1, 3, 5, 7, 9: 조건 참 → continue로 건너뜀'
+    ]
+  },
+  {
+    id: 'q105',
+    cats: ['weak', 'ch6'],
+    source: '6장 콘솔 줄바꿈 함정 (p.51 시험 기준!)',
+    title: '🔥 조건에 따라 \\n을 찍을 때의 콘솔 줄 모양',
+    code: `#include <stdio.h>
+int main(void) {
+    int i;
+    for (i = 1; i <= 4; i++) {
+        printf("%d", i);
+        if (i % 2 == 0) printf("\\n");
+    }
+    return 0;
+}`,
+    answer: '12\n34',
+    fastAnswer: '12 34',
+    hint: '💡 홀수 뒤에는 줄바꿈이 없어 붙어서 나오고, 짝수(2, 4)를 찍은 뒤에만 엔터(\\n)가 눌립니다!',
+    trace: [
+      'i=1: "1" 출력 (줄바꿈 X)',
+      'i=2: "2" 출력 + 짝수라 \\n → 첫 줄 "12"',
+      'i=3: "3" 출력 (줄바꿈 X)',
+      'i=4: "4" 출력 + 짝수라 \\n → 둘째 줄 "34"'
+    ]
+  },
+  {
+    id: 'q106',
+    cats: ['weak', 'ch6'],
+    source: '6장 p.39 응용 (<= 조건 반복 횟수 & 종료 i)',
+    title: '🔥 for (i = 0; i <= 10; i += 2) 반복 횟수와 최종 i',
+    code: `#include <stdio.h>
+int main(void) {
+    int i, cnt = 0;
+    for (i = 0; i <= 10; i += 2) {
+        cnt++;
+    }
+    printf("%d %d", cnt, i);
+    return 0;
+}`,
+    answer: '6 12',
+    hint: '💡 <가 아니라 <= 10 이므로 i=10도 포함! 그리고 10 다음 i+=2 해서 12가 되어야 탈출합니다!',
+    trace: [
+      'i값: 0, 2, 4, 6, 8, 10 → 총 6번 (cnt=6)',
+      'i=10 실행 후 i += 2 → i=12 → (12 <= 10) 거짓 탈출!',
+      '출력: 6 12'
+    ]
+  },
+  {
+    id: 'q107',
+    cats: ['weak', 'ch6'],
+    source: '6장 while 증감 위치 함정',
+    title: 'while문 안에서 i++가 printf보다 위에 있을 때!',
+    code: `#include <stdio.h>
+int main(void) {
+    int i = 0;
+    while (i < 3) {
+        i++;
+        printf("%d ", i);
+    }
+    return 0;
+}`,
+    answer: '1 2 3',
+    hint: '💡 printf가 아래에 있어서 0부터가 아니라 먼저 1 증가시킨 값(1, 2, 3)이 출력됩니다!',
+    trace: [
+      'i=0 (0<3 참) → i=1 → "1 "',
+      'i=1 (1<3 참) → i=2 → "2 "',
+      'i=2 (2<3 참) → i=3 → "3 "',
+      'i=3 (3<3 거짓) → 종료!'
+    ]
+  },
+  {
+    id: 'q108',
+    cats: ['weak', 'ch6'],
+    source: '6장 for + if-else 교대 누적',
+    title: '짝수는 더하고 홀수는 빼기 (1~6)',
+    code: `#include <stdio.h>
+int main(void) {
+    int i, sum = 0;
+    for (i = 1; i <= 6; i++) {
+        if (i % 2 == 0) sum += i;
+        else sum -= i;
+    }
+    printf("%d", sum);
+    return 0;
+}`,
+    answer: '3',
+    hint: '💡 -1 + 2 - 3 + 4 - 5 + 6 을 앞에서부터 하나씩 sum에 누적해 보세요!',
+    trace: [
+      'i=1(홀): sum=-1 / i=2(짝): sum=1',
+      'i=3(홀): sum=-2 / i=4(짝): sum=2',
+      'i=5(홀): sum=-3 / i=6(짝): sum=3',
+      '최종 출력: 3'
+    ]
+  },
+  {
+    id: 'q109',
+    cats: ['weak', 'ch6'],
+    source: '6장 do-while 누적합',
+    title: 'do-while 홀수 누적합 (1+3+5+7) 과 종료 후 n',
+    code: `#include <stdio.h>
+int main(void) {
+    int n = 1, sum = 0;
+    do {
+        sum += n;
+        n += 2;
+    } while (n <= 7);
+    printf("%d %d", sum, n);
+    return 0;
+}`,
+    answer: '16 9',
+    hint: '💡 7까지 더한 뒤 n += 2가 한 번 더 실행되어 n=9가 되고 조건(9<=7) 거짓으로 빠져나옵니다.',
+    trace: [
+      'n=1 → sum=1, n=3 (3<=7 참)',
+      'n=3 → sum=4, n=5 (5<=7 참)',
+      'n=5 → sum=9, n=7 (7<=7 참)',
+      'n=7 → sum=16, n=9 (9<=7 거짓 탈출!) → 16 9'
+    ]
+  },
+  {
+    id: 'q110',
+    cats: ['weak', 'ch6'],
+    source: '6장 중첩 for + 안쪽 continue',
+    title: '🔥 중첩 for문 안쪽에서 if(j == 2) continue;',
+    code: `#include <stdio.h>
+int main(void) {
+    int i, j;
+    for (i = 1; i <= 2; i++) {
+        for (j = 1; j <= 3; j++) {
+            if (j == 2) continue;
+            printf("%d-%d ", i, j);
+        }
+    }
+    return 0;
+}`,
+    answer: '1-1 1-3 2-1 2-3',
+    hint: '💡 break는 j=3까지 포기하지만, continue는 j=2만 건너뛰고 j=3을 출력합니다!',
+    trace: [
+      'i=1: j=1("1-1 "), j=2(건너뜀), j=3("1-3 ")',
+      'i=2: j=1("2-1 "), j=2(건너뜀), j=3("2-3 ")',
+      '출력: 1-1 1-3 2-1 2-3'
+    ]
+  },
+  {
+    id: 'q111',
+    cats: ['weak', 'ch6'],
+    source: '6장 중첩 for + 조건문 (단위 행렬 패턴)',
+    title: '중첩 for문 대각선(i == j)만 1 출력',
+    code: `#include <stdio.h>
+int main(void) {
+    int i, j;
+    for (i = 0; i < 3; i++) {
+        for (j = 0; j < 3; j++) {
+            printf("%d ", (i == j) ? 1 : 0);
+        }
+        printf("\\n");
+    }
+    return 0;
+}`,
+    answer: '1 0 0\n0 1 0\n0 0 1',
+    fastAnswer: '1 0 0 0 1 0 0 0 1',
+    hint: '💡 삼항 연산자 (i == j) ? 1 : 0! 행 번호와 열 번호가 같은 대각선 칸만 1입니다.',
+    trace: [
+      'i=0: (0,0)만 1 → 1 0 0',
+      'i=1: (1,1)만 1 → 0 1 0',
+      'i=2: (2,2)만 1 → 0 0 1'
+    ]
+  },
+  {
+    id: 'q112',
+    cats: ['weak', 'ch6'],
+    source: '6장 중첩 for 삼각형 실행 횟수',
+    title: '🔥 j <= i 삼각형 중첩 루프의 총 실행 횟수',
+    code: `#include <stdio.h>
+int main(void) {
+    int i, j, cnt = 0;
+    for (i = 1; i <= 4; i++) {
+        for (j = 1; j <= i; j++) {
+            cnt++;
+        }
+    }
+    printf("%d", cnt);
+    return 0;
+}`,
+    answer: '10',
+    hint: '💡 4 × 4 = 16이 아닙니다! 안쪽 j가 i까지만 돌므로 1 + 2 + 3 + 4 를 더하세요!',
+    trace: [
+      'i=1: 1회 / i=2: 2회 / i=3: 3회 / i=4: 4회',
+      '총 횟수 = 1 + 2 + 3 + 4 = 10'
+    ]
+  },
+  {
+    id: 'q113',
+    cats: ['weak', 'ch6'],
+    source: '6장 p.53 응용 (while(1) + 조건 break)',
+    title: 'while(1) 무한 루프에서 sum >= 10 일 때 break',
+    code: `#include <stdio.h>
+int main(void) {
+    int i = 0, sum = 0;
+    while (1) {
+        i++;
+        sum += i;
+        if (sum >= 10) break;
+    }
+    printf("%d %d", sum, i);
+    return 0;
+}`,
+    answer: '10 4',
+    hint: '💡 break는 조건문 없이 바로 탈출하므로 for문의 i++와 달리 i가 1 더 커지지 않고 딱 4에서 멈춥니다!',
+    trace: [
+      'i=1, sum=1 (<10)',
+      'i=2, sum=3 (<10)',
+      'i=3, sum=6 (<10)',
+      'i=4, sum=10 (>=10 참!) → break! 출력: 10 4'
+    ]
+  },
+  {
+    id: 'q114',
+    cats: ['weak', 'ch6', 'ch5'],
+    source: '4~6장 종합 킬러 (for + switch break 누락 + %)',
+    title: '🔥 종합 킬러: for 안에서 switch(i % 3) fall-through 누적',
+    code: `#include <stdio.h>
+int main(void) {
+    int i, res = 0;
+    for (i = 1; i <= 4; i++) {
+        switch (i % 3) {
+            case 0: res += 10; break;
+            case 1: res += 1;
+            case 2: res += 2; break;
+        }
+    }
+    printf("%d", res);
+    return 0;
+}`,
+    answer: '18',
+    hint: '💡 i=1, 4일 때 i%3==1이라 case 1(+1) 후 break가 없어 case 2(+2)까지 합쳐 +3이 됩니다!',
+    trace: [
+      'i=1 (1%3=1): case 1(+1) → fall-through case 2(+2) ⇒ res=3',
+      'i=2 (2%3=2): case 2(+2) ⇒ res=5',
+      'i=3 (3%3=0): case 0(+10) ⇒ res=15',
+      'i=4 (4%3=1): case 1(+1) → fall-through case 2(+2) ⇒ res=18',
+      '최종 출력: 18'
+    ]
   }
 ];

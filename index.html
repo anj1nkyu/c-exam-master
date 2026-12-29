@@ -31,11 +31,15 @@
       <nav class="underline-tabs" role="tablist">
         <button class="tab-btn active" data-tab="trace" role="tab">
           🖥️ 출력값 예측 훈련
-          <span class="tab-count" id="badge-trace">0/86</span>
+          <span class="tab-count" id="badge-trace">0/114</span>
+        </button>
+        <button class="tab-btn" data-tab="guide" role="tab">
+          📖 눈으로 읽는 개념서
+          <span class="tab-count" id="badge-guide">0/36</span>
         </button>
         <button class="tab-btn" data-tab="flashcard" role="tab">
           🔁 개념 반복 암기 카드
-          <span class="tab-count" id="badge-flashcard">0/42</span>
+          <span class="tab-count" id="badge-flashcard">0/50</span>
         </button>
         <button class="tab-btn" data-tab="speed" role="tab">
           ⚡ 1초 컷 스피드 드릴
@@ -59,6 +63,7 @@
         <div class="filter-chips" id="trace-filters">
           <button class="chip active" data-cat="weak">🔥 필기강조·약점 필출 (<span id="cnt-weak">0</span>)</button>
           <button class="chip" data-cat="ch6">🔄 6장 반복문 (<span id="cnt-ch6">0</span>)</button>
+          <button class="chip" data-cat="quiz">📝 수업 퀴즈·변형 (<span id="cnt-quiz">0</span>)</button>
           <button class="chip" data-cat="ch5">🔀 5장 조건문 (<span id="cnt-ch5">0</span>)</button>
           <button class="chip" data-cat="ch14">📘 1~4장 기출·필기 (<span id="cnt-ch14">0</span>)</button>
           <button class="chip" data-cat="basic">🐣 왕초보 기초 (<span id="cnt-basic">0</span>)</button>
@@ -67,6 +72,10 @@
           <button class="chip" data-cat="wrong">🚨 오답만 다시 풀기 (<span id="cnt-wrong">0</span>)</button>
         </div>
         <div class="trace-sub-controls">
+          <label class="fast-toggle" title="실제 필기시험 콘솔 기준! 여러 줄 출력 시 줄바꿈까지 맞혀야 정답 처리합니다">
+            <input type="checkbox" id="toggle-strict-nl" checked />
+            <span>📏 줄바꿈(\n) 엄격 채점</span>
+          </label>
           <label class="fast-toggle" title="긴 한글 문장 대신 핵심 숫자/단어만 빠르게 입력해 양치기합니다">
             <input type="checkbox" id="toggle-fast-mode" />
             <span>⚡ 핵심 값만 빠르게 입력</span>
@@ -85,6 +94,29 @@
       </div>
 
       <div id="trace-question-area"></div>
+    </section>
+
+    <!-- ==================== TAB: 눈으로 읽는 핵심 개념서 (1~6장) ==================== -->
+    <section id="tab-guide" class="tab-panel">
+      <div class="filter-wrap">
+        <div class="filter-chips" id="guide-filters">
+          <button class="chip active" data-ch="all">전체 (36)</button>
+          <button class="chip" data-ch="hot">🔥 필출·바이트·함정</button>
+          <button class="chip" data-ch="ch1">1장 소개</button>
+          <button class="chip" data-ch="ch2">2장 기초</button>
+          <button class="chip" data-ch="ch3">3장 자료형·바이트</button>
+          <button class="chip" data-ch="ch4">4장 연산자</button>
+          <button class="chip" data-ch="ch5">5장 조건문</button>
+          <button class="chip" data-ch="ch6">6장 반복문</button>
+        </div>
+        <div class="trace-sub-controls">
+          <span class="muted-text" id="guide-status-text">읽음: 0 / 36</span>
+        </div>
+      </div>
+      <div class="progress-track">
+        <div class="progress-fill" id="guide-progress-bar" style="width: 0%"></div>
+      </div>
+      <div id="guide-container"></div>
     </section>
 
     <!-- ==================== TAB 2: 개념 반복 암기 카드 ==================== -->
@@ -186,6 +218,7 @@
   </div>
 
   <script src="data/warmup.js"></script>
+  <script src="data/study_guide.js"></script>
   <script src="data/cheatsheet.js"></script>
   <script src="data/questions.js"></script>
   <script src="data/flashcards.js"></script>
