@@ -2266,7 +2266,7 @@
       <div class="mock-topbar">
         <div>
           <strong>⏱️ 실전 35문제 중간고사 모의고사 (부분점수 없음)</strong>
-          <div class="muted-text" style="font-size:12px;">개념·객관식 ${mcqCount}제 + 콘솔 출력 예측 ${traceCount}제 · 매번 숫자·선지·순서 랜덤!</div>
+          <div class="muted-text" style="font-size:12px;">5지선다 통일 · 고난도 실전 변형 · 객관식 ${mcqCount}제 + 콘솔 출력 예측 ${traceCount}제</div>
         </div>
         <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
           <button class="btn btn-ghost btn-sm" id="btn-regen-mock">🔄 새 모의고사 뽑기</button>
@@ -2291,6 +2291,7 @@
                 </div>
                 <p class="q-prompt" style="margin-top:6px;">${escapeHtml(m.q)}</p>
                 ${m.code ? renderCodeWindow(m.code, `q${num}.c`) : ''}
+                ${m.showAsciiTable ? renderAsciiTableBox() : ''}
                 <div class="choice-grid" style="grid-template-columns: 1fr;">
                   ${m.choices.map((ch, ci) => `
                     <label class="multi-choice-item">
