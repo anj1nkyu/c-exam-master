@@ -869,11 +869,64 @@
   let infTopic = 'mix';
   let currentInfQ = null;
   let infSubmitted = false;
+  let lastInfConceptId = null;
+  let submitInfMcqFn = null;
+
+  const INF_EXCLUDED_SPEED_IDS = new Set(['sp06', 'sp24', 'sp57']);
 
   const randInt = (min, max) => Math.floor(Math.random() * (max - min + 1)) + min;
   const pick = arr => arr[randInt(0, arr.length - 1)];
 
+  function generateInfiniteConceptQuestion() {
+    const mcqPool = (window.PROFESSOR_MCQ || []).map(m => ({
+      kind: 'mcq',
+      id: m.id,
+      multi: !!m.multi,
+      tag: m.multi ? '☑️ 개념·모두 고르세요' : '📚 개념·객관식',
+      source: m.source,
+      q: m.q,
+      code: m.code || '',
+      choices: m.choices,
+      answers: m.answers,
+      exp: m.exp
+    }));
+    const speedPool = (window.SPEED_DRILL || [])
+      .filter(s => !INF_EXCLUDED_SPEED_IDS.has(s.id))
+      .map(s => ({
+        kind: 'mcq',
+        id: s.id,
+        multi: false,
+        tag: '📚 개념·객관식',
+        source: '개념 핵심',
+        q: s.q,
+        code: '',
+        choices: s.choices,
+        answers: [s.ans],
+        exp: s.exp
+      }));
+
+    let chosenPool;
+    if (mcqPool.length && speedPool.length) {
+      chosenPool = Math.random() < 0.55 ? mcqPool : speedPool;
+    } else {
+      chosenPool = mcqPool.length ? mcqPool : speedPool;
+    }
+
+    const candidates = chosenPool.length > 1
+      ? chosenPool.filter(item => item.id !== lastInfConceptId)
+      : chosenPool;
+    const chosen = pick(candidates);
+    lastInfConceptId = chosen.id;
+    return chosen;
+  }
+
   function generateInfiniteQuestion(topic) {
+    if (topic === 'concept') {
+      return generateInfiniteConceptQuestion();
+    }
+    if (topic === 'mix' && Math.random() < 0.40) {
+      return generateInfiniteConceptQuestion();
+    }
     const topics = ['inc', 'cast', 'prec', 'divmod', 'compound', 'ifbrace', 'switchfall', 'loopcnt', 'breakcont', 'arr2d', 'logickiller'];
     const t = topic === 'mix' ? pick(topics) : topic;
 
@@ -1252,10 +1305,84 @@
     document.getElementById('inf-total').textContent = state.infTotal;
     currentInfQ = generateInfiniteQuestion(infTopic);
     infSubmitted = false;
+    submitInfMcqFn = null;
     const q = currentInfQ;
+    const area = document.getElementById('infinite-question-area');
+
+    if (q.kind === 'mcq') {
+      area.innerHTML = `
+        <div class="card">
+          <div class="q-header">
+            <div class="tag-group">
+              <span class="tag tag-source">무한 랜덤 실전 문제</span>
+              <span class="tag ${q.multi ? 'tag-hot' : 'tag-source'}">${q.multi ? '복수정답 · 모두 고르세요' : '단일 객관식'}</span>
+            </div>
+            <span class="ans-box-preview">ANS: <span id="inf-ans-prev">_</span></span>
+          </div>
+          <p class="q-prompt" style="margin-top:6px;">${escapeHtml(q.q)}</p>
+          ${q.code ? renderCodeWindow(q.code, 'concept.c') : ''}
+          <div class="choice-grid" style="grid-template-columns: 1fr;">
+            ${q.choices.map((ch, ci) => `
+              <label class="multi-choice-item" data-mi="${ci}">
+                <input type="${q.multi ? 'checkbox' : 'radio'}" name="inf-mcq" value="${ci}" />
+                <span>${ci + 1}. ${escapeHtml(ch)}</span>
+              </label>
+            `).join('')}
+          </div>
+          <div class="answer-actions" style="margin-top:14px;">
+            <button class="btn btn-ghost btn-sm" id="btn-inf-new">🎲 새 문제 뽑기</button>
+            <button class="btn btn-primary" id="btn-inf-submit">정답 확인하기 (Enter)</button>
+          </div>
+          <div id="inf-feedback"></div>
+        </div>
+      `;
+
+      const inputs = area.querySelectorAll('input[name="inf-mcq"]');
+      const preview = document.getElementById('inf-ans-prev');
+      inputs.forEach(inp => {
+        inp.addEventListener('change', () => {
+          const picked = [...inputs].filter(x => x.checked).map(x => Number(x.value) + 1);
+          preview.textContent = picked.length ? picked.join(', ') : '_';
+        });
+      });
+
+      document.getElementById('btn-inf-new').addEventListener('click', renderInfinite);
+
+      function submitInfMcq() {
+        if (infSubmitted) { renderInfinite(); return; }
+        const picked = [...inputs].filter(x => x.checked).map(x => Number(x.value)).sort((a, b) => a - b);
+        const expected = [...q.answers].sort((a, b) => a - b);
+        const ok = picked.length === expected.length && picked.every((v, i) => v === expected[i]);
+        infSubmitted = true;
+        state.infTotal++;
+        state.infStreak = ok ? state.infStreak + 1 : 0;
+        saveState();
+        document.getElementById('inf-streak').textContent = state.infStreak;
+        document.getElementById('inf-total').textContent = state.infTotal;
+
+        inputs.forEach(inp => { inp.disabled = true; });
+        area.querySelectorAll('.multi-choice-item').forEach((lbl, i) => {
+          if (expected.includes(i)) lbl.classList.add('is-correct');
+          else if (picked.includes(i)) lbl.classList.add('is-wrong');
+        });
+
+        document.getElementById('btn-inf-submit').textContent = '다음 랜덤 문제 → (Enter)';
+        document.getElementById('inf-feedback').innerHTML = `
+          <div class="feedback-box ${ok ? 'correct' : 'wrong'}" style="margin-top:12px;">
+            <div class="feedback-title">${ok ? `🎉 정답! (${state.infStreak}연속 정답 중!)` : `❌ 오답! 정답 ANS: ${expected.map(x => x + 1).join(', ')}`}</div>
+            <div class="reveal-topic-box">🎯 <strong>출제 유형:</strong> ${escapeHtml(q.tag)} <span class="reveal-source">(${escapeHtml(q.source)})</span></div>
+            <div style="font-size:13.5px; margin-top:6px;">${escapeHtml(q.exp)}</div>
+          </div>
+        `;
+      }
+
+      submitInfMcqFn = submitInfMcq;
+      document.getElementById('btn-inf-submit').addEventListener('click', submitInfMcq);
+      return;
+    }
+
     const isMulti = q.answer.includes('\n');
 
-    const area = document.getElementById('infinite-question-area');
     area.innerHTML = `
       <div class="card">
         <div class="q-header">
@@ -1323,6 +1450,18 @@
       }
     });
   }
+
+  document.addEventListener('keydown', e => {
+    if (e.key !== 'Enter') return;
+    const infPanel = document.getElementById('tab-infinite');
+    if (!infPanel || !infPanel.classList.contains('active')) return;
+    if (!modal.classList.contains('hidden')) return;
+    if (!currentInfQ || currentInfQ.kind !== 'mcq' || !submitInfMcqFn) return;
+    const activeEl = document.activeElement;
+    if (activeEl && (activeEl.tagName === 'BUTTON' || activeEl.tagName === 'A')) return;
+    e.preventDefault();
+    submitInfMcqFn();
+  });
 
   document.querySelectorAll('#infinite-topic-chips .chip').forEach(c => {
     c.addEventListener('click', () => {
