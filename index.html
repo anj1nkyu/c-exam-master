@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="mobile-web-app-capable" content="yes" />
-  <title>C언어 1~6장 필기시험 마스터</title>
+  <title>C언어 1~7장 중간고사 최종판 (D-1 A+)</title>
   <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
@@ -17,41 +17,41 @@
           <div class="logo-badge">C;</div>
           <div>
             <div class="title-row">
-              <h1>C언어 1~6장 필기시험 마스터</h1>
-              <span class="exam-pill">12/31 시험 대비</span>
+              <h1>C언어 1~7장 중간고사 최종판</h1>
+              <span class="exam-pill">12/31 12:30 · 35문제 60분</span>
             </div>
-            <p class="subtitle">코드 출력값 쓰기 &amp; 개념 반복 암기 (4~6장 고난도 집중 반영)</p>
+            <p class="subtitle">녹음 1~7 + 1~7장 빨간필기 100% 반영 (부분점수 없음 · 객관식 + 콘솔 출력)</p>
           </div>
         </div>
         <div class="header-actions">
-          <button id="btn-cheatsheet" class="btn-cs">📋 시험 직전 치트시트 (1~6장)</button>
+          <button id="btn-cheatsheet" class="btn-cs">📋 시험 직전 치트시트 (1~7장)</button>
           <button id="btn-theme" class="btn-icon" title="다크/라이트 모드 전환">🌙</button>
           <button id="btn-reset" class="btn-reset">🗑️ 초기화</button>
         </div>
       </div>
 
       <nav class="underline-tabs" role="tablist">
-        <button class="tab-btn active" data-tab="trace" role="tab">
+        <button class="tab-btn active" data-tab="d1" role="tab">
+          🎯 D-1 최종 족보 &amp; 모의고사
+          <span class="tab-count" id="badge-d1">35제</span>
+        </button>
+        <button class="tab-btn" data-tab="trace" role="tab">
           🖥️ 출력값 예측 훈련
-          <span class="tab-count" id="badge-trace">0/114</span>
+          <span class="tab-count" id="badge-trace">0/150</span>
+        </button>
+        <button class="tab-btn" data-tab="speed" role="tab">
+          🎧 음악 워밍업 &amp; 스피드
         </button>
         <button class="tab-btn" data-tab="guide" role="tab">
           📖 눈으로 읽는 개념서
-          <span class="tab-count" id="badge-guide">0/36</span>
+          <span class="tab-count" id="badge-guide">0/44</span>
         </button>
         <button class="tab-btn" data-tab="flashcard" role="tab">
-          🔁 개념 반복 암기 카드
-          <span class="tab-count" id="badge-flashcard">0/50</span>
-        </button>
-        <button class="tab-btn" data-tab="speed" role="tab">
-          ⚡ 1초 컷 스피드 드릴
+          🔁 암기 카드
+          <span class="tab-count" id="badge-flashcard">0/62</span>
         </button>
         <button class="tab-btn" data-tab="infinite" role="tab">
           ♾️ 무한 랜덤 양치기
-        </button>
-        <button class="tab-btn" data-tab="warmup" role="tab">
-          🐣 5분 왕초보 워밍업
-          <span class="tab-count" id="badge-warmup">0/8</span>
         </button>
       </nav>
     </div>
@@ -59,16 +59,30 @@
 
   <main class="page-wrap">
 
-    <!-- ==================== TAB 1: 출력값 예측 훈련 (기본 탭) ==================== -->
-    <section id="tab-trace" class="tab-panel active">
+    <!-- ==================== TAB 0: 🎯 D-1 최종 족보 & 35문제 모의고사 ==================== -->
+    <section id="tab-d1" class="tab-panel active">
+      <div class="filter-wrap">
+        <div class="filter-chips" id="d1-subtabs">
+          <button class="chip active" data-d1="plan">🗺️ 6시간 A+ 루트 &amp; 철칙</button>
+          <button class="chip" data-d1="mcq">☑️ 교수님 확정 객관식·모두고르기 (18제)</button>
+          <button class="chip" data-d1="go-prof">🔥 교수님 직격 출력 족보 (26제) →</button>
+          <button class="chip" data-d1="mock">⏱️ 실전 35문제 모의고사 (60분)</button>
+        </div>
+      </div>
+      <div id="d1-stage"></div>
+    </section>
+
+    <!-- ==================== TAB 1: 출력값 예측 훈련 ==================== -->
+    <section id="tab-trace" class="tab-panel">
       <div class="filter-wrap">
         <div class="filter-chips" id="trace-filters">
-          <button class="chip active" data-cat="weak">🔥 A+ 핵심 필출 코스 (<span id="cnt-weak">0</span>)</button>
+          <button class="chip active" id="chip-prof" data-cat="prof">⭐ 교수님 직격 족보 (<span id="cnt-prof">0</span>)</button>
+          <button class="chip" data-cat="weak">🔥 A+ 핵심 필출 코스 (<span id="cnt-weak">0</span>)</button>
           <button class="chip" data-cat="wrong">🚨 오답만 다시 풀기 (<span id="cnt-wrong">0</span>)</button>
-          <button class="chip" data-cat="ch6">🔄 6장 반복문 집중 (<span id="cnt-ch6">0</span>)</button>
+          <button class="chip" data-cat="ch7">📦 7장 배열 (<span id="cnt-ch7">0</span>)</button>
+          <button class="chip" data-cat="ch6">🔄 6장 반복문 (<span id="cnt-ch6">0</span>)</button>
           <button class="chip" data-cat="quiz">📝 수업 퀴즈·변형 (<span id="cnt-quiz">0</span>)</button>
-          <button class="chip" data-cat="all">📚 전체 1~6장 (<span id="cnt-all">0</span>)</button>
-          <button class="chip hidden" id="chip-prof" data-cat="prof">⭐ 시험 직전 족보 (<span id="cnt-prof">0</span>)</button>
+          <button class="chip" data-cat="all">📚 전체 1~7장 (<span id="cnt-all">0</span>)</button>
         </div>
         <div class="trace-sub-controls">
           <label class="fast-toggle" title="실제 필기시험 콘솔 기준! 여러 줄 출력 시 줄바꿈까지 맞혀야 정답 처리합니다">
@@ -101,8 +115,9 @@
     <section id="tab-guide" class="tab-panel">
       <div class="filter-wrap">
         <div class="filter-chips" id="guide-filters">
-          <button class="chip active" data-ch="all">전체 (36)</button>
+          <button class="chip active" data-ch="all">전체 (44)</button>
           <button class="chip" data-ch="hot">🔥 필출·바이트·함정</button>
+          <button class="chip" data-ch="ch7">7장 배열 &amp; D-1</button>
           <button class="chip" data-ch="ch1">1장 소개</button>
           <button class="chip" data-ch="ch2">2장 기초</button>
           <button class="chip" data-ch="ch3">3장 자료형·바이트</button>
@@ -125,6 +140,7 @@
       <div class="filter-wrap">
         <div class="filter-chips" id="fc-filters">
           <button class="chip active" data-fc="all">전체 카드</button>
+          <button class="chip" data-fc="ch7">7장 배열 &amp; D-1 필수</button>
           <button class="chip" data-fc="ch6">6장 반복문·break/continue</button>
           <button class="chip" data-fc="ch4">4장 연산자·우선순위·형변환</button>
           <button class="chip" data-fc="ch5">5장 조건문 함정</button>
@@ -143,11 +159,13 @@
     <section id="tab-speed" class="tab-panel">
       <div class="filter-wrap">
         <div class="filter-chips" id="speed-filters">
-          <button class="chip active" data-sp="all">전체 믹스</button>
+          <button class="chip active" data-sp="warmup_easy">🎧 음악 워밍업 (쉬운 36)</button>
+          <button class="chip" data-sp="arr">📦 7장 배열 &amp; 함정</button>
           <button class="chip" data-sp="loop">반복문·break·continue</button>
           <button class="chip" data-sp="ops">우선순위·형변환·연산</button>
           <button class="chip" data-sp="cond">조건문·스위치·아스키</button>
           <button class="chip" data-sp="format">형식 지정자 &amp; 자료형</button>
+          <button class="chip" data-sp="all">전체 믹스</button>
         </div>
         <div class="trace-sub-controls">
           <span class="stat-chip">⚡ 콤보 <strong id="speed-combo">0</strong></span>
@@ -172,6 +190,8 @@
           <button class="chip" data-topic="switchfall">🌊 switch fall-through</button>
           <button class="chip" data-topic="loopcnt">🔄 for/while 반복·누적</button>
           <button class="chip" data-topic="breakcont">🚧 break vs continue</button>
+          <button class="chip" data-topic="arr2d">📦 7장 배열·sizeof·2D</button>
+          <button class="chip" data-topic="logickiller">💣 0% 킬러·continue+break</button>
         </div>
         <div class="trace-sub-controls">
           <span class="stat-chip">🔥 연속 <strong id="inf-streak">0</strong></span>
@@ -212,6 +232,7 @@
         <button class="chip" data-cs="precedence">⚖️ 우선순위 &amp; 형변환</button>
         <button class="chip" data-cs="traps">🚨 5장 킬러 함정 5선</button>
         <button class="chip" data-cs="loops">🔄 6장 반복문 · break/continue</button>
+        <button class="chip" data-cs="arrays">📦 7장 배열 &amp; D-1 철칙</button>
         <button class="chip" data-cs="ascii">🔤 아스키 &amp; 이스케이프</button>
       </div>
       <div class="modal-body" id="cheatsheet-body"></div>
@@ -222,6 +243,7 @@
   <script src="data/study_guide.js"></script>
   <script src="data/cheatsheet.js"></script>
   <script src="data/questions.js"></script>
+  <script src="data/exam_d1.js"></script>
   <script src="data/flashcards.js"></script>
   <script src="data/speed_drill.js"></script>
   <script src="app.js"></script>

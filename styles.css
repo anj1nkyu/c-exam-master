@@ -787,6 +787,156 @@ button, .chip, .choice-btn, .tab-btn, .btn-mini, .guide-read-btn {
 .fc-analogy { font-size: 13.5px; background: var(--surface-2); padding: 12px; border-radius: 10px; }
 .fc-actions { display: flex; justify-content: center; gap: 10px; margin-top: 14px; flex-wrap: wrap; }
 
+/* ==================== D-1 Final Hub & 35-Q Mock Exam ==================== */
+.d1-hero {
+  background: linear-gradient(135deg, #0f172a 0%, #312e81 100%);
+  color: #f8fafc;
+  border-radius: 16px;
+  padding: 24px 26px;
+  margin-bottom: 16px;
+}
+.d1-hero h2 { margin: 0 0 6px; font-size: 20px; }
+.d1-hero p { margin: 0; font-size: 13.5px; color: #cbd5e1; }
+.d1-hero-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 12px;
+}
+.d1-pill {
+  background: rgba(255, 255, 255, 0.14);
+  color: #f8fafc;
+  padding: 4px 10px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 700;
+}
+.d1-exclude-banner {
+  background: var(--danger-soft);
+  border: 1.5px solid rgba(220, 38, 38, 0.35);
+  color: var(--danger);
+  border-radius: 12px;
+  padding: 13px 16px;
+  margin-bottom: 16px;
+  font-size: 13.5px;
+  font-weight: 700;
+}
+.d1-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 12px;
+  margin-bottom: 16px;
+}
+.d1-step-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 16px 18px;
+  box-shadow: var(--shadow);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.d1-step-card h4 { margin: 0; font-size: 15px; }
+.d1-step-card p { margin: 0; font-size: 13px; color: var(--text-muted); flex: 1; }
+.d1-rules-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 18px 20px;
+  box-shadow: var(--shadow);
+}
+.d1-rules-card h3 { margin: 0 0 10px; font-size: 15.5px; }
+.d1-rules-card ul { margin: 0; padding-left: 20px; font-size: 13.5px; }
+.d1-rules-card li { margin-bottom: 6px; }
+
+/* Multi-select Checkbox Choice (모두 고르세요) */
+.multi-choice-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  background: var(--surface-2);
+  border: 1.5px solid var(--border);
+  border-radius: 10px;
+  padding: 11px 14px;
+  cursor: pointer;
+  font-size: 14px;
+  font-weight: 700;
+  transition: all 0.15s;
+}
+.multi-choice-item:hover { border-color: var(--primary); }
+.multi-choice-item input { width: 17px; height: 17px; accent-color: var(--primary); cursor: pointer; }
+.multi-choice-item.is-correct { background: var(--success-soft); border-color: var(--success); color: var(--success); }
+.multi-choice-item.is-wrong { background: var(--danger-soft); border-color: var(--danger); color: var(--danger); }
+
+.ans-box-preview {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: var(--surface-2);
+  border: 1.5px solid var(--border);
+  border-radius: 8px;
+  padding: 5px 12px;
+  font-size: 12.5px;
+  font-weight: 800;
+  color: var(--text);
+}
+
+/* Grid Preview Box (시험지 격자 미리보기) */
+.grid-note-box {
+  margin: 10px 0;
+  padding: 9px 12px;
+  border-radius: 8px;
+  background: var(--warning-soft);
+  color: var(--warning);
+  font-size: 12.5px;
+  font-weight: 700;
+}
+
+/* Mock Exam Header & Sticky Timer */
+.mock-topbar {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 12px 18px;
+  margin-bottom: 14px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  box-shadow: var(--shadow);
+}
+.mock-timer {
+  font-family: Consolas, monospace;
+  font-size: 20px;
+  font-weight: 800;
+  color: var(--primary);
+}
+.mock-timer.urgent { color: var(--danger); }
+.mock-q-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 18px 20px;
+  margin-bottom: 14px;
+  box-shadow: var(--shadow);
+}
+.mock-score-hero {
+  background: var(--surface);
+  border: 2px solid var(--primary);
+  border-radius: 16px;
+  padding: 24px;
+  text-align: center;
+  margin-bottom: 16px;
+}
+.mock-score-big {
+  font-size: 42px;
+  font-weight: 900;
+  color: var(--primary);
+  line-height: 1.1;
+}
+
 /* Modal */
 .modal-backdrop {
   position: fixed; inset: 0;

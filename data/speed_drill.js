@@ -68,5 +68,21 @@ window.SPEED_DRILL = [
   { id: 'sp57', cat: 'ops', q: 'pow(2.0, 3.0) 과 비트 XOR 2 ^ 3 의 결과는 순서대로?', choices: ['8.0 과 8', '8.0 과 1', '6.0 과 1', '1.0 과 8'], ans: 1, exp: 'C에서 ^는 거듭제곱이 아니라 비트 XOR(10^11=01=1)입니다!' },
   { id: 'sp58', cat: 'loop', q: 'for (i = 0; i <= 10; i += 2) 는 총 몇 번 반복하고 종료 후 i는?', choices: ['5번 / 10', '5번 / 12', '6번 / 12', '6번 / 10'], ans: 2, exp: '0, 2, 4, 6, 8, 10 → 6번 실행되고, i=12가 되어 탈출합니다!' },
   { id: 'sp59', cat: 'loop', q: '삼각형 이중 루프 for(i=1;i<=4;i++) for(j=1;j<=i;j++) 총 실행 횟수는?', choices: ['8회', '10회', '12회', '16회'], ans: 1, exp: '1 + 2 + 3 + 4 = 10회 실행됩니다!' },
-  { id: 'sp60', cat: 'loop', q: 'i=0; while(i < 3) { i++; printf("%d ", i); } 의 출력은?', choices: ['0 1 2', '1 2 3', '0 1 2 3', '1 2'], ans: 1, exp: 'i++가 printf보다 위에 있으므로 1, 2, 3이 출력됩니다!' }
+  { id: 'sp60', cat: 'loop', q: 'i=0; while(i < 3) { i++; printf("%d ", i); } 의 출력은?', choices: ['0 1 2', '1 2 3', '0 1 2 3', '1 2'], ans: 1, exp: 'i++가 printf보다 위에 있으므로 1, 2, 3이 출력됩니다!' },
+
+  // arr: 7장 배열 & D-1 교수님 직격 함정 (sp61~sp74)
+  { id: 'sp61', cat: 'arr', q: '원소 n개 배열의 첫 번째 인덱스와 마지막 인덱스는?', choices: ['1 과 n', '0 과 n', '0 과 n-1', '1 과 n-1'], ans: 2, exp: '7장 p.16 빨간 별표 2개! 0 ~ n-1 입니다.' },
+  { id: 'sp62', cat: 'arr', q: 'int a[4]; 일 때 sizeof(a) 의 결과는?', choices: ['4', '8', '16', '32'], ans: 2, exp: '녹음 4 확정! 배열 전체 바이트 크기 = 4 × 4 = 16!' },
+  { id: 'sp63', cat: 'arr', q: 'double b[3]; 일 때 sizeof(b) 의 결과는?', choices: ['3', '12', '24', '8'], ans: 2, exp: 'double(8B) × 3 = 24!' },
+  { id: 'sp64', cat: 'arr', q: '다음 중 컴파일 오류가 나는 2차원 배열 초기화는?', choices: ['int a[3][5]={1,2,3,4,5,6};', 'int a[3][5]={{1,2,3,4,5,6}};', 'int a[3][2]={0};', 'int a[3][5]={{1,2},{3}};'], ans: 1, exp: '녹음 3! 안쪽 중괄호는 한 행을 의미하므로 열 크기(5)보다 많은 6개를 넣으면 오류!' },
+  { id: 'sp65', cat: 'arr', q: 'int a[3][2] 전체를 0으로 초기화하는 올바른 문장은?', choices: ['int a[3][2] {0};', 'int a[3][2] = {0};', 'int a[3][2] = 0;', 'int a[2][3] = {0};'], ans: 1, exp: '7장 p.37 오타 주의! 대입 기호 =가 꼭 필요합니다!' },
+  { id: 'sp66', cat: 'arr', q: 'temp = list[i]; 다음 배열 교환(swap) 두 문장은?', choices: ['list[least]=list[i]; list[i]=temp;', 'list[i]=list[least]; list[least]=temp;', 'list[i]=temp; list[least]=list[i];', 'list[least]=temp; list[i]=list[least];'], ans: 1, exp: '녹음 2 실제 시험 문구! 보관 → 덮어쓰기 → 복원!' },
+  { id: 'sp67', cat: 'arr', q: '배열 선언 크기로 올바른 것은? (int size=5; #define SIZE 10)', choices: ['int a[size];', 'int a[-2];', 'int a[6.7];', 'int a[SIZE];'], ans: 3, exp: '양의 정수 상수 또는 #define 기호 상수만 가능합니다!' },
+  { id: 'sp68', cat: 'arr', q: 'printf("%c,", codes[i]); 로 a, b, c를 출력한 콘솔 결과는?', choices: ['a,b,c', 'a,b,c,', 'a b c', ',a,b,c'], ans: 1, exp: '녹음 1! 43명 중 2명만 맞힌 콤마 함정 — 끝 콤마까지 그대로!' },
+  { id: 'sp69', cat: 'arr', q: 'int s[5] = {31, 63}; 일 때 s[2], s[3], s[4] 값은?', choices: ['쓰레기값', '모두 0', '모두 63', '컴파일 오류'], ans: 1, exp: '초기값이 부족한 자리는 전부 0으로 채워집니다!' },
+  { id: 'sp70', cat: 'arr', q: 'printf("%d", 3.4); 실행 결과는?', choices: ['3', '3.4', '4', '쓰레기값'], ans: 3, exp: '녹음 6! 3.4는 double이라 %d와 타입 불일치 → 쓰레기값!' },
+  { id: 'sp71', cat: 'arr', q: '(-5) && (0) 과 !((-5) || (0)) 의 결과는?', choices: ['1 과 1', '0 과 0', '0 과 1', '1 과 0'], ans: 1, exp: '음수 -5는 참(1)! (1&&0)=0, !(1||0)=!1=0!' },
+  { id: 'sp72', cat: 'arr', q: 'printf("\\n\\nHi"); 는 그리드의 몇 번째 줄부터 찍힐까?', choices: ['1행', '2행', '3행', '4행'], ans: 2, exp: '녹음 4! 맨 앞 \\n 2개면 1·2행을 비우고 3행 1열부터 작성!' },
+  { id: 'sp73', cat: 'arr', q: '변수 이름 중 C언어에서 사용 가능한 것은?', choices: ['2nd_val', 'my score', 'while', '_for_'], ans: 3, exp: '녹음 4 함정! _for_는 밑줄과 결합된 하나의 식별자라 사용 가능!' },
+  { id: 'sp74', cat: 'arr', q: 'unsigned short는 short보다 바이트 크기가 어떻게 달라질까?', choices: ['2배(4B)', '절반(1B)', '바뀌지 않음(2B)', '8B'], ans: 2, exp: '녹음 4 강조! 바이트 수는 2바이트 그대로이고 범위만 0~65535!' }
 ];

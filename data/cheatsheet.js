@@ -35,8 +35,8 @@ window.CHEATSHEET_DATA = {
           <tr><td><code>double</code></td><td>8 byte</td><td>실수 기본 (소수점 약 15자리)</td><td><code>%lf</code> (printf는 <code>%f</code>도 OK)</td></tr>
         </tbody>
       </table>
-      <p><strong>💡 진법 출력(3장 p.30 질문):</strong> <code>%#x</code>는 16진수 앞에 <code>0x</code>를, <code>%#o</code>는 8진수 앞에 <code>0</code>을 자동으로 붙여 출력합니다! (예: 128 → <code>0x80</code>, <code>0200</code>)</p>
-      <p><strong>💡 변수 명명 규칙(3장 p.12):</strong> 공백 X, <b>첫 글자는 반드시 영문자 또는 밑줄(<code>_</code>)</b>, 숫자로 시작 불가, 키워드(<code>int</code> 등) 불가, 대소문자 구별!</p>
+      <p><strong>💡 진법 출력:</strong> <span style="color:#e11d48;font-weight:800;">❌ 16진수(%#x 등, p.29–30)는 이번 중간고사 출제 제외!</span></p>
+      <p><strong>💡 변수 명명 규칙(3장 p.12, 녹음4):</strong> 공백 X, <b>첫 글자는 영문자 또는 <code>_</code></b>, 숫자 시작 불가, 키워드 단독 불가(<b>단 <code>_for_</code>, <code>for_while</code>은 O!</b>)</p>
     </div>
   `,
   precedence: `
@@ -102,7 +102,32 @@ window.CHEATSHEET_DATA = {
         <li><b>중첩 루프 (p.42–43)</b> : 총 실행 횟수 = <code>바깥 × 안쪽</code>, <code>printf("\\n")</code>은 바깥 루프 안(안쪽 루프 끝)에 배치</li>
         <li><b><code>break;</code> (p.45–46)</b> : 자신이 속한 <b>가장 가까운 루프 딱 1개만</b> 즉시 탈출! (바깥 루프는 계속 실행)</li>
         <li><b><code>continue;</code> (p.49–51)</b> : 뒤 문장 무시하고 다음 반복(<code>for</code>는 증감식 <code>i++</code>)으로 점프!</li>
+        <li><b>형식 지정자 엄격 채점 (녹음4)</b> : <code>float=%f</code>, <code>double=%lf</code> (<code>printf</code>·<code>scanf</code> 모두 정석!) · <code>printf("%d", 3.4)</code>는 <b>쓰레기값!</b></li>
+        <li><b>❌ 이번 시험 제외 (녹음4)</b> : <b>비트 연산자(p.34~44) · 16진수(p.29~30) · <code>long double</code></b></li>
         <li><b>서식 &amp; 난수</b> : <code>%5d</code>(공백 오른쪽 정렬), <code>%05d</code>(앞자리 <code>0</code> 채움), 난수는 <code>srand(time(NULL));</code> (<code>&lt;stdlib.h&gt;</code>, <code>&lt;time.h&gt;</code>)</li>
+      </ul>
+    </div>
+  `,
+  arrays: `
+    <div class="cs-card">
+      <h4>📦 7장 배열 &amp; D-1 시험장 철칙 (녹음 1~7 총결산!)</h4>
+      <table class="cs-table">
+        <thead><tr><th>핵심 항목</th><th>정답 공식</th><th>출제 형태</th></tr></thead>
+        <tbody>
+          <tr><td>인덱스 범위 (p.16)</td><td>첫 <b><code>0</code></b> ~ 마지막 <b><code>n - 1</code></b></td><td>범위 초과 시 컴파일러 미검사</td></tr>
+          <tr><td>선언 크기 (p.8)</td><td>⭕ 양의 정수, <code>#define</code> / ❌ 변수, 음수, 실수, 0</td><td>6지선다 모두 고르세요</td></tr>
+          <tr><td><code>sizeof(배열명)</code></td><td><b>전체 바이트</b> (예: <code>int a[4]</code> → <b><code>16</code></b>)</td><td>출력값 주관식 확정!</td></tr>
+          <tr><td>1차원 초기화</td><td>부족분 <b><code>0</code></b> / 초과분 <b>오류</b> / 미초기화 <b>쓰레기값</b></td><td>객관식 + 출력값</td></tr>
+          <tr><td>2차원 초기화 (p.19)</td><td>⭕ <code>{1,2,3,4,5,6}</code> (행우선) / ❌ <code>{{1,2,3,4,5,6}}</code></td><td>오류 판별 + 출력값 확정!</td></tr>
+          <tr><td>0 초기화 (p.37)</td><td><code>int a[3][2] = { 0 };</code> (<b><code>=</code> 필수!</b>)</td><td>학생 필기 오타 교정</td></tr>
+          <tr><td>교환 swap (p.32)</td><td><code>temp=a[i]; a[i]=a[j]; a[j]=temp;</code></td><td>객관식 빈칸 (A)(B) 확정!</td></tr>
+          <tr><td>콤마 함정 (p.12)</td><td><code>printf("%c,", c[i]);</code> → <b><code>a,b,c,d,e,</code></b></td><td>43명 중 2명 정답!</td></tr>
+        </tbody>
+      </table>
+      <ul>
+        <li><b>시험 규정</b> : 12/31 12:00 입실 · <b>60분 · 35문제(35점, 부분점수 X)</b> · 신분증 지참 · 폰/스마트워치 제출 · 양손 책상 위</li>
+        <li><b>ANS &amp; 그리드</b> : 객관식은 반드시 <b><code>ANS</code> 칸</b>! 그리드는 1칸 1글자, 맨 앞 <code>\\n\\n</code>이면 <b>3행부터!</b></li>
+        <li><b>생략 ≠ 오류</b> : <code>#include</code>, <code>main()</code>, <code>return 0;</code> 빠져 있어도 정상 코드!</li>
       </ul>
     </div>
   `

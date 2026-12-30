@@ -217,7 +217,7 @@ window.STUDY_GUIDE = [
     points: [
       '정수: <code>char(%c)</code> · <code>short(%hi/%hd)</code> · <code>int(%d)</code> · <code>long(%ld)</code> · <code>long long(%lld)</code>',
       '실수: <code>float(%f)</code> · <code>double(scanf:%lf, printf:%f/%lf)</code> · <code>%.2lf</code>(셋째 자리 반올림)',
-      '진법(필기 질문!): <code>%#x</code> → <code>0x</code> 붙인 16진수 / <code>%#o</code> → <code>0</code> 붙인 8진수',
+      '진법(⚠️ <b>16진수 이번 시험 제외!</b>): <code>%#x</code>(0x), <code>%#o</code>(0)',
       '칸 너비(6장 p.15): <code>%5d</code>(5칸 공백 오른쪽 정렬) / <code>%05d</code>(빈 앞자리 <code>0</code> 채움)'
     ],
     code: `#include <stdio.h>\nint main(void) {\n    int n = 128;\n    printf("%d %#x %#o\\n", n, n, n);\n    printf("[%5d] [%05d]", 7, 7);\n    return 0;\n}`,
@@ -377,8 +377,8 @@ window.STUDY_GUIDE = [
   },
   {
     id: 'sg21', ch: 'ch4', hot: false,
-    badge: '4장 p.34–44, 61 · 비트 연산 & pow()',
-    title: '비트(& | ^ << >>) & 거듭제곱은 ^가 아니라 pow()!',
+    badge: '4장 p.34–44, 61 · ⚠️ 비트연산 이번 시험 제외!',
+    title: '비트 연산자는 패스! 거듭제곱은 pow()만 기억',
     analogy: '💡 비트는 2진수 스위치 한 줄! << 1은 왼쪽으로 밀어 ×2배, >> 1은 오른쪽으로 밀어 ÷2(버림) 효과입니다.',
     points: [
       '<code>9(1001)</code> &amp; <code>10(1010)</code> → AND <code>8</code> · OR <code>11</code> · XOR <code>3</code>',
@@ -662,5 +662,155 @@ window.STUDY_GUIDE = [
     choices: ['124578', '1 2 4 5 7 8', '12', '1\\n2\\n4\\n5\\n7\\n8'],
     ans: 0,
     exp: '공백도 \\n도 없으면 숫자가 딱 붙어 124578 로 출력됩니다! 콘솔 기준을 꼭 챙기세요!'
+  },
+
+  // ==================== 7장 배열 & D-1 총정리 (8카드) ====================
+  {
+    id: 'sg37', ch: 'ch7', hot: true,
+    badge: '7장 p.6–10, 14–16 · 녹음 3 핵심!',
+    title: '1차원 배열 선언 크기 규칙 & 인덱스(0 ~ n-1)',
+    analogy: '🏢 배열은 같은 크기 방이 나란히 붙은 아파트! 방 호수(인덱스)는 무조건 0호부터 시작하고, 건축 허가(선언 크기)는 양의 정수 상수나 #define만 가능합니다.',
+    points: [
+      '<b>선언 크기 오류(❌)</b>: 변수(<code>int s[size];</code>), 음수(<code>[-2]</code>), 실수(<code>[6.7]</code>), 0(<code>[0]</code>)',
+      '<b>선언 크기 허용(⭕)</b>: 양의 정수 상수(<code>[10]</code>), <code>#define SIZE 10</code>, 초기화와 함께 생략(<code>int s[]={1,2};</code>)',
+      '<b>인덱스</b>: 첫 번째 = <b><code>0</code></b>, 마지막 = <b><code>n - 1</code></b> (범위 초과 시 컴파일러가 안 막고 시스템 정지 가능!)',
+      'p.10 빨간필기: <code>for(i=0; i&lt;5; i++)</code> 등호(<code>&lt;</code> vs <code>&lt;=</code>) 꼭 확인!'
+    ],
+    code: `#include <stdio.h>\nint main(void) {\n    int s[3] = {10, 20, 30};\n    for (int i = 0; i < 3; i++)\n        printf("s[%d]=%d\\n", i, s[i]);\n    return 0;\n}`,
+    consoleOut: 's[0]=10\ns[1]=20\ns[2]=30',
+    trace: ['유효 인덱스: 0, 1, 2 (3은 범위 초과!)', '등호(=) 앞뒤 공백 없이 그대로 출력'],
+    miniQ: 'int size = 5; 일 때 다음 중 컴파일 오류가 나지 않는 선언은?',
+    choices: ['int a[size];', 'int a[-3];', 'int a[4.5];', 'int a[5];'],
+    ans: 3,
+    exp: '배열 선언 크기는 반드시 양의 정수 상수 또는 #define 기호 상수여야 합니다!'
+  },
+  {
+    id: 'sg38', ch: 'ch7', hot: true,
+    badge: '7장 p.17–23 · 녹음 4 (sizeof(배열명) 확정!)',
+    title: '1차원 배열 초기화 4규칙 & sizeof(배열명)',
+    analogy: '📦 상자 5개에 물건 2개만 넣으면 나머지 3칸은 깔끔하게 0으로 채워집니다! 단, 5개 상자에 6개를 구겨 넣으면 컴파일 오류!',
+    points: [
+      '초기값 &lt; 크기 → 나머지 <b>자동 <code>0</code></b> / <code>{ 0 }</code> → 전체 0 초기화',
+      '초기값 &gt; 크기 → <b>컴파일 오류!</b> / 미초기화 지역 배열 → <b>쓰레기값!</b>',
+      '<b>★ 녹음 4 확정 1문제</b>: <code>sizeof(배열명)</code> = <b>배열 전체 바이트 크기</b> (예: <code>int a[4]</code> → <b><code>16</code></b>!)'
+    ],
+    code: `#include <stdio.h>\nint main(void) {\n    int a[4] = {10, 20};\n    printf("%d\\n", (int)sizeof(a));\n    for (int i = 0; i < 4; i++) printf("%d ", a[i]);\n    return 0;\n}`,
+    consoleOut: '16\n10 20 0 0',
+    trace: ['sizeof(a) = 4개 × 4바이트 = 16', '나머지 a[2], a[3]은 자동 0'],
+    miniQ: 'double d[3]; 일 때 sizeof(d) 의 출력값(바이트)은?',
+    choices: ['3', '8', '12', '24'],
+    ans: 3,
+    exp: 'double(8바이트) × 3개 = 24바이트입니다!'
+  },
+  {
+    id: 'sg39', ch: 'ch7', hot: true,
+    badge: '7장 p.12 · 녹음 1 (★43명 중 2명만 맞힌 콤마 함정!)',
+    title: '문자형 배열 (\'a\'+i) & 따옴표 안 콤마(,) 함정',
+    analogy: '🖨️ printf는 기계적으로 큰따옴표 안의 모든 글자를 찍어냅니다! 마지막 글자 뒤라고 해서 콤마(,)를 알아서 빼주지 않아요!',
+    points: [
+      'p.12 학생 질문 해결: <code>\'a\' + i</code>는 아스키코드 97+i 정수 덧셈 → <code>%c</code>로 찍으면 <code>a, b, c...</code>!',
+      '<b>녹음 1 경고</b>: 지난 학기 43명 중 2명만 맞춤! <code>printf("%c,", codes[i]);</code>면 마지막 콤마까지 <b><code>a,b,c,d,e,</code></b>!',
+      '<code>scanf("%d", &amp;scores[i]);</code> — 개별 요소 입력 시 <b><code>&amp;</code> 필수!</b> (p.13)'
+    ],
+    code: `#include <stdio.h>\nint main(void) {\n    char c[4];\n    for (int i = 0; i < 4; i++) c[i] = 'a' + i;\n    for (int i = 0; i < 4; i++) printf("%c,", c[i]);\n    return 0;\n}`,
+    consoleOut: 'a,b,c,d,',
+    trace: ['c = {\'a\', \'b\', \'c\', \'d\'}', '마지막 d 뒤에도 콤마가 한 번 더 찍혀 a,b,c,d,!'],
+    miniQ: 'printf("%c-", codes[i]); 로 a, b, c 3글자를 출력하면 정확한 콘솔 결과는?',
+    choices: ['a-b-c', 'a-b-c-', 'a b c', '-a-b-c'],
+    ans: 1,
+    exp: '따옴표 안의 하이픈(-)이 매 반복마다 찍히므로 마지막 c 뒤에도 -가 붙어 a-b-c-!'
+  },
+  {
+    id: 'sg40', ch: 'ch7', hot: true,
+    badge: '7장 p.32 · 녹음 2 (★객관식 빈칸 100% 확정!)',
+    title: '배열 두 요소 교환(swap) 빈칸 3단계',
+    analogy: '🥤 오렌지주스(list[i])와 콜라(list[least])를 바꿀 땐 반드시 빈 컵(temp)에 먼저 덜어두세요!',
+    points: [
+      '<b>①</b> <code>temp = list[i];</code> (기존값 임시 보관)',
+      '<b>②</b> <code>list[i] = list[least];</code> (덮어쓰기)',
+      '<b>③</b> <code>list[least] = temp;</code> (보관값 복원)',
+      '잘못된 코드(<code>list[i]=list[least]; list[least]=list[i];</code>)는 기존 <code>list[i]</code> 값이 파괴됨!'
+    ],
+    code: `#include <stdio.h>\nint main(void) {\n    int a[3] = {10, 20, 30}, temp;\n    temp = a[0]; a[0] = a[2]; a[2] = temp;\n    printf("%d %d %d", a[0], a[1], a[2]);\n    return 0;\n}`,
+    consoleOut: '30 20 10',
+    trace: ['temp=10 → a[0]=30 → a[2]=10', '출력: 30 20 10'],
+    miniQ: 'temp = a[i]; 다음에 빈칸 (A), (B)에 들어갈 올바른 짝은?',
+    choices: ['a[j]=a[i]; a[i]=temp;', 'a[i]=a[j]; a[j]=temp;', 'a[i]=temp; a[j]=a[i];', 'a[j]=temp; a[i]=a[j];'],
+    ans: 1,
+    exp: '보관 → 덮어쓰기 → 복원 순서! a[i]=a[j]; 다음에 a[j]=temp; 입니다.'
+  },
+  {
+    id: 'sg41', ch: 'ch7', hot: false,
+    badge: '7장 p.26–31 · 학생 헷갈림 완벽 해소!',
+    title: '최솟값/최댓값 찾기 & 순차 탐색 3줄 공식',
+    analogy: '🏆 달리기 선수 기록 비교! 첫 번째 선수(arr[0])를 일단 1등(minimum)으로 앉혀 두고, 2번째(i=1)부터 끝까지 비교해 더 작으면(&lt;) 자리를 바꿔 줍니다!',
+    points: [
+      '<b>최솟값</b>: <code>min = arr[0];</code> 후 <code>if (arr[i] &lt; min) min = arr[i];</code>',
+      '<b>최댓값</b>: <code>max = arr[0];</code> 후 <code>if (arr[i] &gt; max) max = arr[i];</code> (p.28 파란펜!)',
+      '<b>순차 탐색</b>: <code>if (list[i] == key) { printf("%d", i); break; }</code> (인덱스 0부터 확인!)'
+    ],
+    code: `#include <stdio.h>\nint main(void) {\n    int p[5] = {12, 3, 19, 6, 8};\n    int min = p[0], max = p[0];\n    for (int i = 1; i < 5; i++) {\n        if (p[i] < min) min = p[i];\n        if (p[i] > max) max = p[i];\n    }\n    printf("%d %d", min, max);\n    return 0;\n}`,
+    consoleOut: '3 19',
+    trace: ['초기 min=12, max=12', '순회 후 최솟값 3, 최댓값 19'],
+    miniQ: '최솟값을 찾을 때 min = 0; 으로 초기화하면 생기는 문제는?',
+    choices: ['컴파일 오류', '모든 원소가 양수면 답이 0으로 틀린다', '무한 루프', '배열이 깨진다'],
+    ans: 1,
+    exp: '항상 배열의 첫 번째 원소(arr[0])로 초기화해야 어떤 값이 들어와도 정확합니다!'
+  },
+  {
+    id: 'sg42', ch: 'ch7', hot: true,
+    badge: '7장 p.19–20, 35, 37 · 녹음 3 (★2D 초기화 확정!)',
+    title: '2차원 배열: 1겹 중괄호(⭕) vs 2겹 초과(❌) & = 오타 주의',
+    analogy: '🍱 도시락 칸(3행 5열)! 안쪽 중괄호 { }는 "첫 번째 줄 칸"이라는 뜻이라 6개를 담으면 넘쳐서 오류! 중괄호를 한 겹만 쓰면 전체 도시락을 행 순서대로 쭉 채웁니다!',
+    points: [
+      '<b>❌ 컴파일 오류</b>: <code>int a[3][5] = { {1, 2, 3, 4, 5, 6} };</code> (열 5개 &lt; 안쪽 6개 → "이니셜라이저가 너무 많음")',
+      '<b>⭕ 정상(행 우선 채움)</b>: <code>int a[3][5] = { 1, 2, 3, 4, 5, 6 };</code> → 0행 <code>1 2 3 4 5</code>, 1행 <code>6 0 0 0 0</code>, 2행 <code>0 0 0 0 0</code>',
+      '<b>⚠️ p.37 학생 필기 오타 교정!</b>: <code>int a[3][2] {0};</code> (❌ <code>=</code> 누락!) → <b><code>int a[3][2] = { 0 };</code></b> (⭕)'
+    ],
+    code: `#include <stdio.h>\nint main(void) {\n    int a[3][5] = { 1, 2, 3, 4, 5, 6 };\n    for (int i = 0; i < 3; i++) {\n        for (int j = 0; j < 5; j++) printf("%d ", a[i][j]);\n        printf("\\n");\n    }\n    return 0;\n}`,
+    consoleOut: '1 2 3 4 5\n6 0 0 0 0\n0 0 0 0 0',
+    trace: ['0행: 1 2 3 4 5', '1행: 6 0 0 0 0 (나머지 자동 0)', '2행: 0 0 0 0 0'],
+    miniQ: 'int a[2][3] = { 1, 2, 3, 4 }; 일 때 a[1][0] 과 a[1][1] 의 값은?',
+    choices: ['4 와 0', '0 와 4', '컴파일 오류', '3 와 4'],
+    ans: 0,
+    exp: '0행은 {1,2,3}, 1행은 {4,0,0}이 되어 a[1][0]=4, a[1][1]=0!'
+  },
+  {
+    id: 'sg43', ch: 'ch7', hot: false,
+    badge: '7장 p.36–39 · 행렬 덧셈',
+    title: '2차원 배열 요소 개수 & 행렬 덧셈 (A + B)',
+    analogy: '➕ 같은 위치에 있는 두 엑셀 표를 겹쳐서 같은 칸(r, c) 숫자끼리 더하면 됩니다!',
+    points: [
+      '<code>int a[3][2];</code> → 총 원소 개수 = <code>3 × 2 = 6개</code> (p.37 중간점검 1번)',
+      '행렬 덧셈: <code>C[r][c] = A[r][c] + B[r][c];</code>'
+    ],
+    code: `#include <stdio.h>\nint main(void) {\n    int A[2][2] = {{1, 2}, {3, 4}};\n    int B[2][2] = {{5, 6}, {7, 8}};\n    for (int r = 0; r < 2; r++) {\n        for (int c = 0; c < 2; c++) printf("%d ", A[r][c] + B[r][c]);\n        printf("\\n");\n    }\n    return 0;\n}`,
+    consoleOut: '6 8\n10 12',
+    trace: ['0행: 1+5=6, 2+6=8', '1행: 3+7=10, 4+8=12'],
+    miniQ: 'int a[3][2]; 배열은 총 몇 개의 int 요소를 가지며, 전체 바이트 크기는?',
+    choices: ['5개 / 20B', '6개 / 24B', '6개 / 12B', '3개 / 12B'],
+    ans: 1,
+    exp: '3 × 2 = 6개 요소, int(4바이트) × 6 = 24바이트!'
+  },
+  {
+    id: 'sg44', ch: 'ch7', hot: true,
+    badge: 'D-1 시험장 철칙 · 녹음 1~7 총결산!',
+    title: '내일(12/31) 감점 0점 철칙 6가지 + ❌ 제외 범위',
+    analogy: '🛡️ 아는 문제를 실수로 날리지 않는 게 A+의 1순위! 부분점수가 없으니(35문제 35점) 아래 6가지만 시험지 받자마자 체크하세요.',
+    points: [
+      '<b>1. ANS 칸 필수</b>: 객관식 보기에 동그라미만 치면 0점! 반드시 오른쪽 <b><code>ANS</code> 칸</b>에 번호 기입',
+      '<b>2. "모두 고르세요"</b>: 정답 1개 이상, <b>전부 정확히</b> 골라야 정답 (6지선다 주의!)',
+      '<b>3. 그리드(격자) 1칸 1글자</b>: <code>63</code>→<code>[6][3]</code> / 맨 앞 <code>\\n\\n</code>이면 1·2행 비우고 <b>3행부터!</b>',
+      '<b>4. printf 따옴표 그대로</b>: 콤마(<code>,</code>)·대괄호(<code>[ ]</code>)·줄바꿈(<code>\\n</code>) 1글자도 빼먹지 말 것!',
+      '<b>5. 생략 ≠ 오류</b>: <code>#include</code>, <code>main()</code>, <code>return 0;</code> 빠져 있어도 정상 코드!',
+      '<b>6. ❌ 이번 시험 제외 (공부 X)</b>: <b>비트 연산자(p.34~44) · 16진수(p.29~30) · <code>long double</code></b>'
+    ],
+    code: `// 시험장 최종 체크: 12/31 12:00 입실 · 60분 · 35문제\n// 신분증 지참, 폰·스마트워치 제출, 양손 책상 위!\nprintf("A+!");`,
+    consoleOut: 'A+!',
+    trace: ['1) 연필로 여백에 변수 변화 표 짧게 추적', '2) 답란·ANS 칸만 보고 채점하므로 최종 답만 깔끔히 기입', '3) printf 따옴표 안 콤마/줄바꿈 마지막 재검수!'],
+    miniQ: '지난 학기 시험에서 43명 중 2명만 맞힌 실수 원인과, 0명만 맞힌 유형은?',
+    choices: ['콤마 누락 / 복합수식 논리(&&, ||, !)', '세미콜론 / 주석', '16진수 / 비트연산', 'long double / 포인터'],
+    ans: 0,
+    exp: 'printf("%c,", ...)의 마지막 콤마와 (수식1) &&/|| (수식2) + ! 킬러, printf 삼항 연산자가 최다 오답이었습니다!'
   }
 ];

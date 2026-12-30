@@ -2,17 +2,561 @@
 // ⭐ 시험 직전 교수님 족보 (12/30 전날 교수님이 짚어주신 문제를 여기에 바로 추가!)
 // =========================================================================
 window.PROFESSOR_HINTS = [
-  // 예시 형식 (12/30에 자료 주시면 여기에 자동으로 채워 넣습니다!):
-  // {
-  //   id: 'prof_1',
-  //   cats: ['prof', 'weak'],
-  //   source: '시험 전날 족보 #1',
-  //   title: '교수님 예상 문제',
-  //   code: `...`,
-  //   answer: '...',
-  //   hint: '...',
-  //   trace: ['...']
-  // }
+  {
+    id: 'prof_1',
+    cats: ['prof', 'weak', 'ch14'],
+    source: '3장 p.58 · 녹음 4 (20:58~21:42) ★sizeof 합산',
+    title: '🔥 sizeof(변수) + sizeof(자료형) 합산 출력',
+    code: `#include <stdio.h>
+int main(void) {
+    int x;
+    double d;
+    printf("%d", (int)(sizeof(d) + sizeof(int) + sizeof(char)));
+    return 0;
+}`,
+    answer: '13',
+    hint: '💡 각 크기를 바이트 단위로 더하세요! double(8) + int(4) + char(1)!',
+    trace: [
+      'sizeof(d) = 8 (double), sizeof(int) = 4, sizeof(char) = 1',
+      '8 + 4 + 1 = 13 → %d로 숫자만 출력: 13'
+    ]
+  },
+  {
+    id: 'prof_2',
+    cats: ['prof', 'weak', 'ch7'],
+    source: '3장 p.58 / 7장 · 녹음 4 (21:43~22:46) ★배열 sizeof',
+    title: '🔥 sizeof(배열명) — 전체 바이트 크기 구하기',
+    code: `#include <stdio.h>
+int main(void) {
+    int a[4];
+    printf("%d", (int)sizeof(a));
+    return 0;
+}`,
+    answer: '16',
+    hint: '💡 배열 이름만 sizeof에 들어가면 원소 1개(4)가 아니라 배열 전체 바이트 크기(개수 × 자료형 크기)가 나옵니다!',
+    trace: [
+      'int는 4바이트, 배열 원소는 4개',
+      'sizeof(a) = 4 × 4 = 16바이트 → 출력: 16'
+    ]
+  },
+  {
+    id: 'prof_3',
+    cats: ['prof', 'weak', 'ch7'],
+    source: '3장 p.58 / 7장 변형 · double 배열 sizeof',
+    title: '🔥 double b[3]; 일 때 sizeof(b) 출력',
+    code: `#include <stdio.h>
+int main(void) {
+    double b[3];
+    printf("%d", (int)sizeof(b));
+    return 0;
+}`,
+    answer: '24',
+    hint: '💡 double은 8바이트! 3개가 모여 있으니 8 × 3 = ?',
+    trace: [
+      'double은 8바이트, 원소 3개',
+      'sizeof(b) = 8 × 3 = 24 → 출력: 24'
+    ]
+  },
+  {
+    id: 'prof_4',
+    cats: ['prof', 'weak', 'ch14'],
+    source: '3장 p.24 · 녹음 4 (15:38~16:07) ★오버플로우',
+    title: '🔥 short형 오버플로우 순환 (32767 + 1)',
+    code: `#include <stdio.h>
+int main(void) {
+    short s = 32767;
+    s = s + 1;
+    printf("%d", s);
+    return 0;
+}`,
+    answer: '-32768',
+    hint: '💡 short는 2바이트(-32768 ~ 32767)! 최댓값을 넘으면 최솟값으로 한 바퀴 돕니다. (해결법: unsigned 부착!)',
+    trace: [
+      's = 32767 (short 최댓값)',
+      's + 1 → 오버플로우 발생 → -32768 출력'
+    ]
+  },
+  {
+    id: 'prof_5',
+    cats: ['prof', 'weak', 'ch14'],
+    source: '3장 p.51–52 · 녹음 4 (18:26~19:34) ★아스키코드 출력',
+    title: '🔥 아스키코드 표 기반 %c%d 공백 없는 출력',
+    code: `#include <stdio.h>
+int main(void) {
+    char c = 'A';
+    printf("%c%d", c + 3, c + 1);
+    return 0;
+}`,
+    answer: 'D66',
+    hint: '💡 \'A\'=65 입니다! 공백 없이 붙여서 %c(문자)와 %d(숫자)를 차례로 출력하세요.',
+    trace: [
+      'c + 3 = 65 + 3 = 68 → %c로 출력 시 D',
+      'c + 1 = 65 + 1 = 66 → %d로 출력 시 66',
+      '공백 없으므로 붙여서 출력: D66'
+    ]
+  },
+  {
+    id: 'prof_6',
+    cats: ['prof', 'weak', 'ch14'],
+    source: '3장 p.57 · 녹음 4 (19:43~20:56) ★★그리드 첫 줄 \\n\\n 함정!',
+    title: '🔥 맨 앞 \\n\\n 이스케이프 시퀀스 그리드 출력',
+    preserveLeadingNewlines: true,
+    gridNote: '시험지 그리드 작성법: 맨 앞 \\n 2개 → 1행·2행은 비워두고 3행 1열부터 A\\B%C (총 5칸)!',
+    code: `#include <stdio.h>
+int main(void) {
+    printf("\\n\\nA\\\\B%%C");
+    return 0;
+}`,
+    answer: '\n\nA\\B%C',
+    fastAnswer: 'A\\B%C',
+    hint: '💡 시작은 항상 1행! 맨 앞에 \\n이 2개 연속 나오면 빈 줄 2줄을 내린 뒤 3번째 줄 첫 칸부터 씁니다! \\\\는 \\ 1개, %%는 % 1개!',
+    trace: [
+      '1행: \\n (빈 줄, 2행으로 이동)',
+      '2행: \\n (빈 줄, 3행으로 이동)',
+      '3행: A, \\\\→\\, B, %%→%, C → 3번째 줄에 A\\B%C 출력!'
+    ]
+  },
+  {
+    id: 'prof_7',
+    cats: ['prof', 'weak', 'ch14'],
+    source: '4장 p.17, 19 · 녹음 4 (24:05~25:11) ★printf 복합 수식',
+    title: '🔥 %d 안 복합 산술 + 전위(++a)/후위(b--) 수식',
+    code: `#include <stdio.h>
+int main(void) {
+    int a = 3, b = 4;
+    printf("%d", ++a * 2 + b-- % 3);
+    return 0;
+}`,
+    answer: '9',
+    hint: '💡 ++a는 먼저 올려 4로 사용, b--는 지금 값 4를 먼저 사용해 4 % 3을 계산합니다! (*, %가 +보다 우선!)',
+    trace: [
+      '++a → a=4 먼저 증가, 식에 4 사용 → 4 * 2 = 8',
+      'b-- → 현재 b=4 사용 → 4 % 3 = 1 (이후 b=3)',
+      '8 + 1 = 9 → 출력: 9'
+    ]
+  },
+  {
+    id: 'prof_8',
+    cats: ['prof', 'weak', 'ch14'],
+    source: '4장 p.17 · 녹음 4 (25:12~26:21) ★printf 안 ++/--',
+    title: '🔥 printf 인자 안 전위(++x)와 후위(y++) 비교',
+    code: `#include <stdio.h>
+int main(void) {
+    int x = 5, y = 5;
+    printf("%d,%d\\n", ++x, y++);
+    printf("%d,%d", x, y);
+    return 0;
+}`,
+    answer: '6,5\n6,6',
+    fastAnswer: '6,5 6,6',
+    hint: '💡 첫 줄: ++x는 증가 후 출력(6), y++는 출력(5) 후 증가! 둘째 줄에서는 둘 다 증가가 끝난 값입니다.',
+    trace: [
+      '첫 줄: ++x → 6 출력, y++ → 5 출력 후 y=6 → "6,5"',
+      '둘째 줄: x=6, y=6 → "6,6"'
+    ]
+  },
+  {
+    id: 'prof_9',
+    cats: ['prof', 'weak', 'ch14'],
+    source: '4장 p.49 · 녹음 4 (29:51~32:42) ★★지난 학기 정답자 0명 킬러 #1!',
+    title: '🔥 복합 수식 && — 0만 거짓, 나머지(100)는 참(1)!',
+    code: `#include <stdio.h>
+int main(void) {
+    int a = 10, b = 5;
+    printf("%d", (a * 10) && (b - 5));
+    return 0;
+}`,
+    answer: '0',
+    hint: '💡 양쪽 수식을 먼저 계산하세요! 논리 연산자(&&)의 최종 출력값은 무조건 0 또는 1입니다!',
+    trace: [
+      '왼쪽: a * 10 = 100 → 0이 아니므로 참(1)',
+      '오른쪽: b - 5 = 0 → 거짓(0)',
+      '1 && 0 = 0 → 출력: 0'
+    ]
+  },
+  {
+    id: 'prof_10',
+    cats: ['prof', 'weak', 'ch14'],
+    source: '4장 p.49 · 녹음 4 (29:51~32:42) ★★지난 학기 정답자 0명 킬러 #2!',
+    title: '🔥 음수(-2)와 || 와 ! 결합 논리 킬러',
+    code: `#include <stdio.h>
+int main(void) {
+    int a = 3, b = 5;
+    printf("%d", !((a - b) || (b - 5)));
+    return 0;
+}`,
+    answer: '0',
+    hint: '💡 음수(-2)도 0이 아니므로 C언어에서는 참(1)입니다! 괄호 안 || 먼저 계산한 뒤 !로 뒤집으세요.',
+    trace: [
+      '왼쪽: a - b = -2 → 0이 아니므로 참(1)',
+      '오른쪽: b - 5 = 0 → 거짓(0)',
+      '괄호 안: 1 || 0 = 1',
+      '바깥 !1 = 0 → 출력: 0'
+    ]
+  },
+  {
+    id: 'prof_11',
+    cats: ['prof', 'weak', 'ch14'],
+    source: '4장 p.49 · 녹음 4 (29:51~32:42) ★★0명 킬러 변형 #3!',
+    title: '🔥 !((a % b) && (a + b)) 논리 반전 킬러',
+    code: `#include <stdio.h>
+int main(void) {
+    int a = 4, b = 2;
+    printf("%d", !((a % b) && (a + b)));
+    return 0;
+}`,
+    answer: '1',
+    hint: '💡 4 % 2 = 0 (거짓), 4 + 2 = 6 (참). 먼저 && 결과를 낸 뒤 맨 앞 !로 반전!',
+    trace: [
+      '왼쪽: 4 % 2 = 0 (거짓)',
+      '오른쪽: 4 + 2 = 6 (참=1)',
+      '괄호 안: 0 && 1 = 0',
+      '바깥 !0 = 1 → 출력: 1'
+    ]
+  },
+  {
+    id: 'prof_12',
+    cats: ['prof', 'weak', 'ch14'],
+    source: '4장 · 녹음 5~6 (02:14~03:34) ★절삭 vs 반올림',
+    title: '🔥 (int) 캐스팅 절삭 vs %.2lf 반올림 대조',
+    code: `#include <stdio.h>
+int main(void) {
+    printf("%d,%.2lf", (int)3.46789, 3.46789);
+    return 0;
+}`,
+    answer: '3,3.47',
+    hint: '💡 (int)는 소수점 아래 무조건 절삭! printf의 %.2lf는 셋째 자리에서 반올림!',
+    trace: [
+      '(int)3.46789 → 소수점 잘림 → 3',
+      '%.2lf(3.46789) → 셋째 자리 7 반올림 → 3.47',
+      '최종 출력: 3,3.47'
+    ]
+  },
+  {
+    id: 'prof_13',
+    cats: ['prof', 'weak', 'ch14'],
+    source: '4장 · 녹음 6 (03:35~05:28) ★라이브 시연 그대로!',
+    title: '🔥 4 / 5 vs 4.0 / 6 (%lf 기본 6자리 & %.2lf)',
+    code: `#include <stdio.h>
+int main(void) {
+    printf("%d\\n%lf\\n%.2lf", 4 / 5, 4.0 / 6, 4.0 / 6);
+    return 0;
+}`,
+    answer: '0\n0.666667\n0.67',
+    fastAnswer: '0 0.666667 0.67',
+    hint: '💡 %lf의 기본 소수 자릿수는 6자리(7째 자리 반올림)! 정수 4/5는 0!',
+    trace: [
+      '1행: 4 / 5 = 정수 나눗셈 → 0',
+      '2행: 4.0 / 6 = 0.6666666... → %lf 기본 6자리 반올림 → 0.666667',
+      '3행: %.2lf → 셋째 자리 반올림 → 0.67'
+    ]
+  },
+  {
+    id: 'prof_14',
+    cats: ['prof', 'weak', 'ch5'],
+    source: '5장 p.16–17 · 녹음 5 (00:02~01:48) ★★정답자 0명 삼항!',
+    title: '🔥 printf 안 삼항(조건) 연산자 ? : 출력',
+    code: `#include <stdio.h>
+int main(void) {
+    int x = 12, y = 20;
+    printf("%d", (x > y) ? x + 5 : y - 3);
+    return 0;
+}`,
+    answer: '17',
+    hint: '💡 ? 앞의 비교식이 참이면 콜론(:) 앞, 거짓이면 콜론(:) 뒤를 계산합니다!',
+    trace: [
+      '12 > 20 → 거짓(0)',
+      '콜론(:) 뒤 실행: y - 3 = 20 - 3 = 17',
+      '출력: 17'
+    ]
+  },
+  {
+    id: 'prof_15',
+    cats: ['prof', 'weak', 'ch5'],
+    source: '5장 p.19 · 녹음 5·7 ★논리 연산자 && 1문제 확정',
+    title: '🔥 (age <= 30) && (toeic >= 700) 출력값(1/0)',
+    code: `#include <stdio.h>
+int main(void) {
+    int age = 27, toeic = 650;
+    printf("%d", (age <= 30) && (toeic >= 700));
+    return 0;
+}`,
+    answer: '0',
+    hint: '💡 &&(AND)는 양쪽 모두 참(1)이어야 1! 하나라도 거짓(0)이면 0입니다.',
+    trace: [
+      'age <= 30 → 27 <= 30 → 참(1)',
+      'toeic >= 700 → 650 >= 700 → 거짓(0)',
+      '1 && 0 = 0 → 출력: 0'
+    ]
+  },
+  {
+    id: 'prof_16',
+    cats: ['prof', 'weak', 'ch5'],
+    source: '5장 p.47 · 녹음 7 (02:02~03:11) ★중첩 if 1문제 확정',
+    title: '🔥 중첩 if-else 회원 가입 조건 출력 추적',
+    code: `#include <stdio.h>
+int main(void) {
+    int math = 60, phy = 70, chem = 80;
+    if (math >= 50 && phy >= 50 && chem >= 50) {
+        if ((math + phy) >= 150 || (math + chem) >= 150)
+            printf("PASS");
+        else
+            printf("WAIT");
+    } else {
+        printf("FAIL");
+    }
+    return 0;
+}`,
+    answer: 'WAIT',
+    hint: '💡 바깥 if가 참이어야만 안쪽 if를 검사합니다! 합계들을 꼼꼼히 더해 보세요.',
+    trace: [
+      '바깥 if: 60>=50 && 70>=50 && 80>=50 → 모두 참! 안쪽 진입',
+      '안쪽 if: (60+70=130 >= 150 거짓) || (60+80=140 >= 150 거짓) → 거짓!',
+      '안쪽 else 실행 → "WAIT" 출력'
+    ]
+  },
+  {
+    id: 'prof_17',
+    cats: ['prof', 'weak', 'ch5'],
+    source: '5장 p.45 · 녹음 7 (03:12~05:01) ★★switch break 생략 확정!',
+    title: '🔥 switch(month=4)에서 break가 빠졌을 때 출력값',
+    code: `#include <stdio.h>
+int main(void) {
+    int month = 4, days = 0;
+    switch (month) {
+        case 2: days = 28; break;
+        case 4:
+        case 6:
+        case 9:
+        case 11: days = 30;
+        default: days = 31; break;
+    }
+    printf("%d", days);
+    return 0;
+}`,
+    answer: '31',
+    hint: '💡 교수님 직접 힌트! days = 30; 뒤에 break가 없으면 아래 default까지 내려가 days를 덮어씁니다!',
+    trace: [
+      'month = 4 → case 4: 진입 → case 6, 9, 11 거쳐 days = 30',
+      'break가 없음! → 아래 default: 까지 계속 실행 → days = 31로 덮어씀!',
+      '최종 출력: 31'
+    ]
+  },
+  {
+    id: 'prof_18',
+    cats: ['prof', 'weak', 'ch6'],
+    source: '6장 p.51 중간점검 3번 · 녹음 7 (05:50~06:40) ★확정 1문제',
+    title: '🔥 for + if (i % 3 == 0) break (줄바꿈 그대로!)',
+    code: `#include <stdio.h>
+int main(void) {
+    int i;
+    for (i = 1; i < 10; i++) {
+        if (i % 3 == 0) break;
+        printf("%d\\n", i);
+    }
+    return 0;
+}`,
+    answer: '1\n2',
+    fastAnswer: '1 2',
+    hint: '💡 i=3에서 break! 줄바꿈(\\n)이 있으므로 반드시 두 줄로 적으세요.',
+    trace: [
+      'i=1 → 1 출력 (줄바꿈)',
+      'i=2 → 2 출력 (줄바꿈)',
+      'i=3 → 3%3==0 참 → break! 즉시 종료'
+    ]
+  },
+  {
+    id: 'prof_19',
+    cats: ['prof', 'weak', 'ch6'],
+    source: '6장 p.51 중간점검 4번 · 녹음 7 (05:50~06:40) ★확정 1문제',
+    title: '🔥 for + if (i % 3 == 0) continue (줄바꿈 그대로!)',
+    code: `#include <stdio.h>
+int main(void) {
+    int i;
+    for (i = 1; i < 10; i++) {
+        if (i % 3 == 0) continue;
+        printf("%d\\n", i);
+    }
+    return 0;
+}`,
+    answer: '1\n2\n4\n5\n7\n8',
+    fastAnswer: '1 2 4 5 7 8',
+    hint: '💡 3의 배수(3, 6, 9)만 건너뛰고 끝까지! 줄바꿈(\\n) 그대로 세로로 6줄!',
+    trace: [
+      'i=1, 2 출력 → i=3 continue(무시)',
+      'i=4, 5 출력 → i=6 continue(무시)',
+      'i=7, 8 출력 → i=9 continue(무시) → 종료'
+    ]
+  },
+  {
+    id: 'prof_20',
+    cats: ['prof', 'weak', 'ch6'],
+    source: '6장 p.51 빨간필기 · 녹음 7 (06:40~07:26) ★★continue+break 동시!',
+    title: '🔥 for 안에 if continue + if break 동시 등장!',
+    code: `#include <stdio.h>
+int main(void) {
+    int i;
+    for (i = 1; i <= 10; i++) {
+        if (i % 2 == 0) continue;
+        if (i > 7) break;
+        printf("%d\\n", i);
+    }
+    return 0;
+}`,
+    answer: '1\n3\n5\n7',
+    fastAnswer: '1 3 5 7',
+    hint: '💡 짝수는 continue로 건너뛰고, 7보다 큰 홀수(9)를 만나면 break로 완전 탈출!',
+    trace: [
+      'i=1(홀, <=7) → 1 출력 / i=2(짝) → continue',
+      'i=3(홀, <=7) → 3 출력 / i=4(짝) → continue',
+      'i=5(홀, <=7) → 5 출력 / i=6(짝) → continue',
+      'i=7(홀, <=7) → 7 출력 / i=8(짝) → continue',
+      'i=9(홀, >7!) → break! 즉시 종료 → 1 / 3 / 5 / 7'
+    ]
+  },
+  {
+    id: 'prof_21',
+    cats: ['prof', 'weak', 'ch6'],
+    source: '6장 · 녹음 7 (07:27~08:15) ★while 출력 횟수',
+    title: '🔥 while 루프 실행(출력) 횟수 카운트',
+    code: `#include <stdio.h>
+int main(void) {
+    int i = 1, cnt = 0;
+    while (i < 10) {
+        cnt++;
+        i += 3;
+    }
+    printf("%d", cnt);
+    return 0;
+}`,
+    answer: '3',
+    hint: '💡 종이에 i값을 3씩 더해 적으며 10 미만인지 하나씩 세어 보세요!',
+    trace: [
+      'i=1 (1<10 참) → cnt=1, i=4',
+      'i=4 (4<10 참) → cnt=2, i=7',
+      'i=7 (7<10 참) → cnt=3, i=10',
+      'i=10 (10<10 거짓) → 탈출! 출력: 3'
+    ]
+  },
+  {
+    id: 'prof_22',
+    cats: ['prof', 'weak', 'ch6'],
+    source: '6장 p.44 · 녹음 7 (08:15~08:59) ★중첩 for 횟수',
+    title: '🔥 중첩 for문 안쪽 실행 횟수 (바깥 × 안쪽)',
+    code: `#include <stdio.h>
+int main(void) {
+    int i, k, cnt = 0;
+    for (i = 1; i <= 4; i++) {
+        for (k = 1; k <= 5; k++) {
+            cnt++;
+        }
+    }
+    printf("%d", cnt);
+    return 0;
+}`,
+    answer: '20',
+    hint: '💡 중첩 루프 횟수는 곱하기! 4 × 5 = ?',
+    trace: [
+      '바깥 i: 1, 2, 3, 4 (4회)',
+      '안쪽 k: 1, 2, 3, 4, 5 (5회)',
+      '총 횟수 = 4 × 5 = 20'
+    ]
+  },
+  {
+    id: 'prof_23',
+    cats: ['prof', 'weak', 'ch6'],
+    source: '6장 p.44 빨간필기 · 녹음 7 (09:00~09:58) ★★6장 고난도 킬러!',
+    title: '🔥 while 안 if-else 누적 후 루프 밖에서 sum 출력',
+    code: `#include <stdio.h>
+int main(void) {
+    int i = 1, sum = 0;
+    while (i <= 6) {
+        if (i % 2 == 0) sum += i * 2;
+        else sum -= i;
+        i++;
+    }
+    printf("%d", sum);
+    return 0;
+}`,
+    answer: '15',
+    hint: '💡 i=1~6을 여백에 표로 적으며 짝수면 +2*i, 홀수면 -i를 차례대로 sum에 누적하세요!',
+    trace: [
+      'i=1(홀): sum = 0 - 1 = -1',
+      'i=2(짝): sum = -1 + 4 = 3',
+      'i=3(홀): sum = 3 - 3 = 0',
+      'i=4(짝): sum = 0 + 8 = 8',
+      'i=5(홀): sum = 8 - 5 = 3',
+      'i=6(짝): sum = 3 + 12 = 15 → 출력: 15'
+    ]
+  },
+  {
+    id: 'prof_24',
+    cats: ['prof', 'weak', 'ch7'],
+    source: '7장 p.12 · 녹음 1 (00:00~01:55) ★★43명 중 2명만 맞힌 콤마 함정!',
+    title: '🔥 printf("%c,", codes[i]); — 마지막 콤마까지 그대로!',
+    gridNote: '43명 중 41명이 마지막 콤마(,)를 빼먹어 틀린 전설의 함정! 따옴표 안 문자 그대로 적으세요!',
+    code: `#include <stdio.h>
+int main(void) {
+    int i;
+    char codes[5];
+    for (i = 0; i < 5; i++)
+        codes[i] = 'a' + i;
+    for (i = 0; i < 5; i++)
+        printf("%c,", codes[i]);
+    return 0;
+}`,
+    answer: 'a,b,c,d,e,',
+    hint: '💡 printf 큰따옴표 안에 콤마(,)가 들어 있습니다! 마지막 e 뒤에도 콤마가 한 번 더 찍혀요!',
+    trace: [
+      'codes = {\'a\', \'b\', \'c\', \'d\', \'e\'} (\'a\'+0 ~ \'a\'+4)',
+      'i=0: a, / i=1: b, / i=2: c, / i=3: d, / i=4: e,',
+      '최종 출력: a,b,c,d,e, (끝 콤마 필수!)'
+    ]
+  },
+  {
+    id: 'prof_25',
+    cats: ['prof', 'weak', 'ch7'],
+    source: '7장 p.21 · 녹음 4 (22:47~23:05) ★배열 부분 초기화',
+    title: '🔥 초기값 부족한 1차원 배열 요소 출력',
+    code: `#include <stdio.h>
+int main(void) {
+    int s[5] = { 31, 63 };
+    for (int i = 0; i < 5; i++)
+        printf("%d ", s[i]);
+    return 0;
+}`,
+    answer: '31 63 0 0 0',
+    hint: '💡 1차원 배열에서 초기값 개수가 부족하면 남은 자리는 전부 0으로 자동 초기화됩니다!',
+    trace: [
+      's[0]=31, s[1]=63',
+      '나머지 s[2]=0, s[3]=0, s[4]=0',
+      '출력: 31 63 0 0 0'
+    ]
+  },
+  {
+    id: 'prof_26',
+    cats: ['prof', 'weak', 'ch7'],
+    source: '7장 p.19 빨간필기 · 녹음 3 (01:09~02:14) ★★2차원 초기화 확정!',
+    title: '🔥 2차원 배열 1겹 중괄호 초기화 출력 추적',
+    code: `#include <stdio.h>
+int main(void) {
+    int a[3][5] = { 1, 2, 3, 4, 5, 6 };
+    for (int i = 0; i < 3; i++) {
+        for (int j = 0; j < 5; j++)
+            printf("%d ", a[i][j]);
+        printf("\\n");
+    }
+    return 0;
+}`,
+    answer: '1 2 3 4 5\n6 0 0 0 0\n0 0 0 0 0',
+    fastAnswer: '1 2 3 4 5 6 0 0 0 0 0 0 0 0 0',
+    hint: '💡 녹음 3 VS 실습 확정! 안쪽 중괄호 없이 1겹만 쓰면 행 우선으로 쭉 채우고 남는 칸은 0이 됩니다!',
+    trace: [
+      '0행(5칸): 1 2 3 4 5',
+      '1행(5칸): 6 0 0 0 0',
+      '2행(5칸): 0 0 0 0 0'
+    ]
+  }
 ];
 
 // =========================================================================
@@ -2638,6 +3182,218 @@ int main(void) {
       'i=3 (3%3=0): case 0(+10) ⇒ res=15',
       'i=4 (4%3=1): case 1(+1) → fall-through case 2(+2) ⇒ res=18',
       '최종 출력: 18'
+    ]
+  },
+
+  // -------------------- 7장 배열 (q115~q124) --------------------
+  {
+    id: 'q115',
+    cats: ['ch7', 'weak'],
+    source: '7장 p.10 빨간필기 ("등호 파악 잘하기")',
+    title: '배열 출력 — 등호(=) 앞뒤 공백 없는 서식 주의',
+    code: `#include <stdio.h>
+int main(void) {
+    int scores[3] = {10, 20, 30};
+    for (int i = 0; i < 3; i++)
+        printf("scores[%d]=%d\\n", i, scores[i]);
+    return 0;
+}`,
+    answer: 'scores[0]=10\nscores[1]=20\nscores[2]=30',
+    fastAnswer: '10 20 30',
+    hint: '💡 i < 3이므로 0, 1, 2 세 줄! printf 안의 = 앞뒤에 공백이 없습니다.',
+    trace: [
+      'i=0 → scores[0]=10',
+      'i=1 → scores[1]=20',
+      'i=2 → scores[2]=30'
+    ]
+  },
+  {
+    id: 'q116',
+    cats: ['ch7', 'weak'],
+    source: '7장 p.12 문자형 배열 변형',
+    title: '대문자 문자 배열 (\'A\' + i) 출력',
+    code: `#include <stdio.h>
+int main(void) {
+    char c[5];
+    for (int i = 0; i < 5; i++) c[i] = 'A' + i;
+    for (int i = 0; i < 5; i++) printf("%c ", c[i]);
+    return 0;
+}`,
+    answer: 'A B C D E',
+    hint: '💡 \'A\'(65)에 0, 1, 2, 3, 4를 더해 %c로 출력하면 A부터 E까지 나옵니다!',
+    trace: [
+      'c = {\'A\', \'B\', \'C\', \'D\', \'E\'}',
+      '공백 구분 출력: A B C D E'
+    ]
+  },
+  {
+    id: 'q117',
+    cats: ['ch7'],
+    source: '7장 p.13 배열 예제 #3',
+    title: '성적 배열 합계와 정수 평균',
+    code: `#include <stdio.h>
+int main(void) {
+    int s[5] = {10, 20, 30, 40, 50}, sum = 0;
+    for (int i = 0; i < 5; i++) sum += s[i];
+    printf("%d", sum / 5);
+    return 0;
+}`,
+    answer: '30',
+    hint: '💡 10+20+30+40+50 = 150을 5로 나눈 정수 몫!',
+    trace: [
+      'sum = 10+20+30+40+50 = 150',
+      '150 / 5 = 30'
+    ]
+  },
+  {
+    id: 'q118',
+    cats: ['ch7', 'weak'],
+    source: '7장 p.18 크기 생략 배열 + sizeof',
+    title: 'sizeof(a) / sizeof(a[0]) 로 원소 개수 구하기',
+    code: `#include <stdio.h>
+int main(void) {
+    int a[] = {5, 10, 15, 20};
+    printf("%d", (int)(sizeof(a) / sizeof(a[0])));
+    return 0;
+}`,
+    answer: '4',
+    hint: '💡 sizeof(a)는 16, sizeof(a[0])은 4! 나누면 원소 개수가 나옵니다.',
+    trace: [
+      'sizeof(a) = 4 × 4 = 16',
+      'sizeof(a[0]) = 4 → 16 / 4 = 4'
+    ]
+  },
+  {
+    id: 'q119',
+    cats: ['ch7', 'weak'],
+    source: '7장 p.25 Lab (출석부 {0} 초기화 & %%)',
+    title: '부분 초기화 {0} 배열에서 결석 횟수 카운트 + %%',
+    code: `#include <stdio.h>
+int main(void) {
+    int att[5] = {1, 0, 1};
+    int absent = 0;
+    for (int i = 0; i < 5; i++)
+        if (att[i] == 0) absent++;
+    printf("%d%%", absent * 20);
+    return 0;
+}`,
+    answer: '60%',
+    hint: '💡 att = {1, 0, 1, 0, 0}! 안 적은 뒤 2칸도 0(결석)으로 자동 초기화됩니다!',
+    trace: [
+      'att = {1, 0, 1, 0, 0} → 0이 3개 → absent = 3',
+      '3 * 20 = 60, %% → % → 출력: 60%'
+    ]
+  },
+  {
+    id: 'q120',
+    cats: ['ch7', 'weak'],
+    source: '7장 p.28 Lab (최솟값 찾기)',
+    title: '배열에서 최솟값 찾기 알고리즘 추적',
+    code: `#include <stdio.h>
+int main(void) {
+    int p[6] = {12, 3, 19, 6, 1, 8};
+    int min = p[0];
+    for (int i = 1; i < 6; i++)
+        if (p[i] < min) min = p[i];
+    printf("%d", min);
+    return 0;
+}`,
+    answer: '1',
+    hint: '💡 첫 원소 12를 min으로 시작해 더 작은 값을 만날 때마다 min을 갈아끼웁니다!',
+    trace: [
+      '시작 min=12 → i=1(3<12) min=3 → i=2(19) 유지 → i=3(6) 유지 → i=4(1<3) min=1 → i=5(8) 유지',
+      '최종 출력: 1'
+    ]
+  },
+  {
+    id: 'q121',
+    cats: ['ch7', 'weak'],
+    source: '7장 p.29 도전문제 (최댓값 찾기)',
+    title: '배열에서 최댓값 찾기 (부등호 > 반전)',
+    code: `#include <stdio.h>
+int main(void) {
+    int p[6] = {12, 3, 19, 6, 1, 8};
+    int max = p[0];
+    for (int i = 1; i < 6; i++)
+        if (p[i] > max) max = p[i];
+    printf("%d", max);
+    return 0;
+}`,
+    answer: '19',
+    hint: '💡 p.28 파란펜! > 부등호면 더 큰 값으로 계속 교체되어 최댓값이 남습니다.',
+    trace: [
+      '시작 max=12 → i=2(19>12) max=19 → 나머지 모두 19 이하',
+      '최종 출력: 19'
+    ]
+  },
+  {
+    id: 'q122',
+    cats: ['ch7', 'weak'],
+    source: '7장 p.31 Lab (순차 탐색)',
+    title: '순차 탐색으로 key = 40 의 인덱스 출력',
+    code: `#include <stdio.h>
+int main(void) {
+    int list[5] = {10, 20, 30, 40, 50};
+    int key = 40;
+    for (int i = 0; i < 5; i++) {
+        if (list[i] == key) {
+            printf("%d", i);
+            break;
+        }
+    }
+    return 0;
+}`,
+    answer: '3',
+    hint: '💡 인덱스는 0부터 시작! 10(0), 20(1), 30(2), 40(3)!',
+    trace: [
+      'i=0(10), i=1(20), i=2(30) 통과',
+      'i=3(40 == 40 참) → 인덱스 3 출력 후 break'
+    ]
+  },
+  {
+    id: 'q123',
+    cats: ['ch7', 'weak'],
+    source: '7장 p.32 swap 실행 결과 추적',
+    title: '배열 두 원소 교환(swap) 후 전체 출력',
+    code: `#include <stdio.h>
+int main(void) {
+    int a[4] = {10, 20, 30, 40};
+    int temp = a[0];
+    a[0] = a[3];
+    a[3] = temp;
+    for (int i = 0; i < 4; i++) printf("%d ", a[i]);
+    return 0;
+}`,
+    answer: '40 20 30 10',
+    hint: '💡 a[0](10)과 a[3](40) 자리만 맞바꿉니다!',
+    trace: [
+      'temp=10, a[0]=40, a[3]=10',
+      '최종 출력: 40 20 30 10'
+    ]
+  },
+  {
+    id: 'q124',
+    cats: ['ch7', 'weak'],
+    source: '7장 p.39 Lab (3×3 행렬 덧셈)',
+    title: '2차원 배열 단위행렬 A + B 출력',
+    code: `#include <stdio.h>
+int main(void) {
+    int A[3][3] = {{1,0,0},{0,1,0},{0,0,1}};
+    int B[3][3] = {{1,0,0},{0,1,0},{0,0,1}};
+    for (int r = 0; r < 3; r++) {
+        for (int c = 0; c < 3; c++)
+            printf("%d ", A[r][c] + B[r][c]);
+        printf("\\n");
+    }
+    return 0;
+}`,
+    answer: '2 0 0\n0 2 0\n0 0 2',
+    fastAnswer: '2 0 0 0 2 0 0 0 2',
+    hint: '💡 같은 (r, c) 자리끼리 더합니다! 대각선(1+1=2)만 2가 됩니다.',
+    trace: [
+      '0행: 2 0 0',
+      '1행: 0 2 0',
+      '2행: 0 0 2'
     ]
   }
 ];

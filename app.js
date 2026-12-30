@@ -14,6 +14,8 @@
     wrongIds: [],
     wrongAnswers: {},
     attempts: {},
+    profMcqSolved: [],
+    mockBest: null,
     infStreak: 0,
     infTotal: 0,
     fcMastered: [],
@@ -29,6 +31,7 @@
       const merged = raw ? { ...defaultState, ...JSON.parse(raw) } : { ...defaultState };
       if (!merged.wrongAnswers || typeof merged.wrongAnswers !== 'object') merged.wrongAnswers = {};
       if (!merged.attempts || typeof merged.attempts !== 'object') merged.attempts = {};
+      if (!Array.isArray(merged.profMcqSolved)) merged.profMcqSolved = [];
       return merged;
     } catch {
       return { ...defaultState };
@@ -45,7 +48,8 @@
 
   // 스포일러 방지용 중립 단원 라벨 (정답 제출 전 함정명/힌트성 제목 노출 차단)
   function getNeutralChapterLabel(q) {
-    if (q.cats.includes('prof')) return '⭐ 시험 직전 족보';
+    if (q.cats.includes('prof')) return '⭐ 교수님 직격 족보';
+    if (q.cats.includes('ch7')) return '7장 배열';
     if (q.cats.includes('quiz')) return '📝 수업 퀴즈';
     if (q.cats.includes('ch6')) return '6장 반복문';
     if (q.cats.includes('ch5')) return '5장 조건문';
@@ -122,29 +126,33 @@
   }
 
   // 유연 채점기 (앞뒤 공백, 줄 끝 공백, 연속 공백 유연 처리 + 핵심 값 빠른 입력 지원)
-  function normalizeAns(str) {
-    return String(str)
+  function normalizeAns(str, preserveLeadingNewlines = false) {
+    let lines = String(str)
       .replace(/\r\n/g, '\n')
       .split('\n')
-      .map(l => l.trim().replace(/\s+/g, ' '))
-      .filter((l, i, arr) => !(l === '' && (i === 0 || i === arr.length - 1)))
-      .join('\n')
-      .toLowerCase();
+      .map(l => l.trim().replace(/\s+/g, ' '));
+    // 끝쪽 빈 줄만 제거
+    while (lines.length > 0 && lines[lines.length - 1] === '') lines.pop();
+    if (!preserveLeadingNewlines) {
+      while (lines.length > 0 && lines[0] === '') lines.shift();
+    }
+    return lines.join('\n').toLowerCase();
   }
 
   const isTouchDevice = () => !!(window.matchMedia && window.matchMedia('(pointer: coarse)').matches);
 
   function checkAnswer(userRaw, q, isFastMode, isStrictNewline = false) {
-    const u = normalizeAns(userRaw);
-    if (!u) return { ok: false, newlineOnlyError: false, usedAlt: false };
-    const exact = normalizeAns(q.answer);
+    const keepLead = !!q.preserveLeadingNewlines;
+    const u = normalizeAns(userRaw, keepLead);
+    if (!u || !u.replace(/\n/g, '').trim()) return { ok: false, newlineOnlyError: false, usedAlt: false };
+    const exact = normalizeAns(q.answer, keepLead);
     if (u === exact) return { ok: true, newlineOnlyError: false, usedAlt: false };
 
     if (Array.isArray(q.altAnswers)) {
       for (const alt of q.altAnswers) {
-        const altNorm = normalizeAns(alt);
+        const altNorm = normalizeAns(alt, keepLead);
         if (u === altNorm) return { ok: true, newlineOnlyError: false, usedAlt: true };
-        const altOneLine = altNorm.replace(/\n+/g, ' ');
+        const altOneLine = altNorm.replace(/\n+/g, ' ').trim();
         const uOneLineAlt = u.replace(/\s*\/\s*/g, ' ').replace(/\n+/g, ' ').replace(/\s+/g, ' ').trim();
         if (uOneLineAlt === altOneLine) {
           if (isStrictNewline && !isFastMode && alt.includes('\n')) {
@@ -156,14 +164,15 @@
     }
 
     if (isFastMode && q.fastAnswer) {
-      const fast = normalizeAns(q.fastAnswer);
+      const fast = normalizeAns(q.fastAnswer, false);
+      const uFast = normalizeAns(userRaw, false);
       const fastOneLine = fast.replace(/\s*\/\s*/g, ' ').replace(/\n+/g, ' ').replace(/\s+/g, ' ').trim();
-      const uOneLineFast = u.replace(/\s*\/\s*/g, ' ').replace(/\n+/g, ' ').replace(/\s+/g, ' ').trim();
-      if (u === fast || uOneLineFast === fastOneLine) return { ok: true, newlineOnlyError: false, usedAlt: false };
+      const uOneLineFast = uFast.replace(/\s*\/\s*/g, ' ').replace(/\n+/g, ' ').replace(/\s+/g, ' ').trim();
+      if (uFast === fast || uOneLineFast === fastOneLine) return { ok: true, newlineOnlyError: false, usedAlt: false };
     }
 
     // 여러 줄 출력을 공백 또는 슬래시(/)로 한 줄에 적은 경우
-    const exactOneLine = exact.replace(/\n+/g, ' ');
+    const exactOneLine = exact.replace(/\n+/g, ' ').trim();
     const uOneLine = u.replace(/\s*\/\s*/g, ' ').replace(/\n+/g, ' ').replace(/\s+/g, ' ').trim();
     if (uOneLine === exactOneLine) {
       if (isStrictNewline && !isFastMode && q.answer.includes('\n')) {
@@ -222,13 +231,16 @@
     c.addEventListener('click', () => renderCheatsheet(c.dataset.cs));
   });
 
-  // ==================== TAB 0: 5분 왕초보 워밍업 ====================
+  // ==================== TAB 0: 5분 왕초보 워밍업 (레거시 안전 유지) ====================
   function renderWarmup() {
+    const badgeEl = document.getElementById('badge-warmup');
+    const card = document.getElementById('warmup-card');
+    if (!badgeEl || !card) return;
     const steps = window.WARMUP_STEPS || [];
     const doneSet = new Set(state.warmupDone);
     const doneCount = doneSet.size;
 
-    document.getElementById('badge-warmup').textContent = `${doneCount}/${steps.length}`;
+    badgeEl.textContent = `${doneCount}/${steps.length}`;
     document.getElementById('warmup-progress-text').textContent = `완료 ${doneCount} / ${steps.length}`;
     document.getElementById('warmup-progress-bar').style.width = `${Math.round((doneCount / steps.length) * 100)}%`;
 
@@ -248,7 +260,6 @@
     });
 
     const cur = steps[state.warmupIdx] || steps[0];
-    const card = document.getElementById('warmup-card');
     card.innerHTML = `
       <div class="q-header">
         <div class="tag-group">
@@ -339,6 +350,7 @@
     setText('cnt-ch14', all.filter(q => q.cats.includes('ch14')).length);
     setText('cnt-ch5', all.filter(q => q.cats.includes('ch5')).length);
     setText('cnt-ch6', all.filter(q => q.cats.includes('ch6')).length);
+    setText('cnt-ch7', all.filter(q => q.cats.includes('ch7')).length);
     setText('cnt-quiz', all.filter(q => q.cats.includes('quiz')).length);
     setText('cnt-prof', profCount);
     setText('cnt-wrong', state.wrongIds.length);
@@ -476,6 +488,8 @@
         ${q.inputGiven ? `<div class="input-given-box">📥 <strong>주어진 키보드 입력값 (scanf):</strong> <code>${escapeHtml(q.inputGiven)}</code></div>` : ''}
 
         ${renderCodeWindow(q.code)}
+
+        ${q.gridNote ? `<div class="grid-note-box">📏 ${escapeHtml(q.gridNote)}</div>` : ''}
 
         ${solvedBannerHtml}
 
@@ -860,7 +874,7 @@
   const pick = arr => arr[randInt(0, arr.length - 1)];
 
   function generateInfiniteQuestion(topic) {
-    const topics = ['inc', 'cast', 'prec', 'divmod', 'compound', 'ifbrace', 'switchfall', 'loopcnt', 'breakcont'];
+    const topics = ['inc', 'cast', 'prec', 'divmod', 'compound', 'ifbrace', 'switchfall', 'loopcnt', 'breakcont', 'arr2d', 'logickiller'];
     const t = topic === 'mix' ? pick(topics) : topic;
 
     if (t === 'inc') {
@@ -1115,6 +1129,96 @@
       };
     }
 
+    if (t === 'arr2d') {
+      const mode = randInt(0, 2);
+      if (mode === 0) {
+        const tp = pick([{ name: 'char', sz: 1 }, { name: 'short', sz: 2 }, { name: 'int', sz: 4 }, { name: 'double', sz: 8 }]);
+        const len = randInt(3, 8);
+        const total = tp.sz * len;
+        return {
+          tag: '📦 배열 sizeof 전체 바이트',
+          title: `${tp.name} a[${len}]; 의 sizeof(a)`,
+          code: `#include <stdio.h>\nint main(void) {\n    ${tp.name} a[${len}];\n    printf("%d", (int)sizeof(a));\n    return 0;\n}`,
+          answer: `${total}`,
+          hint: `${tp.name} 크기(${tp.sz}바이트) × 배열 원소 개수(${len})!`,
+          trace: [`${tp.name} = ${tp.sz}바이트`, `${tp.sz} × ${len} = ${total}바이트`]
+        };
+      } else if (mode === 1) {
+        const v1 = randInt(10, 50), v2 = randInt(10, 50);
+        const sz = randInt(4, 6);
+        const arr = [v1, v2, ...Array(sz - 2).fill(0)];
+        return {
+          tag: '📦 1차원 배열 부분 초기화',
+          title: '초기값이 부족한 1차원 배열 출력',
+          code: `#include <stdio.h>\nint main(void) {\n    int a[${sz}] = { ${v1}, ${v2} };\n    for (int i = 0; i < ${sz}; i++) printf("%d ", a[i]);\n    return 0;\n}`,
+          answer: arr.join(' '),
+          hint: '초기값이 부족한 나머지 칸은 자동으로 0으로 채워집니다!',
+          trace: [`앞 2칸: ${v1}, ${v2}`, `남은 ${sz - 2}칸: 전부 0`, `출력: ${arr.join(' ')}`]
+        };
+      } else {
+        const cols = pick([3, 4]);
+        const vals = Array.from({ length: cols + 1 }, (_, i) => i + 1);
+        const r0 = vals.slice(0, cols).join(' ');
+        const r1 = [vals[cols], ...Array(cols - 1).fill(0)].join(' ');
+        return {
+          tag: '📦 2차원 배열 1겹 중괄호 초기화',
+          title: `int a[2][${cols}] 1겹 중괄호 행 우선 출력`,
+          code: `#include <stdio.h>\nint main(void) {\n    int a[2][${cols}] = { ${vals.join(', ')} };\n    for (int i = 0; i < 2; i++) {\n        for (int j = 0; j < ${cols}; j++) printf("%d ", a[i][j]);\n        printf("\\n");\n    }\n    return 0;\n}`,
+          answer: `${r0}\n${r1}`,
+          hint: '안쪽 중괄호 없이 1겹만 쓰면 0행부터 차례대로 채우고 나머지는 0!',
+          trace: [`0행(${cols}칸): ${r0}`, `1행(${cols}칸): ${r1}`]
+        };
+      }
+    }
+
+    if (t === 'logickiller') {
+      const mode = randInt(0, 1);
+      if (mode === 0) {
+        const a = randInt(1, 9);
+        const b = pick([a, a + randInt(1, 5), a - randInt(1, 5)]);
+        const useAnd = randInt(0, 1) === 1;
+        const useNot = randInt(0, 1) === 1;
+        const left = a * 10 - randInt(0, 1) * a * 10; // either a*10 (nonzero) or 0
+        const right = a - b;
+        const opRes = useAnd ? ((left !== 0 && right !== 0) ? 1 : 0) : ((left !== 0 || right !== 0) ? 1 : 0);
+        const finalRes = useNot ? (opRes ? 0 : 1) : opRes;
+        const leftExpr = left === 0 ? `(a - ${a})` : `(a * 10)`;
+        const rightExpr = `(a - b)`;
+        const opStr = useAnd ? '&&' : '||';
+        const fullExpr = useNot ? `!(${leftExpr} ${opStr} ${rightExpr})` : `${leftExpr} ${opStr} ${rightExpr}`;
+        return {
+          tag: '💣 논리 킬러 (0만 거짓!)',
+          title: '지난 학기 정답률 0% 복합 논리 수식',
+          code: `#include <stdio.h>\nint main(void) {\n    int a = ${a}, b = ${b};\n    printf("%d", ${fullExpr});\n    return 0;\n}`,
+          answer: `${finalRes}`,
+          hint: '양수든 음수든 0이 아니면 참(1)! 논리 연산의 결과는 무조건 0 또는 1!',
+          trace: [
+            `왼쪽 ${leftExpr} = ${left} → ${left !== 0 ? '참(1)' : '거짓(0)'}`,
+            `오른쪽 ${rightExpr} = ${right} → ${right !== 0 ? '참(1)' : '거짓(0)'}`,
+            `연산 ${opStr} 결과: ${opRes}${useNot ? ` → ! 적용: ${finalRes}` : ''}`
+          ]
+        };
+      } else {
+        const stop = pick([5, 7, 9]);
+        const out = [];
+        const tr = [];
+        for (let i = 1; i <= 10; i++) {
+          if (i % 2 === 0) { tr.push(`i=${i}(짝) → continue`); continue; }
+          if (i > stop) { tr.push(`i=${i}(>${stop}) → break! 종료`); break; }
+          out.push(i);
+          tr.push(`i=${i}(홀) → ${i} 출력`);
+        }
+        return {
+          tag: '💣 continue + break 동시 등장',
+          title: 'for 안 if continue + if break 추적',
+          code: `#include <stdio.h>\nint main(void) {\n    int i;\n    for (i = 1; i <= 10; i++) {\n        if (i % 2 == 0) continue;\n        if (i > ${stop}) break;\n        printf("%d\\n", i);\n    }\n    return 0;\n}`,
+          answer: out.join('\n'),
+          hint: `짝수는 continue로 건너뛰고, ${stop}보다 큰 홀수를 만나면 break로 즉시 탈출!`,
+          trace: tr
+        };
+      }
+    }
+
     // switchfall
     const n = randInt(1, 2);
     const add1 = randInt(1, 5) * 10;
@@ -1325,11 +1429,16 @@
     buildFcDeck(fcCat);
   });
 
-  // ==================== TAB 4: ⚡ 1초 컷 스피드 드릴 ====================
-  let spCat = 'all';
+  // ==================== TAB 4: 🎧 음악 워밍업 & ⚡ 1초 컷 스피드 드릴 ====================
+  let spCat = 'warmup_easy';
   let spCombo = 0;
   let spPool = [];
   let spCur = null;
+  let spAnswered = false;
+
+  function getSpeedAll() {
+    return [...(window.MUSIC_WARMUP || []), ...(window.SPEED_DRILL || [])];
+  }
 
   function updateSpeedStats() {
     document.getElementById('speed-combo').textContent = spCombo;
@@ -1339,12 +1448,13 @@
   }
 
   function nextSpeedQuestion() {
-    const all = window.SPEED_DRILL || [];
+    const all = getSpeedAll();
     const list = spCat === 'all' ? all : all.filter(x => x.cat === spCat);
     if (spPool.length === 0) {
       spPool = [...list].sort(() => Math.random() - 0.5);
     }
     spCur = spPool.pop();
+    spAnswered = false;
     renderSpeedQuestion();
   }
 
@@ -1352,11 +1462,12 @@
     updateSpeedStats();
     const stage = document.getElementById('speed-stage');
     if (!spCur) return;
+    const isEasy = spCur.cat === 'warmup_easy';
     stage.innerHTML = `
       <div class="card">
         <div class="q-header">
-          <span class="tag">${spCur.cat.toUpperCase()}</span>
-          <span class="tag tag-source">4지선다 반사 암기</span>
+          <span class="tag">${isEasy ? '🎧 음악 워밍업' : spCur.cat.toUpperCase()}</span>
+          <span class="tag tag-source">${isEasy ? '키보드 1~4 선택 · Enter 다음' : '4지선다 반사 암기'}</span>
         </div>
         <h3 style="margin:6px 0 14px; font-size:18px;">${escapeHtml(spCur.q)}</h3>
         <div class="choice-grid" id="sp-choices">
@@ -1368,6 +1479,8 @@
 
     stage.querySelectorAll('#sp-choices .choice-btn').forEach(btn => {
       btn.addEventListener('click', () => {
+        if (spAnswered) return;
+        spAnswered = true;
         const picked = Number(btn.dataset.idx);
         const ok = picked === spCur.ans;
         stage.querySelectorAll('#sp-choices .choice-btn').forEach((b, i) => {
@@ -1390,13 +1503,27 @@
           <div class="feedback-box ${ok ? 'correct' : 'wrong'}" style="margin-top:14px;">
             <div class="feedback-title">${ok ? `⚡ 정답! (${spCombo} 콤보!)` : '💥 콤보 초기화! 아래 핵심을 1초만 눈에 찍으세요.'}</div>
             <div style="font-size:14px; margin-bottom:12px;">${escapeHtml(spCur.exp)}</div>
-            <button class="btn btn-primary" id="btn-sp-next">다음 문제 →</button>
+            <button class="btn btn-primary" id="btn-sp-next">다음 문제 → (Enter)</button>
           </div>
         `;
         document.getElementById('btn-sp-next').addEventListener('click', nextSpeedQuestion);
       });
     });
   }
+
+  // 음악 워밍업 / 스피드 드릴 키보드 단축키 (1~4 즉시 선택, Enter/Space 다음 문제)
+  document.addEventListener('keydown', e => {
+    const spPanel = document.getElementById('tab-speed');
+    if (!spPanel || !spPanel.classList.contains('active')) return;
+    if (!modal.classList.contains('hidden')) return;
+    if (!spAnswered && ['1', '2', '3', '4'].includes(e.key)) {
+      const btn = spPanel.querySelector(`#sp-choices .choice-btn[data-idx="${Number(e.key) - 1}"]`);
+      if (btn) btn.click();
+    } else if (spAnswered && (e.key === 'Enter' || e.key === ' ')) {
+      e.preventDefault();
+      nextSpeedQuestion();
+    }
+  });
 
   document.querySelectorAll('#speed-filters .chip').forEach(c => {
     c.addEventListener('click', () => {
@@ -1408,6 +1535,376 @@
     });
   });
 
+  // ==================== TAB 0: 🎯 D-1 최종 족보 & 35문제 모의고사 ====================
+  let d1View = 'plan';
+  let mockTimerHandle = null;
+  let mockSecondsLeft = 3600;
+  let mockSubmitted = false;
+  let mockAnswers = {};
+
+  function stopMockTimer() {
+    if (mockTimerHandle) {
+      clearInterval(mockTimerHandle);
+      mockTimerHandle = null;
+    }
+  }
+
+  function formatMMSS(sec) {
+    const s = Math.max(0, sec);
+    const m = String(Math.floor(s / 60)).padStart(2, '0');
+    const r = String(s % 60).padStart(2, '0');
+    return `${m}:${r}`;
+  }
+
+  function jumpToTab(tabName) {
+    const btn = document.querySelector(`.tab-btn[data-tab="${tabName}"]`);
+    if (btn) btn.click();
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  function renderD1Plan() {
+    const stage = document.getElementById('d1-stage');
+    const profCount = (window.PROFESSOR_HINTS || []).length;
+    const bestText = state.mockBest !== null ? `최고 ${state.mockBest}/35점` : '미응시';
+    stage.innerHTML = `
+      <div class="d1-hero">
+        <h2>🎯 내일(12/31 12:30) 중간고사 A+ 직통 작전실</h2>
+        <p>녹음 1~7 (63분 24초) + 1~7장 빨간필기 366쪽 전수 분석 완료! 교수님이 직접 예고한 문제 유형만 압축했습니다.</p>
+        <div class="d1-hero-meta">
+          <span class="d1-pill">총 35문제 / 35점 (부분점수 없음)</span>
+          <span class="d1-pill">60분 · 12:00까지 입실</span>
+          <span class="d1-pill">예상 중간값 약 20점 · A권(40%) 목표 26점+</span>
+          <span class="d1-pill">모의고사 기록: ${bestText}</span>
+        </div>
+      </div>
+
+      <div class="d1-exclude-banner">
+        ❌ <strong>이번 시험 출제 제외 (오늘 밤 절대 보지 마세요!):</strong>
+        4장 <strong>비트 연산자 전체(&amp;, |, ^, ~, &lt;&lt;, &gt;&gt;)</strong> ·
+        3장 <strong>16진수(0x, %#x, %#o)</strong> ·
+        <strong>long double</strong>
+      </div>
+
+      <div class="d1-grid">
+        <div class="d1-step-card">
+          <h4>1단계 (0:00~0:30) 🎧 음악 들으며 워밍업</h4>
+          <p>책상에 앉아 바로 어려운 거 풀지 마세요! 키보드 1~4번만 눌러 쉬운 36문제를 탁탁 풀며 두뇌 시동을 겁니다.</p>
+          <button class="btn btn-primary btn-sm" id="d1-go-warmup">🎧 음악 워밍업 36제 시작</button>
+        </div>
+        <div class="d1-step-card">
+          <h4>2단계 (0:30~1:30) 📦 7장 배열 개념 + 확정 객관식 18제</h4>
+          <p>오늘 배운 7장(swap 빈칸, 2차원 1겹/2겹 중괄호, 선언 크기 오류)과 "모두 고르세요" 6지선다를 완벽 정리합니다.</p>
+          <button class="btn btn-primary btn-sm" id="d1-go-mcq">☑️ 확정 객관식 18제 풀기</button>
+        </div>
+        <div class="d1-step-card">
+          <h4>3단계 (1:30~3:00) 🔥 교수님 직격 출력 족보 ${profCount}제</h4>
+          <p>정답자 0명 논리 킬러, 삼항 printf, 43명 중 2명 콤마 함정, continue+break, while+if-else까지 전부 트레이싱!</p>
+          <button class="btn btn-primary btn-sm" id="d1-go-prof">🔥 직격 출력 족보 ${profCount}제 풀기</button>
+        </div>
+        <div class="d1-step-card">
+          <h4>4단계 (3:00~4:00) ⏱️ 실전 35문제 모의고사 (60분)</h4>
+          <p>실제 시험 비율(객관식 14 + 출력 21) 그대로 타이머 켜고 응시! 채점 후 오답을 AI에게 복사해 분석 받으세요.</p>
+          <button class="btn btn-danger btn-sm" id="d1-go-mock">⏱️ 60분 모의고사 시작</button>
+        </div>
+        <div class="d1-step-card">
+          <h4>5단계 (4:00~6:00) 🚨 오답 0개 + 6장 무한 양치기</h4>
+          <p>틀렸던 문제(내가 쓴 오답 확인)가 0개가 될 때까지 돌린 뒤, 1~7장 오답 리포트를 채팅에 붙여넣어 마무리!</p>
+          <button class="btn btn-secondary btn-sm" id="d1-go-wrong">🚨 오답만 다시 풀기 (${state.wrongIds.length})</button>
+        </div>
+        <div class="d1-step-card">
+          <h4>보너스 · 📖 7장 배열 &amp; 1~7장 개념서 (44장)</h4>
+          <p>중간에 헷갈리는 개념이 생기면 예제 코드 + 콘솔 출력 + 일상 비유로 눈으로 1분만 읽고 돌아오세요.</p>
+          <button class="btn btn-secondary btn-sm" id="d1-go-guide">📖 7장 개념서 바로 보기</button>
+        </div>
+      </div>
+
+      <div class="d1-rules-card">
+        <h3>⚠️ 감점 0점 시험장 철칙 6가지 (녹음 1~7 직접 경고!)</h3>
+        <ul>
+          <li><strong>객관식은 반드시 오른쪽 <code>ANS</code> 칸에 번호 기재!</strong> 보기에 동그라미·체크만 하면 0점 처리됩니다.</li>
+          <li><strong>"모두 고르세요"</strong>는 정답이 1개 이상이며, <strong>모두 정확히 골라야</strong> 정답 (부분점수 없음).</li>
+          <li><strong>그리드(격자) 답안은 1칸 1글자!</strong> 예: <code>63</code> → <code>[6][3]</code>. 맨 앞 <code>\\n\\n</code>이면 1·2행 비우고 <strong>3행 1열부터!</strong></li>
+          <li><strong><code>printf</code> 큰따옴표 안 문자 그대로!</strong> 콤마(<code>,</code>)·대괄호(<code>[ ]</code>)·줄바꿈(<code>\\n</code>) 1글자라도 빼면 오답! (<code>a,b,c,d,e,</code>)</li>
+          <li><strong>생략 ≠ 오류!</strong> 시험지 지면상 <code>#include</code>, <code>main()</code>, <code>return 0;</code> 빠져 있어도 정상 코드입니다.</li>
+          <li><strong>엄격 채점 &amp; 규정:</strong> <code>float=%f</code>, <code>double=%lf</code> (<code>printf</code>·<code>scanf</code> 모두!) / 빈 종이 금지, 폰·스마트워치 제출, 양손 손목 이상 책상 위!</li>
+        </ul>
+      </div>
+    `;
+
+    document.getElementById('d1-go-warmup').addEventListener('click', () => {
+      jumpToTab('speed');
+      const c = document.querySelector('#speed-filters .chip[data-sp="warmup_easy"]');
+      if (c) c.click();
+    });
+    document.getElementById('d1-go-mcq').addEventListener('click', () => switchD1View('mcq'));
+    document.getElementById('d1-go-prof').addEventListener('click', () => {
+      jumpToTab('trace');
+      const c = document.querySelector('#trace-filters .chip[data-cat="prof"]');
+      if (c) c.click();
+    });
+    document.getElementById('d1-go-mock').addEventListener('click', () => switchD1View('mock'));
+    document.getElementById('d1-go-wrong').addEventListener('click', () => {
+      jumpToTab('trace');
+      const c = document.querySelector('#trace-filters .chip[data-cat="wrong"]');
+      if (c) c.click();
+    });
+    document.getElementById('d1-go-guide').addEventListener('click', () => {
+      jumpToTab('guide');
+      const c = document.querySelector('#guide-filters .chip[data-ch="ch7"]');
+      if (c) c.click();
+    });
+  }
+
+  function renderD1Mcq() {
+    const stage = document.getElementById('d1-stage');
+    const mcqs = window.PROFESSOR_MCQ || [];
+    const solvedSet = new Set(state.profMcqSolved || []);
+
+    stage.innerHTML = `
+      <div class="d1-rules-card" style="margin-bottom:14px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
+        <div>
+          <strong>☑️ 교수님 확정 객관식 &amp; 6지선다 "모두 고르세요" (18제)</strong>
+          <div class="muted-text" style="font-size:12.5px;">부분점수 없음! "모두 고르세요"는 체크박스 전부 정확히 골라야 정답입니다.</div>
+        </div>
+        <span class="stat-chip">정복 <strong>${solvedSet.size}/${mcqs.length}</strong></span>
+      </div>
+      ${mcqs.map((m, idx) => `
+        <div class="mock-q-card" data-mcq-id="${m.id}">
+          <div class="q-header">
+            <div class="tag-group">
+              <span class="tag">${idx + 1} / ${mcqs.length}</span>
+              <span class="tag ${m.multi ? 'tag-hot' : 'tag-source'}">${m.multi ? '복수정답 · 모두 고르세요' : '단일 객관식'}</span>
+              ${solvedSet.has(m.id) ? '<span class="tag tag-solved">✅ 맞힘</span>' : ''}
+            </div>
+            <span class="ans-box-preview">ANS: <span id="mcq-ans-preview-${m.id}">_</span></span>
+          </div>
+          <p class="q-prompt" style="margin-top:6px;">${escapeHtml(m.q)}</p>
+          ${m.code ? renderCodeWindow(m.code, `${m.id}.c`) : ''}
+          <div class="choice-grid" style="grid-template-columns: 1fr;">
+            ${m.choices.map((ch, ci) => `
+              <label class="multi-choice-item" data-mi="${ci}">
+                <input type="${m.multi ? 'checkbox' : 'radio'}" name="mcq-${m.id}" value="${ci}" />
+                <span>${ci + 1}. ${escapeHtml(ch)}</span>
+              </label>
+            `).join('')}
+          </div>
+          <div style="display:flex; justify-content:flex-end; margin-top:12px;">
+            <button class="btn btn-primary btn-sm" data-check-mcq="${m.id}">정답 확인</button>
+          </div>
+          <div id="mcq-fb-${m.id}"></div>
+        </div>
+      `).join('')}
+    `;
+
+    mcqs.forEach(m => {
+      const inputs = stage.querySelectorAll(`input[name="mcq-${m.id}"]`);
+      const preview = document.getElementById(`mcq-ans-preview-${m.id}`);
+      inputs.forEach(inp => {
+        inp.addEventListener('change', () => {
+          const picked = [...inputs].filter(x => x.checked).map(x => Number(x.value) + 1);
+          preview.textContent = picked.length ? picked.join(', ') : '_';
+        });
+      });
+
+      const checkBtn = stage.querySelector(`button[data-check-mcq="${m.id}"]`);
+      checkBtn.addEventListener('click', () => {
+        const picked = [...inputs].filter(x => x.checked).map(x => Number(x.value)).sort((a, b) => a - b);
+        const expected = [...m.answers].sort((a, b) => a - b);
+        const ok = picked.length === expected.length && picked.every((v, i) => v === expected[i]);
+        const card = stage.querySelector(`.mock-q-card[data-mcq-id="${m.id}"]`);
+        card.querySelectorAll('.multi-choice-item').forEach((lbl, i) => {
+          if (expected.includes(i)) lbl.classList.add('is-correct');
+          else if (picked.includes(i)) lbl.classList.add('is-wrong');
+        });
+        if (ok && !state.profMcqSolved.includes(m.id)) {
+          state.profMcqSolved.push(m.id);
+          saveState();
+        }
+        document.getElementById(`mcq-fb-${m.id}`).innerHTML = `
+          <div class="feedback-box ${ok ? 'correct' : 'wrong'}" style="margin-top:12px;">
+            <div class="feedback-title">${ok ? '🎉 정확해요!' : `❌ 오답! 정답 ANS: ${expected.map(x => x + 1).join(', ')}`}</div>
+            <div style="font-size:12.5px; color:var(--text-muted); margin-bottom:4px;">출처: ${escapeHtml(m.source)}</div>
+            <div style="font-size:13.5px;">${escapeHtml(m.exp)}</div>
+          </div>
+        `;
+      });
+    });
+  }
+
+  function renderD1Mock() {
+    stopMockTimer();
+    mockSecondsLeft = 3600;
+    mockSubmitted = false;
+    mockAnswers = {};
+    const stage = document.getElementById('d1-stage');
+    const bp = window.MOCK_EXAM_BLUEPRINT || [];
+    const mcqMap = new Map((window.PROFESSOR_MCQ || []).map(m => [m.id, m]));
+    const qMap = new Map(getAllQuestions().map(q => [q.id, q]));
+    const items = bp.map(ref => ref.type === 'mcq' ? { type: 'mcq', data: mcqMap.get(ref.id) } : { type: 'trace', data: qMap.get(ref.id) }).filter(x => x.data);
+
+    stage.innerHTML = `
+      <div class="mock-topbar">
+        <div>
+          <strong>⏱️ 실전 35문제 중간고사 모의고사 (부분점수 없음)</strong>
+          <div class="muted-text" style="font-size:12px;">객관식 14제 + 콘솔 출력 예측 21제 · 실제 시험지와 동일한 35점 만점</div>
+        </div>
+        <div style="display:flex; align-items:center; gap:12px;">
+          <span class="mock-timer" id="mock-timer-el">60:00</span>
+          <button class="btn btn-danger btn-sm" id="btn-submit-mock">제출 및 채점하기</button>
+        </div>
+      </div>
+      <div id="mock-result-area"></div>
+      <div id="mock-questions-wrap">
+        ${items.map((it, idx) => {
+          const num = idx + 1;
+          if (it.type === 'mcq') {
+            const m = it.data;
+            return `
+              <div class="mock-q-card" id="mock-card-${num}">
+                <div class="q-header">
+                  <div class="tag-group">
+                    <span class="tag">${num} / ${items.length}</span>
+                    <span class="tag ${m.multi ? 'tag-hot' : 'tag-source'}">${m.multi ? '모두 고르세요' : '객관식'}</span>
+                  </div>
+                  <span class="ans-box-preview">ANS: <span id="mock-ans-prev-${num}">_</span></span>
+                </div>
+                <p class="q-prompt" style="margin-top:6px;">${escapeHtml(m.q)}</p>
+                ${m.code ? renderCodeWindow(m.code, `q${num}.c`) : ''}
+                <div class="choice-grid" style="grid-template-columns: 1fr;">
+                  ${m.choices.map((ch, ci) => `
+                    <label class="multi-choice-item">
+                      <input type="${m.multi ? 'checkbox' : 'radio'}" name="mock-${num}" value="${ci}" />
+                      <span>${ci + 1}. ${escapeHtml(ch)}</span>
+                    </label>
+                  `).join('')}
+                </div>
+                <div id="mock-fb-${num}"></div>
+              </div>
+            `;
+          } else {
+            const q = it.data;
+            const isMulti = q.answer.includes('\n');
+            return `
+              <div class="mock-q-card" id="mock-card-${num}">
+                <div class="q-header">
+                  <div class="tag-group">
+                    <span class="tag">${num} / ${items.length}</span>
+                    <span class="tag tag-source">${escapeHtml(getNeutralChapterLabel(q))} · 출력값</span>
+                  </div>
+                  <span class="ans-box-preview">${isMulti ? '그리드 여러 줄' : '답란'}</span>
+                </div>
+                <p class="q-prompt" style="margin-top:6px;">다음 C 코드의 콘솔 출력 결과를 적으시오.</p>
+                ${renderCodeWindow(q.code, `q${num}.c`)}
+                ${q.gridNote ? `<div class="grid-note-box">📏 ${escapeHtml(q.gridNote)}</div>` : ''}
+                <textarea class="answer-input" id="mock-input-${num}" rows="${isMulti ? 3 : 1}" placeholder="${isMulti ? '콘솔과 똑같이 줄바꿈해서 입력' : '콘솔 출력 그대로 입력'}"></textarea>
+                <div id="mock-fb-${num}"></div>
+              </div>
+            `;
+          }
+        }).join('')}
+      </div>
+      <div style="text-align:center; margin:20px 0;">
+        <button class="btn btn-danger" id="btn-submit-mock-bottom">📝 시험 종료 및 35점 만점 채점하기</button>
+      </div>
+    `;
+
+    items.forEach((it, idx) => {
+      const num = idx + 1;
+      if (it.type === 'mcq') {
+        const inputs = stage.querySelectorAll(`input[name="mock-${num}"]`);
+        const prev = document.getElementById(`mock-ans-prev-${num}`);
+        inputs.forEach(inp => {
+          inp.addEventListener('change', () => {
+            const picked = [...inputs].filter(x => x.checked).map(x => Number(x.value) + 1);
+            prev.textContent = picked.length ? picked.join(', ') : '_';
+          });
+        });
+      }
+    });
+
+    function gradeMock() {
+      if (mockSubmitted) return;
+      mockSubmitted = true;
+      stopMockTimer();
+      let score = 0;
+      const wrongSummary = [];
+
+      items.forEach((it, idx) => {
+        const num = idx + 1;
+        const fb = document.getElementById(`mock-fb-${num}`);
+        if (it.type === 'mcq') {
+          const m = it.data;
+          const inputs = stage.querySelectorAll(`input[name="mock-${num}"]`);
+          const picked = [...inputs].filter(x => x.checked).map(x => Number(x.value)).sort((a, b) => a - b);
+          const expected = [...m.answers].sort((a, b) => a - b);
+          const ok = picked.length === expected.length && picked.every((v, i) => v === expected[i]);
+          if (ok) score++;
+          else wrongSummary.push(`${num}번 [객관식] ${m.q} | 내 답: ${picked.map(x => x + 1).join(',') || '미응답'} | 정답: ${expected.map(x => x + 1).join(',')}`);
+          fb.innerHTML = `<div class="feedback-box ${ok ? 'correct' : 'wrong'}" style="margin-top:10px;"><div class="feedback-title">${ok ? '✅ 정답 (+1)' : `❌ 오답 (정답 ANS: ${expected.map(x => x + 1).join(', ')})`}</div><div style="font-size:13px;">${escapeHtml(m.exp)}</div></div>`;
+        } else {
+          const q = it.data;
+          const val = document.getElementById(`mock-input-${num}`).value;
+          const res = checkAnswer(val, q, false, true);
+          if (res.ok) score++;
+          else wrongSummary.push(`${num}번 [${q.id}] ${q.title} | 내 답: ${(val.replace(/\r?\n/g, ' ↵ ') || '미응답')} | 정답: ${q.answer.replace(/\n/g, ' ↵ ')}`);
+          fb.innerHTML = `<div class="feedback-box ${res.ok ? 'correct' : 'wrong'}" style="margin-top:10px;"><div class="feedback-title">${res.ok ? '✅ 정답 (+1)' : (res.newlineOnlyError ? '❌ 줄바꿈 오답 (부분점수 없음)' : '❌ 오답')}</div><div class="compare-grid"><div class="compare-col"><div class="col-label">내 답안</div><pre>${escapeHtml(val.replace(/^\r?\n+|\r?\n+$/g, '') || '(비어 있음)')}</pre></div><div class="compare-col"><div class="col-label">정답</div><pre>${escapeHtml(q.answer)}</pre></div></div><div class="trace-steps"><h4>해설 (${escapeHtml(q.source)})</h4><ol>${q.trace.map(t => `<li>${escapeHtml(t)}</li>`).join('')}</ol></div></div>`;
+        }
+      });
+
+      if (state.mockBest === null || score > state.mockBest) {
+        state.mockBest = score;
+        saveState();
+      }
+      const gradeLabel = score >= 30 ? '🏆 A+ 안정권!' : (score >= 25 ? '🥇 A권 유력!' : (score >= 20 ? '👍 중간값 근처 — 오답만 잡으면 A!' : '🔥 오답 패턴 집중 복습 필요!'));
+      const resArea = document.getElementById('mock-result-area');
+      resArea.innerHTML = `
+        <div class="mock-score-hero">
+          <div class="mock-score-big">${score} / ${items.length}점</div>
+          <div style="font-size:17px; font-weight:800; margin:6px 0;">${gradeLabel}</div>
+          <div class="muted-text" style="font-size:13px; margin-bottom:14px;">교수님 예상 중간값: 약 20점 / 부분점수 없음 · 최고 기록: ${state.mockBest}/35점</div>
+          <button class="btn btn-warning" id="btn-copy-mock-wrong">📋 모의고사 오답 AI 분석용 복사 (${wrongSummary.length}개)</button>
+        </div>
+      `;
+      document.getElementById('btn-copy-mock-wrong').addEventListener('click', (e) => {
+        const txt = [`[C언어 중간고사 실전 35문제 모의고사 — ${score}/35점]`, ...wrongSummary].join('\n');
+        navigator.clipboard?.writeText(txt).then(() => { e.target.textContent = '✅ 복사 완료! 채팅에 Ctrl+V'; });
+      });
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    document.getElementById('btn-submit-mock').addEventListener('click', gradeMock);
+    document.getElementById('btn-submit-mock-bottom').addEventListener('click', gradeMock);
+
+    mockTimerHandle = setInterval(() => {
+      mockSecondsLeft--;
+      const el = document.getElementById('mock-timer-el');
+      if (!el) { stopMockTimer(); return; }
+      el.textContent = formatMMSS(mockSecondsLeft);
+      if (mockSecondsLeft <= 300) el.classList.add('urgent');
+      if (mockSecondsLeft <= 0) gradeMock();
+    }, 1000);
+  }
+
+  function switchD1View(view) {
+    if (view === 'go-prof') {
+      jumpToTab('trace');
+      const c = document.querySelector('#trace-filters .chip[data-cat="prof"]');
+      if (c) c.click();
+      return;
+    }
+    d1View = view;
+    document.querySelectorAll('#d1-subtabs .chip').forEach(c => {
+      c.classList.toggle('active', c.dataset.d1 === view);
+    });
+    if (view === 'plan') renderD1Plan();
+    else if (view === 'mcq') renderD1Mcq();
+    else if (view === 'mock') renderD1Mock();
+  }
+
+  document.querySelectorAll('#d1-subtabs .chip').forEach(c => {
+    c.addEventListener('click', () => switchD1View(c.dataset.d1));
+  });
+
   // ==================== 초기화 ====================
   function initAll() {
     applyTheme();
@@ -1415,11 +1912,12 @@
     strictNlToggle.checked = state.strictNewline !== false;
     renderWarmup();
     renderStudyGuide();
-    buildTraceQueue('weak', false);
+    buildTraceQueue('prof', false);
     renderInfinite();
     buildFcDeck('all');
     spPool = [];
     nextSpeedQuestion();
+    renderD1Plan();
   }
 
   initAll();
