@@ -78,6 +78,7 @@ int main(void) {
   },
   {
     id: 'prof_5',
+    showAsciiTable: true,
     cats: ['prof', 'weak', 'ch14'],
     source: '3장 p.51–52 · 녹음 4 (18:26~19:34) ★아스키코드 출력',
     title: '🔥 아스키코드 표 기반 %c%d 공백 없는 출력',
@@ -491,6 +492,7 @@ int main(void) {
   },
   {
     id: 'prof_24',
+    showAsciiTable: true,
     cats: ['prof', 'weak', 'ch7'],
     source: '7장 p.12 · 녹음 1 (00:00~01:55) ★★43명 중 2명만 맞힌 콤마 함정!',
     title: '🔥 printf("%c,", codes[i]); — 마지막 콤마까지 그대로!',
@@ -793,6 +795,7 @@ int main(void) {
   },
   {
     id: 'q13',
+    showAsciiTable: true,
     cats: ['weak', 'basic', 'ch14'],
     source: '3장 p.53–54 Quiz & 예제',
     title: '숫자 1 vs 문자 \'1\', 그리고 아스키코드(%c vs %d)',
@@ -812,6 +815,7 @@ int main(void) {
   },
   {
     id: 'q14',
+    showAsciiTable: true,
     cats: ['weak', 'ch14'],
     source: '3장 p.53 Quiz 변형',
     title: '문자 \'1\'과 정수 1의 차이',
@@ -3115,6 +3119,7 @@ int main(void) {
   },
   {
     id: 'q116',
+    showAsciiTable: true,
     cats: ['ch7', 'weak'],
     source: '7장 p.12 문자형 배열 변형',
     title: '대문자 문자 배열 (\'A\' + i) 출력',

@@ -116,6 +116,43 @@
     return html || ' ';
   }
 
+  function renderAsciiTableBox() {
+    const makeRange = (start, end) => {
+      const cells = [];
+      for (let code = start; code <= end; code++) {
+        cells.push(`<span class="ascii-cell"><strong>${code}</strong>:${escapeHtml(String.fromCharCode(code))}</span>`);
+      }
+      return cells.join('');
+    };
+    const ctrl = [
+      ['0', 'NUL'],
+      ['7', 'BEL'],
+      ['10', 'LF(\\n)'],
+      ['32', 'SPACE']
+    ].map(([c, lbl]) => `<span class="ascii-cell"><strong>${c}</strong>:${escapeHtml(lbl)}</span>`).join('');
+    return `
+      <div class="ascii-ref-box">
+        <div class="ascii-ref-title">📋 참고: ASCII 코드 표 (시험지 제공)</div>
+        <div class="ascii-ref-group">
+          <div class="ascii-ref-label">제어·공백</div>
+          <div class="ascii-ref-rows">${ctrl}</div>
+        </div>
+        <div class="ascii-ref-group">
+          <div class="ascii-ref-label">숫자 ('0' ~ '9')</div>
+          <div class="ascii-ref-rows">${makeRange(48, 57)}</div>
+        </div>
+        <div class="ascii-ref-group">
+          <div class="ascii-ref-label">대문자 ('A' ~ 'Z')</div>
+          <div class="ascii-ref-rows">${makeRange(65, 90)}</div>
+        </div>
+        <div class="ascii-ref-group">
+          <div class="ascii-ref-label">소문자 ('a' ~ 'z')</div>
+          <div class="ascii-ref-rows">${makeRange(97, 122)}</div>
+        </div>
+      </div>
+    `;
+  }
+
   function renderCodeWindow(code, filename = 'main.c') {
     const lines = code.replace(/\r\n/g, '\n').split('\n');
     const body = lines
@@ -497,7 +534,7 @@
 
         ${renderCodeWindow(q.code)}
 
-        ${q.gridNote ? `<div class="grid-note-box">📏 ${escapeHtml(q.gridNote)}</div>` : ''}
+        ${q.showAsciiTable ? renderAsciiTableBox() : ''}
 
         ${solvedBannerHtml}
 
@@ -590,6 +627,7 @@
           ${res.newlineOnlyError ? `<div class="strict-nl-warn">💡 팁: 줄바꿈을 넣으려면 <strong>Shift + Enter</strong>를 누르세요. (6장 p.51 빨간 필기: 줄바꿈 유무 중요!)</div>` : ''}
           ${res.usedAlt ? `<div class="strict-nl-warn">💡 정답으로 인정했습니다! 다만 실제 코드에 대괄호 <code>[ ]</code> 등 고정 문자가 있으면 시험지에는 그대로 적어주세요.</div>` : ''}
           <div class="reveal-topic-box">🎯 <strong>출제 포인트:</strong> ${escapeHtml(q.title)} <span class="reveal-source">(${escapeHtml(q.source)})</span></div>
+          ${q.gridNote ? `<div class="grid-note-box" style="margin:8px 0;">📏 ${escapeHtml(q.gridNote)}</div>` : ''}
           <div class="compare-grid">
             <div class="compare-col">
               <div class="col-label">내 답안</div>
@@ -2267,7 +2305,7 @@
                 </div>
                 <p class="q-prompt" style="margin-top:6px;">다음 C 코드의 콘솔 출력 결과를 적으시오.</p>
                 ${renderCodeWindow(q.code, `q${num}.c`)}
-                ${q.gridNote ? `<div class="grid-note-box">📏 ${escapeHtml(q.gridNote)}</div>` : ''}
+                ${q.showAsciiTable ? renderAsciiTableBox() : ''}
                 <textarea class="answer-input" id="mock-input-${num}" rows="${isMulti ? 3 : 1}" placeholder="${isMulti ? '콘솔과 똑같이 줄바꿈해서 입력' : '콘솔 출력 그대로 입력'}"></textarea>
                 <div id="mock-fb-${num}"></div>
               </div>
