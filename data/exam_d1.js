@@ -61,7 +61,7 @@ window.PROFESSOR_MCQ = [
   {
     id: 'pm05', multi: false,
     source: '3장 p.40 · 녹음 4 (16:40~17:02) ★엄격 채점 경고',
-    q: '교수님이 이번 시험에서 "경고(warning)도 오류로 간주해 엄격히 채점한다"고 강조한 형식 지정자 짝꿍은?',
+    q: 'C언어에서 float과 double 변수를 입출력(printf/scanf)할 때 정석 형식 지정자 짝꿍은?',
     choices: [
       'float → %f, double → %lf (printf, scanf 모두 동일)',
       'float → %lf, double → %f',
@@ -73,16 +73,16 @@ window.PROFESSOR_MCQ = [
   },
   {
     id: 'pm06', multi: false,
-    source: '3장 p.32, 46 · 녹음 4 (16:14~16:30, 17:18~18:24)',
-    q: '기호 상수(#define)와 시험지 코드 작성 규칙에 대한 설명 중 잘못된 것은?',
+    source: '3장 p.32, 46 · 기호 상수(#define)',
+    q: '기호 상수(#define)에 대한 설명 중 잘못된 것은?',
     choices: [
       '#define은 main 함수 밖에서 정의하는 것이 기본이다.',
       '#define 문장 끝에는 세미콜론(;)을 붙이지 않는다.',
-      '시험지 지면 문제로 #include <stdio.h>나 return 0;이 생략되어 있으면 무조건 컴파일 오류로 판단한다.',
+      '#define PI = 3.14 처럼 상수 이름과 값 사이에 등호(=)를 반드시 써야 한다.',
       '#define으로 정의한 기호 상수는 배열 크기로 사용할 수 있다.'
     ],
     answers: [2],
-    exp: '녹음 4 (17:18)! 시험지 공간이 좁아 #define _CRT_SECURE_NO_WARNINGS, #include <stdio.h>, main() 틀, return 0;은 생략될 수 있으며 오류가 아닙니다!'
+    exp: '#define은 전처리기 치환이므로 등호(=)와 세미콜론(;)을 쓰지 않고 #define PI 3.14 형태로 작성합니다!'
   },
   {
     id: 'pm07', multi: true,
@@ -268,7 +268,6 @@ window.MUSIC_WARMUP = [
   { id: 'mw17', cat: 'warmup_easy', q: 'scanf에서 변수 앞에 붙이는 주소 기호는?', choices: ['*', '&', '#', '%'], ans: 1, exp: '변수 집 주소 &!' },
   { id: 'mw18', cat: 'warmup_easy', q: 'short(2바이트)의 최댓값은?', choices: ['127', '32767', '65535', '21억'], ans: 1, exp: 'short: -32768 ~ 32767!' },
   { id: 'mw19', cat: 'warmup_easy', q: 'unsigned short의 범위는?', choices: ['-32768~32767', '0~65535', '0~255', '-128~127'], ans: 1, exp: '양수만 저장 → 0 ~ 65535 (바이트는 2바이트 그대로)!' },
-  { id: 'mw20', cat: 'warmup_easy', q: '이번 중간고사에서 완전 제외된 파트는?', choices: ['if-else', 'switch', '비트 연산자 & 16진수', '배열'], ans: 2, exp: '비트 연산자(p.34~44), 16진수(p.29~30), long double 제외!' },
   { id: 'mw21', cat: 'warmup_easy', q: '변수 이름 _for_ 는 C언어에서 사용 가능할까?', choices: ['가능(O)', '불가능(X)', '컴파일러마다 다름', '경고 후 중단'], ans: 0, exp: '교수님 직접 함정! 밑줄과 묶인 _for_는 하나의 식별자라 O!' },
   { id: 'mw22', cat: 'warmup_easy', q: '7 / 2 의 정수 나눗셈 결과는?', choices: ['3.5', '4', '3', '1'], ans: 2, exp: '정수 나눗셈은 소수점 버림 → 3!' },
   { id: 'mw23', cat: 'warmup_easy', q: '5 % 7 의 나머지 결과는?', choices: ['0', '2', '5', '7'], ans: 2, exp: '5를 7로 나누면 몫 0, 나머지 5!' },
@@ -282,9 +281,7 @@ window.MUSIC_WARMUP = [
   { id: 'mw31', cat: 'warmup_easy', q: '반복문을 즉시 완전히 빠져나가는 키워드는?', choices: ['continue', 'break', 'skip', 'stop'], ans: 1, exp: 'break = 탈출, continue = 이번 회차만 건너뛰기!' },
   { id: 'mw32', cat: 'warmup_easy', q: 'int a[5]; 에서 첫 번째 원소와 마지막 원소는?', choices: ['a[1], a[5]', 'a[0], a[5]', 'a[0], a[4]', 'a[1], a[4]'], ans: 2, exp: '인덱스는 무조건 0부터 n-1까지!' },
   { id: 'mw33', cat: 'warmup_easy', q: 'int a[4]; 일 때 sizeof(a) 의 결과(바이트)는?', choices: ['4', '8', '16', '32'], ans: 2, exp: '4개 × int(4바이트) = 16!' },
-  { id: 'mw34', cat: 'warmup_easy', q: 'int s[5] = {1, 2}; 일 때 s[4] 의 값은?', choices: ['쓰레기값', '0', '1', '2'], ans: 1, exp: '초기값이 부족하면 나머지는 전부 0!' },
-  { id: 'mw35', cat: 'warmup_easy', q: '객관식 시험지 채점 시 답 번호는 어디에 적어야 할까?', choices: ['보기 번호에 동그라미', '오른쪽 ANS 칸', '문제 위', '여백 아무데나'], ans: 1, exp: '반드시 ANS 칸! 동그라미만 치면 채점 안 합니다!' },
-  { id: 'mw36', cat: 'warmup_easy', q: '시험지 코드에 #include <stdio.h>나 return 0;이 없으면?', choices: ['무조건 컴파일 오류', '지면상 생략된 정상 코드', '무조건 0점', '출력 없음'], ans: 1, exp: '녹음 4! 공간 문제로 생략된 것뿐, 오류가 아닙니다!' }
+  { id: 'mw34', cat: 'warmup_easy', q: 'int s[5] = {1, 2}; 일 때 s[4] 의 값은?', choices: ['쓰레기값', '0', '1', '2'], ans: 1, exp: '초기값이 부족하면 나머지는 전부 0!' }
 ];
 
 // ==================== 3. ⏱️ 실전 35문제 모의고사 청사진 (60분 · 35점 만점 · 부분점수 없음) ====================

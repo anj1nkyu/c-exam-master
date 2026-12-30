@@ -211,22 +211,21 @@ window.STUDY_GUIDE = [
   },
   {
     id: 'sg12', ch: 'ch3', hot: true,
-    badge: '3장 p.16, 30 & 6장 p.15 · 형식 지정자 총정리',
-    title: '형식 지정자 짝꿍: %hi, %d, %lld, %lf, %#x, %05d',
+    badge: '3장 p.16 & 6장 p.15 · 형식 지정자 총정리',
+    title: '형식 지정자 짝꿍: %hi, %d, %lld, %f, %lf, %5d, %05d',
     analogy: '🏷️ 우체국 택배 스티커! 상자 종류마다 전용 스티커가 다릅니다. 특히 %hi는 "half int(int의 절반 = short)"라고 외우면 절대 안 까먹어요!',
     points: [
       '정수: <code>char(%c)</code> · <code>short(%hi/%hd)</code> · <code>int(%d)</code> · <code>long(%ld)</code> · <code>long long(%lld)</code>',
-      '실수: <code>float(%f)</code> · <code>double(scanf:%lf, printf:%f/%lf)</code> · <code>%.2lf</code>(셋째 자리 반올림)',
-      '진법(⚠️ <b>16진수 이번 시험 제외!</b>): <code>%#x</code>(0x), <code>%#o</code>(0)',
+      '실수: <code>float(%f)</code> · <code>double(%lf)</code> · <code>%.2lf</code>(셋째 자리 반올림)',
       '칸 너비(6장 p.15): <code>%5d</code>(5칸 공백 오른쪽 정렬) / <code>%05d</code>(빈 앞자리 <code>0</code> 채움)'
     ],
-    code: `#include <stdio.h>\nint main(void) {\n    int n = 128;\n    printf("%d %#x %#o\\n", n, n, n);\n    printf("[%5d] [%05d]", 7, 7);\n    return 0;\n}`,
-    consoleOut: '128 0x80 0200\n[    7] [00007]',
-    trace: ['128 = 16진수 0x80, 8진수 0200', '%5d는 공백 4칸+7, %05d는 0 4개+7'],
-    miniQ: 'printf("%#x %04d", 16, 5); 의 출력 결과는?',
-    choices: ['10 0005', '0x10 0005', '0x16 5000', '#10    5'],
+    code: `#include <stdio.h>\nint main(void) {\n    printf("[%5d] [%05d]\\n", 7, 7);\n    printf("%.2lf", 3.467);\n    return 0;\n}`,
+    consoleOut: '[    7] [00007]\n3.47',
+    trace: ['%5d는 공백 4칸+7, %05d는 0 4개+7', '%.2lf는 셋째 자리 7에서 반올림되어 3.47'],
+    miniQ: 'printf("%04d %.2lf", 5, 2.346); 의 출력 결과는?',
+    choices: ['   5 2.34', '0005 2.35', '5000 2.35', '0005 2.34'],
     ans: 1,
-    exp: '16은 16진수로 10이며 # 때문에 0x10, %04d는 4자리 중 앞 빈칸을 0으로 채워 0005!'
+    exp: '%04d는 4자리 중 앞 빈칸을 0으로 채워 0005, %.2lf는 반올림해 2.35!'
   },
   {
     id: 'sg13', ch: 'ch3', hot: false,
@@ -376,30 +375,12 @@ window.STUDY_GUIDE = [
     exp: '(5 != 3)은 1, (4 == 2)는 0 → 1 + 0 * 10 = 1!'
   },
   {
-    id: 'sg21', ch: 'ch4', hot: false,
-    badge: '4장 p.34–44, 61 · ⚠️ 비트연산 이번 시험 제외!',
-    title: '비트 연산자는 패스! 거듭제곱은 pow()만 기억',
-    analogy: '💡 비트는 2진수 스위치 한 줄! << 1은 왼쪽으로 밀어 ×2배, >> 1은 오른쪽으로 밀어 ÷2(버림) 효과입니다.',
-    points: [
-      '<code>9(1001)</code> &amp; <code>10(1010)</code> → AND <code>8</code> · OR <code>11</code> · XOR <code>3</code>',
-      '<code>15 &lt;&lt; 2 = 60</code> (15×4), <code>15 &gt;&gt; 2 = 3</code> (15÷4 버림)',
-      '<b>함정</b>: <code>2 ^ 3</code>은 8이 아니라 비트 XOR(<code>1</code>)! 거듭제곱은 <code>&lt;math.h&gt;</code>의 <b><code>pow(2.0, 3.0)</code></b>'
-    ],
-    code: `#include <stdio.h>\nint main(void) {\n    printf("%d %d %d", 15 << 2, 15 >> 2, 2 ^ 3);\n    return 0;\n}`,
-    consoleOut: '60 3 1',
-    trace: ['15 << 2 = 15 * 4 = 60', '15 >> 2 = 15 / 4 = 3', '2(10) ^ 3(11) = 01 = 1'],
-    miniQ: 'C언어에서 2의 3제곱(8)을 구하는 올바른 식은?',
-    choices: ['2 ^ 3', 'pow(2.0, 3.0)', '2 ** 3', '2 << 3 (실수용)'],
-    ans: 1,
-    exp: '^는 비트 XOR이고, 거듭제곱은 #include <math.h> 후 pow(밑, 지수)를 사용합니다!'
-  },
-  {
     id: 'sg22', ch: 'ch4', hot: true,
     badge: '4장 p.45–57 · 빨간 별표 2개!',
     title: '우선순위 "단-산-관-논-삼-대-콤" & 형변환 괄호 3종',
     analogy: '🎭 형변환 (double)은 단항 연산자라 우선순위가 아주 높습니다! 그래서 (double)5 / 4는 5만 먼저 실수로 바꾸지만, (double)(5 / 4)는 이미 1로 잘린 뒤에 바꿉니다.',
     points: [
-      '우선순위: <b>괄호 &gt; 단항(++, !, (타입)) &gt; 산술 &gt; 시프트 &gt; 관계 &gt; 비트 &gt; 논리(&amp;&amp;&gt;||) &gt; 삼항 &gt; 대입 &gt; 콤마</b>',
+      '우선순위: <b>괄호 &gt; 단항(++, !, (타입)) &gt; 산술 &gt; 관계 &gt; 논리(&amp;&amp;&gt;||) &gt; 삼항 &gt; 대입 &gt; 콤마</b>',
       '<code>(double)5 / 4 = 1.25</code> vs <code>(double)(5 / 4) = 1.0</code>',
       '<code>(int)1.3 + (int)1.8 = 2</code> vs <code>(int)(1.3 + 1.8) = 3</code>'
     ],
@@ -791,26 +772,5 @@ window.STUDY_GUIDE = [
     choices: ['5개 / 20B', '6개 / 24B', '6개 / 12B', '3개 / 12B'],
     ans: 1,
     exp: '3 × 2 = 6개 요소, int(4바이트) × 6 = 24바이트!'
-  },
-  {
-    id: 'sg44', ch: 'ch7', hot: true,
-    badge: 'D-1 시험장 철칙 · 녹음 1~7 총결산!',
-    title: '내일(12/31) 감점 0점 철칙 6가지 + ❌ 제외 범위',
-    analogy: '🛡️ 아는 문제를 실수로 날리지 않는 게 A+의 1순위! 부분점수가 없으니(35문제 35점) 아래 6가지만 시험지 받자마자 체크하세요.',
-    points: [
-      '<b>1. ANS 칸 필수</b>: 객관식 보기에 동그라미만 치면 0점! 반드시 오른쪽 <b><code>ANS</code> 칸</b>에 번호 기입',
-      '<b>2. "모두 고르세요"</b>: 정답 1개 이상, <b>전부 정확히</b> 골라야 정답 (6지선다 주의!)',
-      '<b>3. 그리드(격자) 1칸 1글자</b>: <code>63</code>→<code>[6][3]</code> / 맨 앞 <code>\\n\\n</code>이면 1·2행 비우고 <b>3행부터!</b>',
-      '<b>4. printf 따옴표 그대로</b>: 콤마(<code>,</code>)·대괄호(<code>[ ]</code>)·줄바꿈(<code>\\n</code>) 1글자도 빼먹지 말 것!',
-      '<b>5. 생략 ≠ 오류</b>: <code>#include</code>, <code>main()</code>, <code>return 0;</code> 빠져 있어도 정상 코드!',
-      '<b>6. ❌ 이번 시험 제외 (공부 X)</b>: <b>비트 연산자(p.34~44) · 16진수(p.29~30) · <code>long double</code></b>'
-    ],
-    code: `// 시험장 최종 체크: 12/31 12:00 입실 · 60분 · 35문제\n// 신분증 지참, 폰·스마트워치 제출, 양손 책상 위!\nprintf("A+!");`,
-    consoleOut: 'A+!',
-    trace: ['1) 연필로 여백에 변수 변화 표 짧게 추적', '2) 답란·ANS 칸만 보고 채점하므로 최종 답만 깔끔히 기입', '3) printf 따옴표 안 콤마/줄바꿈 마지막 재검수!'],
-    miniQ: '지난 학기 시험에서 43명 중 2명만 맞힌 실수 원인과, 0명만 맞힌 유형은?',
-    choices: ['콤마 누락 / 복합수식 논리(&&, ||, !)', '세미콜론 / 주석', '16진수 / 비트연산', 'long double / 포인터'],
-    ans: 0,
-    exp: 'printf("%c,", ...)의 마지막 콤마와 (수식1) &&/|| (수식2) + ! 킬러, printf 삼항 연산자가 최다 오답이었습니다!'
   }
 ];

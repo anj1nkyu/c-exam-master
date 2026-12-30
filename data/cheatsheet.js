@@ -11,7 +11,7 @@ window.CHEATSHEET_DATA = {
           <tr><td><code>printf</code></td><td>화면에 찍어주는 프린터</td><td><code>&amp;</code> 안 붙임! <code>%</code> 개수 = 뒤 변수 개수</td></tr>
           <tr><td><code>scanf</code></td><td>키보드 입력을 상자에 배달하는 택배기사</td><td>변수 앞에 주소 <code>&amp;</code> 필수! VS에선 <code>#define _CRT_SECURE_NO_WARNINGS</code></td></tr>
           <tr><td><code>%d, %lf, %c</code></td><td>"여기에 변수 값 끼워 넣어!" 빈칸 도장</td><td>scanf에서 float=<code>%f</code>, double=<code>%lf</code> 엄격 구분</td></tr>
-          <tr><td><code>&amp;x</code> (scanf)</td><td>변수 x의 집 주소(메모리 주소)</td><td>비트 연산자 <code>x &amp; y</code>와는 다른 용도!</td></tr>
+          <tr><td><code>&amp;x</code> (scanf)</td><td>변수 x의 집 주소(메모리 주소)</td><td>키보드 입력을 상자에 저장할 때 필수!</td></tr>
           <tr><td><code>=</code> vs <code>==</code></td><td><code>=</code>는 대입(←), <code>==</code>는 같은지 비교</td><td>비교 결과는 참=<code>1</code>, 거짓=<code>0</code></td></tr>
           <tr><td><code>형변환 (Casting)</code></td><td>상자 종류를 강제로 바꿔서 계산</td><td><code>(double)5/4 = 1.25</code> vs <code>(double)(5/4) = 1.0</code></td></tr>
           <tr><td><code>오버플로우</code></td><td>상자 최대치를 넘쳐 최솟값으로 한 바퀴 돎</td><td><code>short</code>: <code>32767 + 1 = -32768</code></td></tr>
@@ -35,7 +35,6 @@ window.CHEATSHEET_DATA = {
           <tr><td><code>double</code></td><td>8 byte</td><td>실수 기본 (소수점 약 15자리)</td><td><code>%lf</code> (printf는 <code>%f</code>도 OK)</td></tr>
         </tbody>
       </table>
-      <p><strong>💡 진법 출력:</strong> <span style="color:#e11d48;font-weight:800;">❌ 16진수(%#x 등, p.29–30)는 이번 중간고사 출제 제외!</span></p>
       <p><strong>💡 변수 명명 규칙(3장 p.12, 녹음4):</strong> 공백 X, <b>첫 글자는 영문자 또는 <code>_</code></b>, 숫자 시작 불가, 키워드 단독 불가(<b>단 <code>_for_</code>, <code>for_while</code>은 O!</b>)</p>
     </div>
   `,
@@ -43,7 +42,7 @@ window.CHEATSHEET_DATA = {
     <div class="cs-card">
       <h4>⚖️ 연산자 우선순위 1초 공식 (4장 p.45–46 빨간 별표 2개!)</h4>
       <p style="font-size:15px; font-weight:800; color:var(--primary); text-align:center; padding:8px; background:var(--surface); border-radius:8px;">
-        괄호 () &gt; 단항 (++, --, !, ~, (형변환)) &gt; 산술 (*, /, % &gt; +, -) &gt; 시프트 (&lt;&lt;, &gt;&gt;) &gt; 관계 (&lt;, &gt;, ==, !=) &gt; 비트 (&amp;, ^, |) &gt; 논리 (&amp;&amp; &gt; ||) &gt; 삼항 (?:) &gt; 대입 (=, +=) &gt; 콤마 (,)
+        괄호 () &gt; 단항 (++, --, !, (형변환)) &gt; 산술 (*, /, % &gt; +, -) &gt; 관계 (&lt;, &gt;, ==, !=) &gt; 논리 (&amp;&amp; &gt; ||) &gt; 삼항 (?:) &gt; 대입 (=, +=) &gt; 콤마 (,)
       </p>
       <ul>
         <li><b>우결합(오른쪽 → 왼쪽)</b> : 단항 연산자, <b>대입 연산자(<code>a = b = 1</code>)</b>, 삼항 연산자</li>
@@ -103,7 +102,6 @@ window.CHEATSHEET_DATA = {
         <li><b><code>break;</code> (p.45–46)</b> : 자신이 속한 <b>가장 가까운 루프 딱 1개만</b> 즉시 탈출! (바깥 루프는 계속 실행)</li>
         <li><b><code>continue;</code> (p.49–51)</b> : 뒤 문장 무시하고 다음 반복(<code>for</code>는 증감식 <code>i++</code>)으로 점프!</li>
         <li><b>형식 지정자 엄격 채점 (녹음4)</b> : <code>float=%f</code>, <code>double=%lf</code> (<code>printf</code>·<code>scanf</code> 모두 정석!) · <code>printf("%d", 3.4)</code>는 <b>쓰레기값!</b></li>
-        <li><b>❌ 이번 시험 제외 (녹음4)</b> : <b>비트 연산자(p.34~44) · 16진수(p.29~30) · <code>long double</code></b></li>
         <li><b>서식 &amp; 난수</b> : <code>%5d</code>(공백 오른쪽 정렬), <code>%05d</code>(앞자리 <code>0</code> 채움), 난수는 <code>srand(time(NULL));</code> (<code>&lt;stdlib.h&gt;</code>, <code>&lt;time.h&gt;</code>)</li>
       </ul>
     </div>

@@ -15,13 +15,17 @@
     wrongAnswers: {},
     attempts: {},
     profMcqSolved: [],
+    profMcqWrongIds: [],
     mockBest: null,
     infStreak: 0,
     infTotal: 0,
     fcMastered: [],
     speedBest: 0,
     speedCorrect: 0,
-    speedTotal: 0
+    speedTotal: 0,
+    speedSolvedIds: [],
+    speedWrongIds: [],
+    speedWrongAnswers: {}
   };
 
   let state = loadState();
@@ -32,6 +36,10 @@
       if (!merged.wrongAnswers || typeof merged.wrongAnswers !== 'object') merged.wrongAnswers = {};
       if (!merged.attempts || typeof merged.attempts !== 'object') merged.attempts = {};
       if (!Array.isArray(merged.profMcqSolved)) merged.profMcqSolved = [];
+      if (!Array.isArray(merged.profMcqWrongIds)) merged.profMcqWrongIds = [];
+      if (!Array.isArray(merged.speedSolvedIds)) merged.speedSolvedIds = [];
+      if (!Array.isArray(merged.speedWrongIds)) merged.speedWrongIds = [];
+      if (!merged.speedWrongAnswers || typeof merged.speedWrongAnswers !== 'object') merged.speedWrongAnswers = {};
       return merged;
     } catch {
       return { ...defaultState };
@@ -872,7 +880,7 @@
   let lastInfConceptId = null;
   let submitInfMcqFn = null;
 
-  const INF_EXCLUDED_SPEED_IDS = new Set(['sp06', 'sp24', 'sp57']);
+  const INF_EXCLUDED_SPEED_IDS = new Set();
 
   const randInt = (min, max) => Math.floor(Math.random() * (max - min + 1)) + min;
   const pick = arr => arr[randInt(0, arr.length - 1)];
@@ -1568,15 +1576,38 @@
     buildFcDeck(fcCat);
   });
 
-  // ==================== TAB 4: 🎧 음악 워밍업 & ⚡ 1초 컷 스피드 드릴 ====================
+  // ==================== TAB 4: 🎧 음악 워밍업 & ⚡ 1초 컷 스피드 드릴 (유한 세트 + 오답 다시 풀기) ====================
   let spCat = 'warmup_easy';
   let spCombo = 0;
-  let spPool = [];
-  let spCur = null;
-  let spAnswered = false;
+  let spQueue = [];
+  let spPos = 0;
+  let spSelectedIdx = null;
+  let spSubmitted = false;
 
   function getSpeedAll() {
     return [...(window.MUSIC_WARMUP || []), ...(window.SPEED_DRILL || [])];
+  }
+
+  function getSpeedCatLabel(cat) {
+    const map = {
+      warmup_easy: '🎧 음악 워밍업',
+      arr: '📦 7장 배열 & 함정',
+      loop: '🔄 반복문·break·continue',
+      ops: '⚖️ 우선순위·형변환·연산',
+      cond: '🔀 조건문·스위치·아스키',
+      format: '🏷️ 형식 지정자 & 자료형'
+    };
+    return map[cat] || cat.toUpperCase();
+  }
+
+  function updateSpeedCounts() {
+    const wEl = document.getElementById('cnt-sp-warmup');
+    const wrEl = document.getElementById('cnt-sp-wrong');
+    const allIds = new Set(getSpeedAll().map(x => x.id));
+    state.speedWrongIds = state.speedWrongIds.filter(id => allIds.has(id));
+    state.speedSolvedIds = state.speedSolvedIds.filter(id => allIds.has(id));
+    if (wEl) wEl.textContent = (window.MUSIC_WARMUP || []).length;
+    if (wrEl) wrEl.textContent = state.speedWrongIds.length;
   }
 
   function updateSpeedStats() {
@@ -1586,31 +1617,173 @@
     document.getElementById('speed-acc').textContent = `${acc}%`;
   }
 
-  function nextSpeedQuestion() {
+  function updateSpeedProgress() {
+    const lbl = document.getElementById('sp-progress-label');
+    const pctEl = document.getElementById('sp-progress-pct');
+    const bar = document.getElementById('sp-progress-bar');
+    if (!lbl || !pctEl || !bar) return;
+    const total = spQueue.length;
+    const solvedSet = new Set(state.speedSolvedIds);
+    const done = spQueue.filter(q => solvedSet.has(q.id)).length;
+    const pct = total ? Math.round((done / total) * 100) : 0;
+    lbl.textContent = `현재 세트 정복: ${done} / ${total} 완료`;
+    pctEl.textContent = `${pct}%`;
+    bar.style.width = `${pct}%`;
+  }
+
+  function buildSpeedQueue(cat, shuffle = false) {
+    spCat = cat;
+    updateSpeedCounts();
     const all = getSpeedAll();
-    const list = spCat === 'all' ? all : all.filter(x => x.cat === spCat);
-    if (spPool.length === 0) {
-      spPool = [...list].sort(() => Math.random() - 0.5);
-    }
-    spCur = spPool.pop();
-    spAnswered = false;
+    const list = cat === 'all'
+      ? all
+      : (cat === 'wrong'
+        ? all.filter(x => state.speedWrongIds.includes(x.id))
+        : all.filter(x => x.cat === cat));
+    spQueue = shuffle ? [...list].sort(() => Math.random() - 0.5) : [...list];
+    spPos = 0;
+    spSelectedIdx = null;
+    spSubmitted = false;
     renderSpeedQuestion();
   }
 
-  function renderSpeedQuestion() {
-    updateSpeedStats();
+  function submitSpeedCurrent() {
+    if (spPos >= spQueue.length) return;
+    const q = spQueue[spPos];
+    if (spSubmitted) {
+      spPos++;
+      spSelectedIdx = null;
+      spSubmitted = false;
+      renderSpeedQuestion();
+      return;
+    }
+    const fb = document.getElementById('sp-feedback');
+    if (spSelectedIdx === null) {
+      if (fb) {
+        fb.innerHTML = `<div class="feedback-box wrong" style="margin-top:12px;"><div class="feedback-title">먼저 1~4번 중 하나를 선택한 뒤 Enter를 눌러주세요!</div></div>`;
+      }
+      return;
+    }
+
+    spSubmitted = true;
+    const ok = spSelectedIdx === q.ans;
     const stage = document.getElementById('speed-stage');
-    if (!spCur) return;
-    const isEasy = spCur.cat === 'warmup_easy';
+    stage.querySelectorAll('#sp-choices .choice-btn').forEach((b, i) => {
+      b.disabled = true;
+      b.classList.remove('selected');
+      if (i === q.ans) b.classList.add('correct');
+      else if (i === spSelectedIdx) b.classList.add('wrong');
+    });
+
+    state.speedTotal++;
+    if (ok) {
+      state.speedCorrect++;
+      spCombo++;
+      if (spCombo > state.speedBest) state.speedBest = spCombo;
+      if (!state.speedSolvedIds.includes(q.id)) state.speedSolvedIds.push(q.id);
+      state.speedWrongIds = state.speedWrongIds.filter(id => id !== q.id);
+    } else {
+      spCombo = 0;
+      if (!state.speedWrongIds.includes(q.id)) state.speedWrongIds.push(q.id);
+      if (!state.speedWrongAnswers[q.id]) state.speedWrongAnswers[q.id] = [];
+      state.speedWrongAnswers[q.id].push({
+        picked: spSelectedIdx,
+        text: q.choices[spSelectedIdx],
+        at: new Date().toLocaleTimeString('ko-KR', { hour: '2-digit', minute: '2-digit' })
+      });
+    }
+    saveState();
+    updateSpeedCounts();
+    updateSpeedStats();
+    updateSpeedProgress();
+
+    const submitBtn = document.getElementById('btn-sp-submit');
+    if (submitBtn) submitBtn.textContent = spPos + 1 >= spQueue.length ? '세트 결과 보기 → (Enter)' : '다음 문제 → (Enter)';
+
+    if (fb) {
+      fb.innerHTML = `
+        <div class="feedback-box ${ok ? 'correct' : 'wrong'}" style="margin-top:14px;">
+          <div class="feedback-title">${ok ? `⚡ 정답! (${spCombo} 콤보!)` : `❌ 오답! 정답은 ${q.ans + 1}번입니다. 오답노트에 저장했습니다.`}</div>
+          <div style="font-size:14px;">${escapeHtml(q.exp)}</div>
+        </div>
+      `;
+    }
+  }
+
+  function renderSpeedQuestion() {
+    updateSpeedCounts();
+    updateSpeedStats();
+    updateSpeedProgress();
+    const stage = document.getElementById('speed-stage');
+    if (!stage) return;
+
+    if (spQueue.length === 0) {
+      stage.innerHTML = `
+        <div class="empty-state">
+          <h3>${spCat === 'wrong' ? '🎉 틀린 문제가 0개입니다!' : '표시할 문제가 없습니다.'}</h3>
+          <p>${spCat === 'wrong' ? '완벽해요! 다른 카테고리를 풀어보거나 전체 믹스를 돌려보세요.' : '다른 카테고리를 선택해 주세요.'}</p>
+        </div>
+      `;
+      return;
+    }
+
+    if (spPos >= spQueue.length) {
+      const solvedSet = new Set(state.speedSolvedIds);
+      const wrongInSet = spQueue.filter(q => state.speedWrongIds.includes(q.id));
+      const doneInSet = spQueue.filter(q => solvedSet.has(q.id)).length;
+      stage.innerHTML = `
+        <div class="card empty-state" style="text-align:center;">
+          <h3>🏁 이 세트(${spQueue.length}문제)를 끝까지 완료했습니다!</h3>
+          <p>정복 완료: <strong>${doneInSet} / ${spQueue.length}</strong> · 현재 남은 오답: <strong>${wrongInSet.length}개</strong></p>
+          <div style="display:flex; gap:10px; justify-content:center; flex-wrap:wrap; margin-top:16px;">
+            ${wrongInSet.length > 0 ? `<button class="btn btn-danger" id="btn-sp-retry-wrong">🚨 오답만 다시 풀기 (${wrongInSet.length}개)</button>` : ''}
+            <button class="btn btn-primary" id="btn-sp-restart">🔄 이 세트 처음부터 다시 풀기</button>
+          </div>
+        </div>
+      `;
+      const rwBtn = document.getElementById('btn-sp-retry-wrong');
+      if (rwBtn) {
+        rwBtn.addEventListener('click', () => {
+          document.querySelectorAll('#speed-filters .chip').forEach(x => x.classList.toggle('active', x.dataset.sp === 'wrong'));
+          buildSpeedQueue('wrong', false);
+        });
+      }
+      document.getElementById('btn-sp-restart').addEventListener('click', () => buildSpeedQueue(spCat, false));
+      return;
+    }
+
+    const q = spQueue[spPos];
+    const isSolved = state.speedSolvedIds.includes(q.id);
+    const isWrong = state.speedWrongIds.includes(q.id);
+    const statusBadge = isWrong
+      ? '<span class="tag tag-retry">❌ 오답</span>'
+      : (isSolved ? '<span class="tag tag-solved">✅ 맞힘</span>' : '<span class="tag tag-source">⬜ 미풀이</span>');
+    const prevWrong = state.speedWrongAnswers[q.id];
+    const prevWrongHtml = (spCat === 'wrong' && prevWrong && prevWrong.length > 0)
+      ? `<div class="solved-record-box" style="margin-bottom:10px;">📝 이전 내 오답: <code>${prevWrong[prevWrong.length - 1].picked + 1}번 (${escapeHtml(prevWrong[prevWrong.length - 1].text)})</code></div>`
+      : '';
+
     stage.innerHTML = `
       <div class="card">
         <div class="q-header">
-          <span class="tag">${isEasy ? '🎧 음악 워밍업' : spCur.cat.toUpperCase()}</span>
-          <span class="tag tag-source">${isEasy ? '키보드 1~4 선택 · Enter 다음' : '4지선다 반사 암기'}</span>
+          <div class="tag-group">
+            <span class="tag">${spPos + 1} / ${spQueue.length}</span>
+            <span class="tag tag-source">${getSpeedCatLabel(q.cat)}</span>
+            ${statusBadge}
+          </div>
+          <span class="tag tag-source">1~4 선택 · Enter 확정/다음 · ←/→ 이동</span>
         </div>
-        <h3 style="margin:6px 0 14px; font-size:18px;">${escapeHtml(spCur.q)}</h3>
+        ${prevWrongHtml}
+        <h3 style="margin:6px 0 14px; font-size:18px;">${escapeHtml(q.q)}</h3>
         <div class="choice-grid" id="sp-choices">
-          ${spCur.choices.map((ch, idx) => `<button class="choice-btn" data-idx="${idx}">${idx + 1}. ${escapeHtml(ch)}</button>`).join('')}
+          ${q.choices.map((ch, idx) => `<button class="choice-btn ${spSelectedIdx === idx ? 'selected' : ''}" data-idx="${idx}">${idx + 1}. ${escapeHtml(ch)}</button>`).join('')}
+        </div>
+        <div class="answer-actions" style="margin-top:16px;">
+          <div style="display:flex; gap:8px;">
+            <button class="btn btn-ghost btn-sm" id="btn-sp-prev" ${spPos === 0 ? 'disabled' : ''}>← 이전 (←)</button>
+            <button class="btn btn-ghost btn-sm" id="btn-sp-skip">건너뛰기 (→)</button>
+          </div>
+          <button class="btn btn-primary" id="btn-sp-submit">정답 확인하기 (Enter)</button>
         </div>
         <div id="sp-feedback"></div>
       </div>
@@ -1618,49 +1791,65 @@
 
     stage.querySelectorAll('#sp-choices .choice-btn').forEach(btn => {
       btn.addEventListener('click', () => {
-        if (spAnswered) return;
-        spAnswered = true;
-        const picked = Number(btn.dataset.idx);
-        const ok = picked === spCur.ans;
+        if (spSubmitted) return;
+        spSelectedIdx = Number(btn.dataset.idx);
         stage.querySelectorAll('#sp-choices .choice-btn').forEach((b, i) => {
-          b.disabled = true;
-          if (i === spCur.ans) b.classList.add('correct');
-          else if (i === picked) b.classList.add('wrong');
+          b.classList.toggle('selected', i === spSelectedIdx);
         });
-        state.speedTotal++;
-        if (ok) {
-          state.speedCorrect++;
-          spCombo++;
-          if (spCombo > state.speedBest) state.speedBest = spCombo;
-        } else {
-          spCombo = 0;
-        }
-        saveState();
-        updateSpeedStats();
-
-        document.getElementById('sp-feedback').innerHTML = `
-          <div class="feedback-box ${ok ? 'correct' : 'wrong'}" style="margin-top:14px;">
-            <div class="feedback-title">${ok ? `⚡ 정답! (${spCombo} 콤보!)` : '💥 콤보 초기화! 아래 핵심을 1초만 눈에 찍으세요.'}</div>
-            <div style="font-size:14px; margin-bottom:12px;">${escapeHtml(spCur.exp)}</div>
-            <button class="btn btn-primary" id="btn-sp-next">다음 문제 → (Enter)</button>
-          </div>
-        `;
-        document.getElementById('btn-sp-next').addEventListener('click', nextSpeedQuestion);
       });
     });
+
+    document.getElementById('btn-sp-prev').addEventListener('click', () => {
+      if (spPos > 0) {
+        spPos--;
+        spSelectedIdx = null;
+        spSubmitted = false;
+        renderSpeedQuestion();
+      }
+    });
+    document.getElementById('btn-sp-skip').addEventListener('click', () => {
+      if (spPos < spQueue.length) {
+        spPos++;
+        spSelectedIdx = null;
+        spSubmitted = false;
+        renderSpeedQuestion();
+      }
+    });
+    document.getElementById('btn-sp-submit').addEventListener('click', submitSpeedCurrent);
   }
 
-  // 음악 워밍업 / 스피드 드릴 키보드 단축키 (1~4 즉시 선택, Enter/Space 다음 문제)
+  // 음악 워밍업 / 스피드 드릴 키보드 단축키 (1~4 선택, Enter 확정/다음, ←/→ 이전·건너뛰기)
   document.addEventListener('keydown', e => {
     const spPanel = document.getElementById('tab-speed');
     if (!spPanel || !spPanel.classList.contains('active')) return;
     if (!modal.classList.contains('hidden')) return;
-    if (!spAnswered && ['1', '2', '3', '4'].includes(e.key)) {
-      const btn = spPanel.querySelector(`#sp-choices .choice-btn[data-idx="${Number(e.key) - 1}"]`);
+    if (spPos >= spQueue.length) return;
+
+    if (!spSubmitted && ['1', '2', '3', '4'].includes(e.key)) {
+      const idx = Number(e.key) - 1;
+      const btn = spPanel.querySelector(`#sp-choices .choice-btn[data-idx="${idx}"]`);
       if (btn) btn.click();
-    } else if (spAnswered && (e.key === 'Enter' || e.key === ' ')) {
+    } else if (e.key === 'ArrowLeft') {
       e.preventDefault();
-      nextSpeedQuestion();
+      if (spPos > 0) {
+        spPos--;
+        spSelectedIdx = null;
+        spSubmitted = false;
+        renderSpeedQuestion();
+      }
+    } else if (e.key === 'ArrowRight') {
+      e.preventDefault();
+      if (spPos < spQueue.length) {
+        spPos++;
+        spSelectedIdx = null;
+        spSubmitted = false;
+        renderSpeedQuestion();
+      }
+    } else if (e.key === 'Enter') {
+      const activeEl = document.activeElement;
+      if (activeEl && (activeEl.id === 'btn-sp-prev' || activeEl.id === 'btn-sp-skip' || activeEl.id === 'btn-cheatsheet' || activeEl.id === 'btn-reset' || activeEl.id === 'btn-theme')) return;
+      e.preventDefault();
+      submitSpeedCurrent();
     }
   });
 
@@ -1668,11 +1857,31 @@
     c.addEventListener('click', () => {
       document.querySelectorAll('#speed-filters .chip').forEach(x => x.classList.remove('active'));
       c.classList.add('active');
-      spCat = c.dataset.sp;
-      spPool = [];
-      nextSpeedQuestion();
+      buildSpeedQueue(c.dataset.sp, false);
     });
   });
+
+  const spJumpBtn = document.getElementById('btn-sp-jump-unsolved');
+  if (spJumpBtn) {
+    spJumpBtn.addEventListener('click', () => {
+      const solvedSet = new Set(state.speedSolvedIds);
+      const idx = spQueue.findIndex(q => !solvedSet.has(q.id));
+      if (idx !== -1) {
+        spPos = idx;
+        spSelectedIdx = null;
+        spSubmitted = false;
+        renderSpeedQuestion();
+      } else if (spQueue.length > 0) {
+        spPos = spQueue.length;
+        renderSpeedQuestion();
+      }
+    });
+  }
+
+  const spShuffleBtn = document.getElementById('btn-sp-shuffle');
+  if (spShuffleBtn) {
+    spShuffleBtn.addEventListener('click', () => buildSpeedQueue(spCat, true));
+  }
 
   // ==================== TAB 0: 🎯 D-1 최종 족보 & 35문제 모의고사 ====================
   let d1View = 'plan';
@@ -1717,18 +1926,11 @@
         </div>
       </div>
 
-      <div class="d1-exclude-banner">
-        ❌ <strong>이번 시험 출제 제외 (오늘 밤 절대 보지 마세요!):</strong>
-        4장 <strong>비트 연산자 전체(&amp;, |, ^, ~, &lt;&lt;, &gt;&gt;)</strong> ·
-        3장 <strong>16진수(0x, %#x, %#o)</strong> ·
-        <strong>long double</strong>
-      </div>
-
       <div class="d1-grid">
         <div class="d1-step-card">
           <h4>1단계 (0:00~0:30) 🎧 음악 들으며 워밍업</h4>
-          <p>책상에 앉아 바로 어려운 거 풀지 마세요! 키보드 1~4번만 눌러 쉬운 36문제를 탁탁 풀며 두뇌 시동을 겁니다.</p>
-          <button class="btn btn-primary btn-sm" id="d1-go-warmup">🎧 음악 워밍업 36제 시작</button>
+          <p>책상에 앉아 바로 어려운 거 풀지 마세요! 키보드 1~4 선택 + Enter 확정으로 쉬운 ${(window.MUSIC_WARMUP || []).length}문제를 탁탁 풀며 두뇌 시동을 겁니다.</p>
+          <button class="btn btn-primary btn-sm" id="d1-go-warmup">🎧 음악 워밍업 ${(window.MUSIC_WARMUP || []).length}제 시작</button>
         </div>
         <div class="d1-step-card">
           <h4>2단계 (0:30~1:30) 📦 7장 배열 개념 + 확정 객관식 18제</h4>
@@ -1751,7 +1953,7 @@
           <button class="btn btn-secondary btn-sm" id="d1-go-wrong">🚨 오답만 다시 풀기 (${state.wrongIds.length})</button>
         </div>
         <div class="d1-step-card">
-          <h4>보너스 · 📖 7장 배열 &amp; 1~7장 개념서 (44장)</h4>
+          <h4>보너스 · 📖 7장 배열 &amp; 1~7장 개념서 (${(window.STUDY_GUIDE || []).length}장)</h4>
           <p>중간에 헷갈리는 개념이 생기면 예제 코드 + 콘솔 출력 + 일상 비유로 눈으로 1분만 읽고 돌아오세요.</p>
           <button class="btn btn-secondary btn-sm" id="d1-go-guide">📖 7장 개념서 바로 보기</button>
         </div>
@@ -1794,81 +1996,212 @@
     });
   }
 
-  function renderD1Mcq() {
-    const stage = document.getElementById('d1-stage');
-    const mcqs = window.PROFESSOR_MCQ || [];
-    const solvedSet = new Set(state.profMcqSolved || []);
+  // 확정 객관식 유한 1문제씩 풀이 + 오답만 다시 풀기 + ←/→/Enter 키보드 지원
+  let mcqFilter = 'all';
+  let mcqQueue = [];
+  let mcqPos = 0;
+  let mcqSubmitted = false;
+  let submitD1McqFn = null;
 
-    stage.innerHTML = `
-      <div class="d1-rules-card" style="margin-bottom:14px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
-        <div>
-          <strong>☑️ 교수님 확정 객관식 &amp; 6지선다 "모두 고르세요" (18제)</strong>
-          <div class="muted-text" style="font-size:12.5px;">부분점수 없음! "모두 고르세요"는 체크박스 전부 정확히 골라야 정답입니다.</div>
+  function buildMcqQueue(filter) {
+    mcqFilter = filter;
+    const all = window.PROFESSOR_MCQ || [];
+    const validIds = new Set(all.map(x => x.id));
+    state.profMcqWrongIds = (state.profMcqWrongIds || []).filter(id => validIds.has(id));
+    mcqQueue = filter === 'wrong'
+      ? all.filter(x => state.profMcqWrongIds.includes(x.id))
+      : [...all];
+    mcqPos = 0;
+    mcqSubmitted = false;
+    renderD1McqCard();
+  }
+
+  function renderD1Mcq() {
+    buildMcqQueue(mcqFilter);
+  }
+
+  function renderD1McqCard() {
+    submitD1McqFn = null;
+    const stage = document.getElementById('d1-stage');
+    const all = window.PROFESSOR_MCQ || [];
+    const solvedSet = new Set(state.profMcqSolved || []);
+    const wrongCount = (state.profMcqWrongIds || []).length;
+    const doneInSet = mcqQueue.filter(m => solvedSet.has(m.id)).length;
+    const pct = mcqQueue.length ? Math.round((doneInSet / mcqQueue.length) * 100) : 0;
+
+    const headerHtml = `
+      <div class="filter-wrap" style="margin-bottom:10px;">
+        <div class="filter-chips" id="mcq-mode-chips">
+          <button class="chip ${mcqFilter === 'all' ? 'active' : ''}" data-mcqf="all">☑️ 전체 객관식 (${all.length})</button>
+          <button class="chip ${mcqFilter === 'wrong' ? 'active' : ''}" data-mcqf="wrong">🚨 오답만 다시 풀기 (${wrongCount})</button>
         </div>
-        <span class="stat-chip">정복 <strong>${solvedSet.size}/${mcqs.length}</strong></span>
+        <div class="trace-sub-controls">
+          <span class="stat-chip">정복 <strong>${solvedSet.size}/${all.length}</strong></span>
+        </div>
       </div>
-      ${mcqs.map((m, idx) => `
-        <div class="mock-q-card" data-mcq-id="${m.id}">
-          <div class="q-header">
-            <div class="tag-group">
-              <span class="tag">${idx + 1} / ${mcqs.length}</span>
-              <span class="tag ${m.multi ? 'tag-hot' : 'tag-source'}">${m.multi ? '복수정답 · 모두 고르세요' : '단일 객관식'}</span>
-              ${solvedSet.has(m.id) ? '<span class="tag tag-solved">✅ 맞힘</span>' : ''}
-            </div>
-            <span class="ans-box-preview">ANS: <span id="mcq-ans-preview-${m.id}">_</span></span>
-          </div>
-          <p class="q-prompt" style="margin-top:6px;">${escapeHtml(m.q)}</p>
-          ${m.code ? renderCodeWindow(m.code, `${m.id}.c`) : ''}
-          <div class="choice-grid" style="grid-template-columns: 1fr;">
-            ${m.choices.map((ch, ci) => `
-              <label class="multi-choice-item" data-mi="${ci}">
-                <input type="${m.multi ? 'checkbox' : 'radio'}" name="mcq-${m.id}" value="${ci}" />
-                <span>${ci + 1}. ${escapeHtml(ch)}</span>
-              </label>
-            `).join('')}
-          </div>
-          <div style="display:flex; justify-content:flex-end; margin-top:12px;">
-            <button class="btn btn-primary btn-sm" data-check-mcq="${m.id}">정답 확인</button>
-          </div>
-          <div id="mcq-fb-${m.id}"></div>
-        </div>
-      `).join('')}
+      <div class="progress-meta">
+        <span>진행률: ${doneInSet} / ${mcqQueue.length} 완료</span>
+        <span class="progress-pct">${pct}%</span>
+      </div>
+      <div class="progress-track">
+        <div class="progress-fill" style="width:${pct}%"></div>
+      </div>
     `;
 
-    mcqs.forEach(m => {
-      const inputs = stage.querySelectorAll(`input[name="mcq-${m.id}"]`);
-      const preview = document.getElementById(`mcq-ans-preview-${m.id}`);
-      inputs.forEach(inp => {
-        inp.addEventListener('change', () => {
-          const picked = [...inputs].filter(x => x.checked).map(x => Number(x.value) + 1);
-          preview.textContent = picked.length ? picked.join(', ') : '_';
-        });
+    if (mcqQueue.length === 0) {
+      stage.innerHTML = headerHtml + `
+        <div class="card empty-state" style="text-align:center;">
+          <h3>🎉 틀린 객관식 문제가 0개입니다!</h3>
+          <p>모든 확정 객관식을 완벽히 정복했습니다!</p>
+        </div>
+      `;
+      stage.querySelectorAll('#mcq-mode-chips .chip').forEach(c => {
+        c.addEventListener('click', () => buildMcqQueue(c.dataset.mcqf));
       });
+      return;
+    }
 
-      const checkBtn = stage.querySelector(`button[data-check-mcq="${m.id}"]`);
-      checkBtn.addEventListener('click', () => {
-        const picked = [...inputs].filter(x => x.checked).map(x => Number(x.value)).sort((a, b) => a - b);
-        const expected = [...m.answers].sort((a, b) => a - b);
-        const ok = picked.length === expected.length && picked.every((v, i) => v === expected[i]);
-        const card = stage.querySelector(`.mock-q-card[data-mcq-id="${m.id}"]`);
-        card.querySelectorAll('.multi-choice-item').forEach((lbl, i) => {
-          if (expected.includes(i)) lbl.classList.add('is-correct');
-          else if (picked.includes(i)) lbl.classList.add('is-wrong');
-        });
-        if (ok && !state.profMcqSolved.includes(m.id)) {
-          state.profMcqSolved.push(m.id);
-          saveState();
-        }
-        document.getElementById(`mcq-fb-${m.id}`).innerHTML = `
-          <div class="feedback-box ${ok ? 'correct' : 'wrong'}" style="margin-top:12px;">
-            <div class="feedback-title">${ok ? '🎉 정확해요!' : `❌ 오답! 정답 ANS: ${expected.map(x => x + 1).join(', ')}`}</div>
-            <div style="font-size:12.5px; color:var(--text-muted); margin-bottom:4px;">출처: ${escapeHtml(m.source)}</div>
-            <div style="font-size:13.5px;">${escapeHtml(m.exp)}</div>
+    if (mcqPos >= mcqQueue.length) {
+      const wrongInSet = mcqQueue.filter(m => state.profMcqWrongIds.includes(m.id));
+      stage.innerHTML = headerHtml + `
+        <div class="card empty-state" style="text-align:center;">
+          <h3>🏁 확정 객관식(${mcqQueue.length}제)을 끝까지 완료했습니다!</h3>
+          <p>정복 완료: <strong>${doneInSet} / ${mcqQueue.length}</strong> · 남은 오답: <strong>${wrongInSet.length}개</strong></p>
+          <div style="display:flex; gap:10px; justify-content:center; flex-wrap:wrap; margin-top:16px;">
+            ${wrongInSet.length > 0 ? `<button class="btn btn-danger" id="btn-mcq-retry-wrong">🚨 오답만 다시 풀기 (${wrongInSet.length}개)</button>` : ''}
+            <button class="btn btn-primary" id="btn-mcq-restart">🔄 처음부터 다시 풀기</button>
           </div>
-        `;
+        </div>
+      `;
+      stage.querySelectorAll('#mcq-mode-chips .chip').forEach(c => {
+        c.addEventListener('click', () => buildMcqQueue(c.dataset.mcqf));
+      });
+      const rw = document.getElementById('btn-mcq-retry-wrong');
+      if (rw) rw.addEventListener('click', () => buildMcqQueue('wrong'));
+      document.getElementById('btn-mcq-restart').addEventListener('click', () => buildMcqQueue(mcqFilter));
+      return;
+    }
+
+    const m = mcqQueue[mcqPos];
+    const statusBadge = state.profMcqWrongIds.includes(m.id)
+      ? '<span class="tag tag-retry">❌ 오답</span>'
+      : (solvedSet.has(m.id) ? '<span class="tag tag-solved">✅ 맞힘</span>' : '<span class="tag tag-source">⬜ 미풀이</span>');
+
+    stage.innerHTML = headerHtml + `
+      <div class="mock-q-card" data-mcq-id="${m.id}">
+        <div class="q-header">
+          <div class="tag-group">
+            <span class="tag">${mcqPos + 1} / ${mcqQueue.length}</span>
+            <span class="tag ${m.multi ? 'tag-hot' : 'tag-source'}">${m.multi ? '복수정답 · 모두 고르세요' : '단일 객관식'}</span>
+            ${statusBadge}
+          </div>
+          <span class="ans-box-preview">ANS: <span id="mcq-ans-preview">_</span></span>
+        </div>
+        <p class="q-prompt" style="margin-top:6px;">${escapeHtml(m.q)}</p>
+        ${m.code ? renderCodeWindow(m.code, `${m.id}.c`) : ''}
+        <div class="choice-grid" style="grid-template-columns: 1fr;">
+          ${m.choices.map((ch, ci) => `
+            <label class="multi-choice-item" data-mi="${ci}">
+              <input type="${m.multi ? 'checkbox' : 'radio'}" name="mcq-cur" value="${ci}" />
+              <span>${ci + 1}. ${escapeHtml(ch)}</span>
+            </label>
+          `).join('')}
+        </div>
+        <div class="answer-actions" style="margin-top:14px;">
+          <div style="display:flex; gap:8px;">
+            <button class="btn btn-ghost btn-sm" id="btn-mcq-prev" ${mcqPos === 0 ? 'disabled' : ''}>← 이전 (←)</button>
+            <button class="btn btn-ghost btn-sm" id="btn-mcq-skip">건너뛰기 (→)</button>
+          </div>
+          <button class="btn btn-primary" id="btn-mcq-submit">정답 확인하기 (Enter)</button>
+        </div>
+        <div id="mcq-fb"></div>
+      </div>
+    `;
+
+    stage.querySelectorAll('#mcq-mode-chips .chip').forEach(c => {
+      c.addEventListener('click', () => buildMcqQueue(c.dataset.mcqf));
+    });
+
+    const inputs = stage.querySelectorAll('input[name="mcq-cur"]');
+    const preview = document.getElementById('mcq-ans-preview');
+    inputs.forEach(inp => {
+      inp.addEventListener('change', () => {
+        const picked = [...inputs].filter(x => x.checked).map(x => Number(x.value) + 1);
+        preview.textContent = picked.length ? picked.join(', ') : '_';
       });
     });
+
+    document.getElementById('btn-mcq-prev').addEventListener('click', () => {
+      if (mcqPos > 0) { mcqPos--; mcqSubmitted = false; renderD1McqCard(); }
+    });
+    document.getElementById('btn-mcq-skip').addEventListener('click', () => {
+      if (mcqPos < mcqQueue.length) { mcqPos++; mcqSubmitted = false; renderD1McqCard(); }
+    });
+
+    function submitMcq() {
+      if (mcqSubmitted) {
+        mcqPos++;
+        mcqSubmitted = false;
+        renderD1McqCard();
+        return;
+      }
+      const picked = [...inputs].filter(x => x.checked).map(x => Number(x.value)).sort((a, b) => a - b);
+      const fb = document.getElementById('mcq-fb');
+      if (picked.length === 0) {
+        fb.innerHTML = `<div class="feedback-box wrong" style="margin-top:12px;"><div class="feedback-title">먼저 보기를 선택한 뒤 Enter를 눌러주세요!</div></div>`;
+        return;
+      }
+      mcqSubmitted = true;
+      const expected = [...m.answers].sort((a, b) => a - b);
+      const ok = picked.length === expected.length && picked.every((v, i) => v === expected[i]);
+      inputs.forEach(inp => { inp.disabled = true; });
+      const card = stage.querySelector(`.mock-q-card[data-mcq-id="${m.id}"]`);
+      card.querySelectorAll('.multi-choice-item').forEach((lbl, i) => {
+        if (expected.includes(i)) lbl.classList.add('is-correct');
+        else if (picked.includes(i)) lbl.classList.add('is-wrong');
+      });
+
+      if (ok) {
+        if (!state.profMcqSolved.includes(m.id)) state.profMcqSolved.push(m.id);
+        state.profMcqWrongIds = state.profMcqWrongIds.filter(id => id !== m.id);
+      } else {
+        if (!state.profMcqWrongIds.includes(m.id)) state.profMcqWrongIds.push(m.id);
+      }
+      saveState();
+
+      document.getElementById('btn-mcq-submit').textContent = mcqPos + 1 >= mcqQueue.length ? '세트 결과 보기 → (Enter)' : '다음 문제 → (Enter)';
+      fb.innerHTML = `
+        <div class="feedback-box ${ok ? 'correct' : 'wrong'}" style="margin-top:12px;">
+          <div class="feedback-title">${ok ? '🎉 정확해요!' : `❌ 오답! 정답 ANS: ${expected.map(x => x + 1).join(', ')} (오답노트에 저장됨)`}</div>
+          <div style="font-size:12.5px; color:var(--text-muted); margin-bottom:4px;">출처: ${escapeHtml(m.source)}</div>
+          <div style="font-size:13.5px;">${escapeHtml(m.exp)}</div>
+        </div>
+      `;
+    }
+
+    submitD1McqFn = submitMcq;
+    document.getElementById('btn-mcq-submit').addEventListener('click', submitMcq);
   }
+
+  document.addEventListener('keydown', e => {
+    const d1Panel = document.getElementById('tab-d1');
+    if (!d1Panel || !d1Panel.classList.contains('active') || d1View !== 'mcq') return;
+    if (!modal.classList.contains('hidden')) return;
+    if (mcqPos >= mcqQueue.length) return;
+
+    if (e.key === 'ArrowLeft') {
+      e.preventDefault();
+      if (mcqPos > 0) { mcqPos--; mcqSubmitted = false; renderD1McqCard(); }
+    } else if (e.key === 'ArrowRight') {
+      e.preventDefault();
+      if (mcqPos < mcqQueue.length) { mcqPos++; mcqSubmitted = false; renderD1McqCard(); }
+    } else if (e.key === 'Enter' && submitD1McqFn) {
+      const activeEl = document.activeElement;
+      if (activeEl && (activeEl.id === 'btn-mcq-prev' || activeEl.id === 'btn-mcq-skip' || activeEl.id === 'btn-cheatsheet' || activeEl.id === 'btn-reset' || activeEl.id === 'btn-theme')) return;
+      e.preventDefault();
+      submitD1McqFn();
+    }
+  });
 
   function renderD1Mock() {
     stopMockTimer();
@@ -2054,8 +2387,7 @@
     buildTraceQueue('prof', false);
     renderInfinite();
     buildFcDeck('all');
-    spPool = [];
-    nextSpeedQuestion();
+    buildSpeedQueue('warmup_easy', false);
     renderD1Plan();
   }
 

@@ -1,3 +1,9 @@
+@font-face {
+  font-family: 'BackslashFix';
+  src: local('Consolas'), local('Segoe UI'), local('Arial'), local('Courier New');
+  unicode-range: U+005C;
+}
+
 :root {
   --bg: #f6f8fc;
   --surface: #ffffff;
@@ -51,7 +57,7 @@
 * { box-sizing: border-box; }
 body {
   margin: 0;
-  font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, 'Malgun Gothic', 'Segoe UI', sans-serif;
+  font-family: 'BackslashFix', 'Segoe UI', 'Pretendard', -apple-system, BlinkMacSystemFont, 'Malgun Gothic', sans-serif;
   background: var(--bg);
   color: var(--text);
   line-height: 1.5;
@@ -764,6 +770,12 @@ button, .chip, .choice-btn, .tab-btn, .btn-mini, .guide-read-btn {
   transition: all 0.15s;
 }
 .choice-btn:hover:not(:disabled) { border-color: var(--primary); background: var(--primary-soft); }
+.choice-btn.selected {
+  border-color: var(--primary);
+  background: var(--primary-soft);
+  color: var(--primary);
+  box-shadow: 0 0 0 2px rgba(79, 70, 229, 0.22);
+}
 .choice-btn.correct { border-color: var(--success); background: var(--success-soft); color: var(--success); }
 .choice-btn.wrong { border-color: var(--danger); background: var(--danger-soft); color: var(--danger); }
 

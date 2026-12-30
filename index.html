@@ -37,18 +37,18 @@
         </button>
         <button class="tab-btn" data-tab="trace" role="tab">
           🖥️ 출력값 예측 훈련
-          <span class="tab-count" id="badge-trace">0/150</span>
+          <span class="tab-count" id="badge-trace">0/145</span>
         </button>
         <button class="tab-btn" data-tab="speed" role="tab">
           🎧 음악 워밍업 &amp; 스피드
         </button>
         <button class="tab-btn" data-tab="guide" role="tab">
           📖 눈으로 읽는 개념서
-          <span class="tab-count" id="badge-guide">0/44</span>
+          <span class="tab-count" id="badge-guide">0/42</span>
         </button>
         <button class="tab-btn" data-tab="flashcard" role="tab">
           🔁 암기 카드
-          <span class="tab-count" id="badge-flashcard">0/62</span>
+          <span class="tab-count" id="badge-flashcard">0/58</span>
         </button>
         <button class="tab-btn" data-tab="infinite" role="tab">
           ♾️ 무한 랜덤 양치기
@@ -115,7 +115,7 @@
     <section id="tab-guide" class="tab-panel">
       <div class="filter-wrap">
         <div class="filter-chips" id="guide-filters">
-          <button class="chip active" data-ch="all">전체 (44)</button>
+          <button class="chip active" data-ch="all">전체 (42)</button>
           <button class="chip" data-ch="hot">🔥 필출·바이트·함정</button>
           <button class="chip" data-ch="ch7">7장 배열 &amp; D-1</button>
           <button class="chip" data-ch="ch1">1장 소개</button>
@@ -159,7 +159,8 @@
     <section id="tab-speed" class="tab-panel">
       <div class="filter-wrap">
         <div class="filter-chips" id="speed-filters">
-          <button class="chip active" data-sp="warmup_easy">🎧 음악 워밍업 (쉬운 36)</button>
+          <button class="chip active" data-sp="warmup_easy">🎧 음악 워밍업 (<span id="cnt-sp-warmup">33</span>)</button>
+          <button class="chip" data-sp="wrong">🚨 오답만 다시 풀기 (<span id="cnt-sp-wrong">0</span>)</button>
           <button class="chip" data-sp="arr">📦 7장 배열 &amp; 함정</button>
           <button class="chip" data-sp="loop">반복문·break·continue</button>
           <button class="chip" data-sp="ops">우선순위·형변환·연산</button>
@@ -171,7 +172,16 @@
           <span class="stat-chip">⚡ 콤보 <strong id="speed-combo">0</strong></span>
           <span class="stat-chip">🏆 최고 <strong id="speed-best">0</strong></span>
           <span class="stat-chip">🎯 <strong id="speed-acc">0%</strong></span>
+          <button id="btn-sp-jump-unsolved" class="btn-mini" title="현재 세트에서 아직 안 푼 첫 문제로 이동합니다">⏭️ 미풀이로 이동</button>
+          <button id="btn-sp-shuffle" class="btn-mini">🔀 문제 섞기</button>
         </div>
+      </div>
+      <div class="progress-meta">
+        <span id="sp-progress-label">현재 세트 정복: 0 / 0 완료</span>
+        <span class="progress-pct" id="sp-progress-pct">0%</span>
+      </div>
+      <div class="progress-track">
+        <div class="progress-fill" id="sp-progress-bar" style="width: 0%"></div>
       </div>
       <div id="speed-stage"></div>
     </section>
