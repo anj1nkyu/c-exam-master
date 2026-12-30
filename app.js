@@ -1982,7 +1982,7 @@
         </div>
         <div class="d1-step-card">
           <h4>4단계 (3:00~4:00) ⏱️ 실전 35문제 모의고사 (60분)</h4>
-          <p>실제 시험 비율(객관식 14 + 출력 21) 그대로 타이머 켜고 응시! 채점 후 오답을 AI에게 복사해 분석 받으세요.</p>
+          <p>버튼을 누를 때마다 숫자·선지·순서·개념/출력 비율이 완전히 새로 바뀌는 동적 35문제 모의고사! 채점 후 오답을 AI에게 복사해 분석 받으세요.</p>
           <button class="btn btn-danger btn-sm" id="d1-go-mock">⏱️ 60분 모의고사 시작</button>
         </div>
         <div class="d1-step-card">
@@ -2247,18 +2247,29 @@
     mockSubmitted = false;
     mockAnswers = {};
     const stage = document.getElementById('d1-stage');
-    const bp = window.MOCK_EXAM_BLUEPRINT || [];
-    const mcqMap = new Map((window.PROFESSOR_MCQ || []).map(m => [m.id, m]));
-    const qMap = new Map(getAllQuestions().map(q => [q.id, q]));
-    const items = bp.map(ref => ref.type === 'mcq' ? { type: 'mcq', data: mcqMap.get(ref.id) } : { type: 'trace', data: qMap.get(ref.id) }).filter(x => x.data);
+    let items, mcqCount, traceCount;
+    if (typeof window.generateDynamicMockExam === 'function') {
+      const generated = window.generateDynamicMockExam();
+      items = generated.items;
+      mcqCount = generated.mcqCount;
+      traceCount = generated.traceCount;
+    } else {
+      const bp = window.MOCK_EXAM_BLUEPRINT || [];
+      const mcqMap = new Map((window.PROFESSOR_MCQ || []).map(m => [m.id, m]));
+      const qMap = new Map(getAllQuestions().map(q => [q.id, q]));
+      items = bp.map(ref => ref.type === 'mcq' ? { type: 'mcq', data: mcqMap.get(ref.id) } : { type: 'trace', data: qMap.get(ref.id) }).filter(x => x.data);
+      mcqCount = items.filter(x => x.type === 'mcq').length;
+      traceCount = items.filter(x => x.type === 'trace').length;
+    }
 
     stage.innerHTML = `
       <div class="mock-topbar">
         <div>
           <strong>⏱️ 실전 35문제 중간고사 모의고사 (부분점수 없음)</strong>
-          <div class="muted-text" style="font-size:12px;">객관식 14제 + 콘솔 출력 예측 21제 · 실제 시험지와 동일한 35점 만점</div>
+          <div class="muted-text" style="font-size:12px;">개념·객관식 ${mcqCount}제 + 콘솔 출력 예측 ${traceCount}제 · 매번 숫자·선지·순서 랜덤!</div>
         </div>
-        <div style="display:flex; align-items:center; gap:12px;">
+        <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+          <button class="btn btn-ghost btn-sm" id="btn-regen-mock">🔄 새 모의고사 뽑기</button>
           <span class="mock-timer" id="mock-timer-el">60:00</span>
           <button class="btn btn-danger btn-sm" id="btn-submit-mock">제출 및 채점하기</button>
         </div>
@@ -2348,12 +2359,22 @@
           const picked = [...inputs].filter(x => x.checked).map(x => Number(x.value)).sort((a, b) => a - b);
           const expected = [...m.answers].sort((a, b) => a - b);
           const ok = picked.length === expected.length && picked.every((v, i) => v === expected[i]);
+          inputs.forEach(inp => { inp.disabled = true; });
+          const cardEl = document.getElementById(`mock-card-${num}`);
+          if (cardEl) {
+            cardEl.querySelectorAll('.multi-choice-item').forEach((lbl, i) => {
+              if (expected.includes(i)) lbl.classList.add('is-correct');
+              else if (picked.includes(i)) lbl.classList.add('is-wrong');
+            });
+          }
           if (ok) score++;
           else wrongSummary.push(`${num}번 [객관식] ${m.q} | 내 답: ${picked.map(x => x + 1).join(',') || '미응답'} | 정답: ${expected.map(x => x + 1).join(',')}`);
-          fb.innerHTML = `<div class="feedback-box ${ok ? 'correct' : 'wrong'}" style="margin-top:10px;"><div class="feedback-title">${ok ? '✅ 정답 (+1)' : `❌ 오답 (정답 ANS: ${expected.map(x => x + 1).join(', ')})`}</div><div style="font-size:13px;">${escapeHtml(m.exp)}</div></div>`;
+          fb.innerHTML = `<div class="feedback-box ${ok ? 'correct' : 'wrong'}" style="margin-top:10px;"><div class="feedback-title">${ok ? '✅ 정답 (+1)' : `❌ 오답 (정답 ANS: ${expected.map(x => x + 1).join(', ')})`}</div><div style="font-size:12px; color:var(--text-muted); margin-bottom:4px;">출처: ${escapeHtml(m.source || '')}</div><div style="font-size:13px;">${escapeHtml(m.exp)}</div></div>`;
         } else {
           const q = it.data;
-          const val = document.getElementById(`mock-input-${num}`).value;
+          const inpEl = document.getElementById(`mock-input-${num}`);
+          const val = inpEl.value;
+          inpEl.disabled = true;
           const res = checkAnswer(val, q, false, true);
           if (res.ok) score++;
           else wrongSummary.push(`${num}번 [${q.id}] ${q.title} | 내 답: ${(val.replace(/\r?\n/g, ' ↵ ') || '미응답')} | 정답: ${q.answer.replace(/\n/g, ' ↵ ')}`);
@@ -2371,17 +2392,29 @@
         <div class="mock-score-hero">
           <div class="mock-score-big">${score} / ${items.length}점</div>
           <div style="font-size:17px; font-weight:800; margin:6px 0;">${gradeLabel}</div>
-          <div class="muted-text" style="font-size:13px; margin-bottom:14px;">교수님 예상 중간값: 약 20점 / 부분점수 없음 · 최고 기록: ${state.mockBest}/35점</div>
-          <button class="btn btn-warning" id="btn-copy-mock-wrong">📋 모의고사 오답 AI 분석용 복사 (${wrongSummary.length}개)</button>
+          <div class="muted-text" style="font-size:13px; margin-bottom:14px;">이번 구성: 객관식 ${mcqCount}제 + 출력 ${traceCount}제 · 최고 기록: ${state.mockBest}/35점</div>
+          <div style="display:flex; gap:10px; justify-content:center; flex-wrap:wrap;">
+            <button class="btn btn-warning" id="btn-copy-mock-wrong">📋 모의고사 오답 AI 분석용 복사 (${wrongSummary.length}개)</button>
+            <button class="btn btn-primary" id="btn-regen-mock-after">🔄 새 숫자로 모의고사 다시 뽑기</button>
+          </div>
         </div>
       `;
       document.getElementById('btn-copy-mock-wrong').addEventListener('click', (e) => {
-        const txt = [`[C언어 중간고사 실전 35문제 모의고사 — ${score}/35점]`, ...wrongSummary].join('\n');
+        const txt = [`[C언어 중간고사 실전 35문제 모의고사 — ${score}/35점 (객관식 ${mcqCount} + 출력 ${traceCount})]`, ...wrongSummary].join('\n');
         navigator.clipboard?.writeText(txt).then(() => { e.target.textContent = '✅ 복사 완료! 채팅에 Ctrl+V'; });
+      });
+      document.getElementById('btn-regen-mock-after').addEventListener('click', () => {
+        renderD1Mock();
+        window.scrollTo({ top: 0, behavior: 'smooth' });
       });
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
 
+    document.getElementById('btn-regen-mock').addEventListener('click', () => {
+      if (!mockSubmitted && !confirm('새 숫자와 선지로 35문제를 완전히 다시 뽑을까요? 현재 풀던 답안과 타이머가 초기화됩니다.')) return;
+      renderD1Mock();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    });
     document.getElementById('btn-submit-mock').addEventListener('click', gradeMock);
     document.getElementById('btn-submit-mock-bottom').addEventListener('click', gradeMock);
 
