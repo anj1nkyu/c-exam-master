@@ -132,17 +132,34 @@
       .toLowerCase();
   }
 
+  const isTouchDevice = () => !!(window.matchMedia && window.matchMedia('(pointer: coarse)').matches);
+
   function checkAnswer(userRaw, q, isFastMode, isStrictNewline = false) {
     const u = normalizeAns(userRaw);
-    if (!u) return { ok: false, newlineOnlyError: false };
+    if (!u) return { ok: false, newlineOnlyError: false, usedAlt: false };
     const exact = normalizeAns(q.answer);
-    if (u === exact) return { ok: true, newlineOnlyError: false };
+    if (u === exact) return { ok: true, newlineOnlyError: false, usedAlt: false };
+
+    if (Array.isArray(q.altAnswers)) {
+      for (const alt of q.altAnswers) {
+        const altNorm = normalizeAns(alt);
+        if (u === altNorm) return { ok: true, newlineOnlyError: false, usedAlt: true };
+        const altOneLine = altNorm.replace(/\n+/g, ' ');
+        const uOneLineAlt = u.replace(/\s*\/\s*/g, ' ').replace(/\n+/g, ' ').replace(/\s+/g, ' ').trim();
+        if (uOneLineAlt === altOneLine) {
+          if (isStrictNewline && !isFastMode && alt.includes('\n')) {
+            return { ok: false, newlineOnlyError: true, usedAlt: false };
+          }
+          return { ok: true, newlineOnlyError: false, usedAlt: true };
+        }
+      }
+    }
 
     if (isFastMode && q.fastAnswer) {
       const fast = normalizeAns(q.fastAnswer);
       const fastOneLine = fast.replace(/\s*\/\s*/g, ' ').replace(/\n+/g, ' ').replace(/\s+/g, ' ').trim();
       const uOneLineFast = u.replace(/\s*\/\s*/g, ' ').replace(/\n+/g, ' ').replace(/\s+/g, ' ').trim();
-      if (u === fast || uOneLineFast === fastOneLine) return { ok: true, newlineOnlyError: false };
+      if (u === fast || uOneLineFast === fastOneLine) return { ok: true, newlineOnlyError: false, usedAlt: false };
     }
 
     // 여러 줄 출력을 공백 또는 슬래시(/)로 한 줄에 적은 경우
@@ -150,11 +167,11 @@
     const uOneLine = u.replace(/\s*\/\s*/g, ' ').replace(/\n+/g, ' ').replace(/\s+/g, ' ').trim();
     if (uOneLine === exactOneLine) {
       if (isStrictNewline && !isFastMode && q.answer.includes('\n')) {
-        return { ok: false, newlineOnlyError: true };
+        return { ok: false, newlineOnlyError: true, usedAlt: false };
       }
-      return { ok: true, newlineOnlyError: false };
+      return { ok: true, newlineOnlyError: false, usedAlt: false };
     }
-    return { ok: false, newlineOnlyError: false };
+    return { ok: false, newlineOnlyError: false, usedAlt: false };
   }
 
   // ==================== 테마 & 탭 & 모달 ====================
@@ -471,7 +488,7 @@
             <span>🖥️ 콘솔 출력 예상 답안 ${isMultiLine ? (state.strictNewline && !state.fastMode ? '(⚠️ 여러 줄 — Shift+Enter로 줄바꿈 필수!)' : '(여러 줄 출력 — 줄바꿈 또는 공백으로 구분)') : '(한 줄 출력)'}</span>
             ${useFastTip ? `<span style="color:var(--primary)">⚡ 빠른 입력 모드 ON: 핵심 값만 적어도 정답!</span>` : ''}
           </div>
-          <textarea id="trace-input" class="answer-input" rows="${isMultiLine ? 3 : 1}" placeholder="${useFastTip ? '핵심 값 또는 전체 출력 입력 (Enter로 제출)' : (isMultiLine ? '콘솔과 똑같이 줄을 바꿔 입력하세요 (줄바꿈: Shift+Enter, 제출: Enter)' : '출력 결과를 그대로 입력하세요 (Enter로 제출)')}"></textarea>
+          <textarea id="trace-input" class="answer-input" rows="${isMultiLine ? 3 : 1}" placeholder="${useFastTip ? '핵심 값 또는 전체 출력 입력' : (isMultiLine ? (isTouchDevice() ? '줄바꿈은 엔터키, 제출은 아래 [정답 확인하기] 버튼을 누르세요' : '콘솔과 똑같이 줄을 바꿔 입력하세요 (줄바꿈: Shift+Enter, 제출: Enter)') : '출력 결과를 그대로 입력하세요 (Enter로 제출)')}"></textarea>
           <div class="answer-actions">
             <div style="display:flex; gap:8px;">
               <button class="btn btn-ghost btn-sm" id="btn-prev-q" ${tracePos === 0 ? 'disabled' : ''}>← 이전 (←)</button>
@@ -512,11 +529,11 @@
 
       const now = new Date();
       const at = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
-      const cleanedAns = userVal.trim() || '(비어 있음)';
+      const cleanedAns = userVal.replace(/^\r?\n+|\r?\n+$/g, '').trimEnd() || '(비어 있음)';
       if (!state.attempts || typeof state.attempts !== 'object') state.attempts = {};
       state.attempts[q.id] = {
         status: isOk ? 'correct' : 'wrong',
-        lastAns: cleanedAns,
+        lastAns: userVal.trim() || '(비어 있음)',
         at,
         newlineOnly: !!res.newlineOnlyError
       };
@@ -549,11 +566,12 @@
                 : '❌ 아쉽지만 오답! 오답노트에 내 답안을 저장했고, 세트 끝에 🔄 다시 도전으로 한 번 더 출제됩니다.')}
           </div>
           ${res.newlineOnlyError ? `<div class="strict-nl-warn">💡 팁: 줄바꿈을 넣으려면 <strong>Shift + Enter</strong>를 누르세요. (6장 p.51 빨간 필기: 줄바꿈 유무 중요!)</div>` : ''}
+          ${res.usedAlt ? `<div class="strict-nl-warn">💡 정답으로 인정했습니다! 다만 실제 코드에 대괄호 <code>[ ]</code> 등 고정 문자가 있으면 시험지에는 그대로 적어주세요.</div>` : ''}
           <div class="reveal-topic-box">🎯 <strong>출제 포인트:</strong> ${escapeHtml(q.title)} <span class="reveal-source">(${escapeHtml(q.source)})</span></div>
           <div class="compare-grid">
             <div class="compare-col">
               <div class="col-label">내 답안</div>
-              <pre>${escapeHtml(userVal.trim() || '(비어 있음)')}</pre>
+              <pre>${escapeHtml(userVal.replace(/^\r?\n+|\r?\n+$/g, '') || '(비어 있음)')}</pre>
             </div>
             <div class="compare-col">
               <div class="col-label">실제 콘솔 출력 ${q.fastAnswer && state.fastMode ? `(빠른 답: ${escapeHtml(q.fastAnswer)})` : ''}</div>
@@ -571,6 +589,7 @@
     document.getElementById('btn-submit-q').addEventListener('click', submitTrace);
     inputEl.addEventListener('keydown', e => {
       if (e.key === 'Enter' && !e.shiftKey) {
+        if (isMultiLine && isTouchDevice() && !traceSubmitted) return;
         e.preventDefault();
         submitTrace();
       }
@@ -1146,7 +1165,7 @@
         <div class="hint-box hidden" id="inf-hint-box">${escapeHtml(q.hint)}</div>
         <div class="answer-area">
           <div class="answer-label"><span>🖥️ 콘솔 출력 예상 답안 ${isMulti ? '(줄바꿈 또는 공백 구분)' : ''}</span></div>
-          <textarea id="inf-input" class="answer-input" rows="${isMulti ? 2 : 1}" placeholder="출력 결과 입력 (Enter로 제출)"></textarea>
+          <textarea id="inf-input" class="answer-input" rows="${isMulti ? 2 : 1}" placeholder="${isMulti && isTouchDevice() ? '줄바꿈은 엔터키, 제출은 아래 버튼 탭' : '출력 결과 입력 (Enter로 제출)'}"></textarea>
           <div class="answer-actions">
             <button class="btn btn-ghost btn-sm" id="btn-inf-new">🎲 새 문제 뽑기</button>
             <button class="btn btn-primary" id="btn-inf-submit">정답 확인하기 (Enter)</button>
@@ -1180,7 +1199,7 @@
           <div class="feedback-title">${ok ? `🎉 정답! (${state.infStreak}연속 정답 중!)` : (res.newlineOnlyError ? '📏 값은 맞았지만 줄바꿈(\\n)이 다릅니다! (Shift+Enter로 줄바꿈)' : '❌ 오답! 아래 추적을 보고 바로 다음 문제로 감을 잡아요!')}</div>
           <div class="reveal-topic-box">🎯 <strong>출제 유형:</strong> ${escapeHtml(q.tag)} — ${escapeHtml(q.title)}</div>
           <div class="compare-grid">
-            <div class="compare-col"><div class="col-label">내 답안</div><pre>${escapeHtml(inp.value.trim() || '(비어 있음)')}</pre></div>
+            <div class="compare-col"><div class="col-label">내 답안</div><pre>${escapeHtml(inp.value.replace(/^\r?\n+|\r?\n+$/g, '') || '(비어 있음)')}</pre></div>
             <div class="compare-col"><div class="col-label">정답</div><pre>${escapeHtml(q.answer)}</pre></div>
           </div>
           <div class="trace-steps">
@@ -1193,7 +1212,11 @@
 
     document.getElementById('btn-inf-submit').addEventListener('click', submitInf);
     inp.addEventListener('keydown', e => {
-      if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); submitInf(); }
+      if (e.key === 'Enter' && !e.shiftKey) {
+        if (isMulti && isTouchDevice() && !infSubmitted) return;
+        e.preventDefault();
+        submitInf();
+      }
     });
   }
 
