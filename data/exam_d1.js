@@ -331,7 +331,7 @@ window.MOCK_EXAM_BLUEPRINT = [
   { type: 'trace', id: 'prof_26' }
 ];
 
-// ==================== 4. 🎲 동적 실전 35문제 모의고사 생성기 (5지선다 통일 · 고난도 실전판) ====================
+// ==================== 4. 🎲 동적 실전 35문제 모의고사 생성기 (v3: 5지선다 통일 · 고난도 · 35종 변주) ====================
 // 실행할 때마다 숫자·선지 순서·문제 위치·개념/출력 비율(객관식 12~18 + 출력 23~17 = 35)이 매번 달라집니다.
 // 모든 객관식(단일 + "모두 고르세요")은 실제 시험지와 동일하게 정확히 5지선다로 통일됩니다.
 window.generateDynamicMockExam = function () {
@@ -357,12 +357,8 @@ window.generateDynamicMockExam = function () {
   }
 
   function makeMcq(id, source, q, choices, answers, opts = {}) {
-    if (choices.length !== 5) {
-      throw new Error(`5지선다 위반 (${id}): ${choices.length}개`);
-    }
-    if (new Set(choices).size !== 5) {
-      throw new Error(`선지 중복 (${id}): ${JSON.stringify(choices)}`);
-    }
+    if (choices.length !== 5) throw new Error(`5지선다 위반 (${id}): ${choices.length}개`);
+    if (new Set(choices).size !== 5) throw new Error(`선지 중복 (${id}): ${JSON.stringify(choices)}`);
     const sh = shuffleMcqChoices(choices, answers);
     return {
       type: 'mcq',
@@ -420,101 +416,89 @@ window.generateDynamicMockExam = function () {
     }
     let i = 1;
     while (set.size < count) {
-      const fb = `${correct} (오답 ${i})`;
+      const fb = `${correct} (변형${i})`;
       if (!set.has(fb)) set.add(fb);
       i++;
     }
     return [...set];
   }
 
-  // ---------- 14 Procedural 5-Choice MCQ Generators (Hard Edition) ----------
+  // ---------- 17 Procedural 5-Choice MCQ Generators ----------
   function genMcqHardPrec(forcedMode) {
-    const mode = forcedMode !== undefined ? forcedMode : randInt(0, 3);
+    const mode = forcedMode !== undefined ? forcedMode : randInt(0, 5);
     if (mode === 0) {
-      // 복합 단항(!) + 산술(*, +) + 관계(>)
       const a = pick([0, 1, 2]);
-      const b = randInt(2, 4);
-      const c = randInt(2, 5);
-      const d = randInt(4, 14);
+      const b = randInt(2, 4), c = randInt(2, 5), d = randInt(4, 14);
       const notA = a === 0 ? 1 : 0;
       const lhs = notA + b * c;
       const ansVal = lhs > d ? 1 : 0;
-      const expr = `!${a} + ${b} * ${c} > ${d}`;
-      const choices = uniqueStrings(
-        String(ansVal),
-        [String(ansVal === 1 ? 0 : 1), String(lhs), String(notA + b), String(b * c - d), '컴파일 오류']
-      );
+      const choices = uniqueStrings(String(ansVal), [String(ansVal ? 0 : 1), String(lhs), String(notA + b), String(b * c - d), '컴파일 오류']);
       return makeMcq(
-        'dm_hprec_multi',
-        '4장 고난도 연산자 우선순위 (! > * > + > >)',
-        `다음 C 수식의 평가 결과값은?  ${expr}`,
-        choices,
-        [choices.indexOf(String(ansVal))],
-        {
-          exp: `우선순위: ! → * → + → > 순서! ① !${a} = ${notA} ② ${b} * ${c} = ${b * c} ③ ${notA} + ${b * c} = ${lhs} ④ ${lhs} > ${d} → ${ansVal === 1 ? '참(1)' : '거짓(0)'}!`
-        }
+        'dm_hprec_multi', '4장 고난도 연산자 우선순위 (! > * > + > >)',
+        `다음 C 수식의 평가 결과값은?  !${a} + ${b} * ${c} > ${d}`,
+        choices, [choices.indexOf(String(ansVal))],
+        { exp: `① !${a}=${notA} ② ${b}*${c}=${b * c} ③ ${notA}+${b * c}=${lhs} ④ ${lhs}>${d} → ${ansVal}!` }
       );
     }
     if (mode === 1) {
-      // 3단 논리 우선순위: ! > && > ||
       const a = pick([0, 1]), b = pick([0, 1]), c = pick([0, 1]);
       const flip = randInt(0, 1) === 1;
       const expr = flip ? `${a} || ${b} && !${c}` : `!${a} && ${b} || ${c}`;
-      const ansVal = flip
-        ? ((a || (b && !c)) ? 1 : 0)
-        : (((!a && b) || c) ? 1 : 0);
-      const wrongParen = flip
-        ? (((a || b) && !c) ? 1 : 0)
-        : ((!a && (b || c)) ? 1 : 0);
-      const choices = [
-        '0',
-        '1',
-        '2',
-        `-1`,
-        '컴파일 오류'
-      ];
+      const ansVal = flip ? ((a || (b && !c)) ? 1 : 0) : (((!a && b) || c) ? 1 : 0);
       return makeMcq(
-        'dm_hprec_logic3',
-        '4~5장 논리 우선순위 (! > && > ||)',
+        'dm_hprec_logic3', '4~5장 논리 우선순위 (! > && > ||)',
         `괄호가 없는 논리 수식  ${expr}  의 결과값은?`,
-        choices,
-        [ansVal],
-        {
-          exp: `논리 연산자 우선순위는 ! > && > || 입니다! ${
-            flip
-              ? `① !${c}=${c ? 0 : 1} ② ${b} && ${c ? 0 : 1}=${b && !c ? 1 : 0} ③ ${a} || ${b && !c ? 1 : 0}=${ansVal}`
-              : `① !${a}=${a ? 0 : 1} ② ${a ? 0 : 1} && ${b}=${!a && b ? 1 : 0} ③ ${!a && b ? 1 : 0} || ${c}=${ansVal}`
-          } (참고: 잘못 괄호 치면 ${wrongParen})`
-        }
+        ['0', '1', '2', '-1', '컴파일 오류'], [ansVal],
+        { exp: `우선순위: ! > && > ||! ${flip ? `!${c}=${c ? 0 : 1} → ${b}&&${c ? 0 : 1}=${b && !c ? 1 : 0} → ${a}||${b && !c ? 1 : 0}=${ansVal}` : `!${a}=${a ? 0 : 1} → ${a ? 0 : 1}&&${b}=${!a && b ? 1 : 0} → ${!a && b ? 1 : 0}||${c}=${ansVal}`}` }
       );
     }
     if (mode === 2) {
-      // 관계(<, >)가 동등(==, !=)보다 우선순위가 높다는 킬러 함정!
-      const a = pick([0, 1]);
-      const b = randInt(1, 5);
-      const c = randInt(2, 6);
-      const useLt = randInt(0, 1) === 1;
-      const op = useLt ? '<' : '>';
-      const rhs = useLt ? (b < c ? 1 : 0) : (b > c ? 1 : 0);
+      const a = pick([0, 1]), b = randInt(2, 5), c = randInt(2, 6);
+      const op = pick(['<', '>']);
+      const rhs = op === '<' ? (b < c ? 1 : 0) : (b > c ? 1 : 0);
       const ansVal = a === rhs ? 1 : 0;
-      const expr = `${a} == ${b} ${op} ${c}`;
-      const choices = ['0', '1', `${b}`, `${c}`, '컴파일 오류'];
+      const choices = uniqueStrings(String(ansVal), ['0', '1', String(b), String(c), String(b + c), '-1', '컴파일 오류']);
       return makeMcq(
-        'dm_hprec_releq',
-        '4장 관계(<, >) vs 동등(==) 우선순위 함정',
-        `괄호가 없는 수식  ${expr}  의 계산 결과는?`,
-        choices,
-        [ansVal],
-        {
-          exp: `관계(<, >, <=, >=)가 동등(==, !=)보다 우선순위가 높습니다! ① ${b} ${op} ${c} = ${rhs} ② ${a} == ${rhs} → ${ansVal}!`
-        }
+        'dm_hprec_releq', '4장 관계(<, >) vs 동등(==) 우선순위',
+        `괄호가 없는 수식  ${a} == ${b} ${op} ${c}  의 계산 결과는?`,
+        choices, [choices.indexOf(String(ansVal))],
+        { exp: `관계(${op})가 동등(==)보다 우선! ① ${b} ${op} ${c} = ${rhs} ② ${a} == ${rhs} → ${ansVal}!` }
       );
     }
-    // Mode 3: 헷갈리는 우결합 / 세부 우선순위 판별
+    if (mode === 3) {
+      const a = randInt(14, 38), b = randInt(4, 9), c = randInt(2, 4), d = randInt(1, 6);
+      const s1 = a % b;
+      const s2 = Math.trunc(s1 / c);
+      const ansVal = s2 + d;
+      const opts = uniqueInts(ansVal, [s1 + d, Math.trunc(a / (b * c)) + d, (a % Math.trunc(b / c || 1)) + d, ansVal + 1], 5);
+      return makeMcq(
+        'dm_hprec_divmod', '4장 좌결합 (% 와 /)',
+        `다음 수식의 계산 결과는?  ${a} % ${b} / ${c} + ${d}`,
+        opts.map(String), [opts.indexOf(ansVal)],
+        { exp: `%와 /는 우선순위가 같아 왼쪽부터 계산! ① ${a}%${b}=${s1} ② ${s1}/${c}=${s2}(정수 버림) ③ ${s2}+${d}=${ansVal}` }
+      );
+    }
+    if (mode === 4) {
+      const x0 = randInt(2, 5), y0 = randInt(2, 4), z = randInt(2, 4);
+      const y1 = y0 * z;
+      const x1 = x0 + y1;
+      const ansStr = `${x1} ${y1}`;
+      const choices = uniqueStrings(ansStr, [
+        `${(x0 + y0) * z} ${y1}`,
+        `${x1} ${y0}`,
+        `${x0 + y0} ${y1}`,
+        `${x0 * z + y0} ${y1}`
+      ]);
+      return makeMcq(
+        'dm_hprec_rcomp', '4장 우결합 복합 대입 (x += y *= z)',
+        `int x = ${x0}, y = ${y0}; x += y *= ${z}; 실행 후 printf("%d %d", x, y); 의 출력은?`,
+        choices, [choices.indexOf(ansStr)],
+        { exp: `복합 대입은 우결합! ① y *= ${z} → y=${y1} ② x += y → x=${x0}+${y1}=${x1} → 출력: ${ansStr}` }
+      );
+    }
     if (randInt(0, 1) === 0) {
       return makeMcq(
-        'dm_hprec_assoc',
-        '4장 결합 방향 (우결합 vs 좌결합)',
+        'dm_hprec_assoc', '4장 결합 방향 (우결합 vs 좌결합)',
         '다음 중 모든 연산자가 오른쪽에서 왼쪽(우결합)으로 계산되는 묶음은?',
         [
           '단항(!, ++), 대입(=, +=), 조건(?:)',
@@ -524,13 +508,12 @@ window.generateDynamicMockExam = function () {
           '관계(<=), 조건(?:), 콤마(,)'
         ],
         [0],
-        { exp: '우결합은 딱 3종류! 단항(++, --, !, (타입)) · 조건(?:) · 대입(=, +=, *= 등). 나머지는 대부분 좌결합입니다!' }
+        { exp: '우결합은 단항(++, --, !, (타입)) · 조건(?:) · 대입(=, +=, *=) 3종류뿐!' }
       );
     }
     return makeMcq(
-      'dm_hprec_fine',
-      '4장 세부 연산자 우선순위 비교',
-      '다음 중 연산자 우선순위가 높은 순서에서 낮은 순서로 올바르게 나열된 것은?',
+      'dm_hprec_fine', '4장 세부 연산자 우선순위 비교',
+      '연산자 우선순위가 높은 순서에서 낮은 순서로 올바르게 나열된 것은?',
       [
         '단항(!) > 산술(%) > 관계(<) > 동등(==) > 논리(&&) > 논리(||) > 대입(=)',
         '단항(!) > 산술(%) > 동등(==) > 관계(<) > 논리(&&) > 논리(||) > 대입(=)',
@@ -539,7 +522,71 @@ window.generateDynamicMockExam = function () {
         '단항(!) > 관계(<) > 산술(%) > 동등(==) > 논리(&&) > 논리(||) > 대입(=)'
       ],
       [0],
-      { exp: '헷갈리는 3대 경계: ① 단항(!) > 산술 ② 관계(<, >) > 동등(==, !=) ③ && > || !' }
+      { exp: '3대 경계: ① 단항(!) > 산술 ② 관계(<, >) > 동등(==, !=) ③ && > || !' }
+    );
+  }
+
+  function genMcqEscape5() {
+    if (randInt(0, 1) === 0) {
+      const k = randInt(3, 9);
+      const ansStr = `%d=${k}`;
+      const choices = uniqueStrings(ansStr, [
+        `%%d=${k}`,
+        `%${k}=${k}`,
+        `d=${k}`,
+        `%d=%d`
+      ]);
+      return makeMcq(
+        'dm_esc_pctd', '3~4장 %%d=%d 서식 해석',
+        `printf("%%d=%d", ${k}); 실행 시 콘솔에 출력되는 결과는?`,
+        choices, [choices.indexOf(ansStr)],
+        { exp: '앞 %%는 문자 % 자체 1개로 출력되고, 바로 뒤 d는 일반 글자 d! 따라서 %%d는 그냥 "%d"로 찍히고 뒷부분 %d만 k로 치환됩니다.' }
+      );
+    }
+    return makeMcq(
+      'dm_esc_len', '3장 이스케이프 시퀀스 문자 개수',
+      '다음 중 C언어에서 문자 1개(char 1바이트)로 취급되는 이스케이프 시퀀스가 아닌 것은?',
+      [
+        "'\\n'",
+        "'\\\\'",
+        "'\\t'",
+        "'\\a'",
+        "'\\nt'"
+      ],
+      [4],
+      { exp: "\\n, \\\\, \\t, \\a는 모두 1글자(1바이트)로 취급되지만, '\\nt'는 \\n과 t 두 글자입니다!" }
+    );
+  }
+
+  function genMcqLoopTrap5() {
+    return makeMcq(
+      'dm_loop_cont_inf', '6장 while vs for 에서 continue 차이',
+      '다음 중 실행 시 무한 루프에 빠지는 코드는?',
+      [
+        'int i = 0; while (i < 5) { if (i == 2) continue; i++; }',
+        'for (int i = 0; i < 5; i++) { if (i == 2) continue; printf("%d", i); }',
+        'for (int i = 0; i < 5; i++) { if (i == 2) break; printf("%d", i); }',
+        'int i = 0; while (i < 5) { i++; if (i == 2) continue; }',
+        'int i = 0; do { i++; } while (i < 5);'
+      ],
+      [0],
+      { exp: 'while문에서 continue가 i++보다 위에 있으면 i==2에서 계속 i++를 건너뛰어 영원히 무한 루프! for문은 continue 후에도 증감식(i++)을 실행합니다.' }
+    );
+  }
+
+  function genMcqSwitchRule5() {
+    return makeMcq(
+      'dm_switch_rule', '5장 switch 문법 규칙',
+      'C언어 switch문에 대한 설명 중 잘못된 것은?',
+      [
+        'switch(x)에서 x는 실수형(double, float) 변수도 사용할 수 있다.',
+        'case 레이블 뒤에는 정수나 문자 상수만 올 수 있다.',
+        '문자를 비교할 때는 case \'+\': 처럼 작은따옴표와 콜론(:)을 쓴다.',
+        'break;가 없으면 아래 case 문장들까지 연속 실행된다.',
+        'default: 는 생략할 수 있으며 보통 맨 아래에 작성한다.'
+      ],
+      [0],
+      { exp: 'switch 조건식과 case 레이블에는 정수형(int, char 등)만 가능하며 실수형(float, double)은 컴파일 오류입니다!' }
     );
   }
 
@@ -556,18 +603,14 @@ window.generateDynamicMockExam = function () {
       const expr = useNot ? `!((${a}) ${op} (${b}))` : `(${a}) ${op} (${b})`;
       const choices = uniqueStrings(String(ansVal), ['0', '1', String(a), String(b), '-1', '컴파일 오류']);
       return makeMcq(
-        'dm_hlogic_neg',
-        '4장 논리 연산 (0만 거짓 · 음수도 참)',
+        'dm_hlogic_neg', '4장 논리 연산 (0만 거짓 · 음수도 참)',
         `다음 C 논리 수식의 평가 결과값은?  ${expr}`,
-        choices,
-        [choices.indexOf(String(ansVal))],
-        { exp: `C언어에서 0만 거짓이고 음수(${a})를 포함한 0이 아닌 모든 수는 참(1)! (${a})→1, (${b})→${b ? 1 : 0}, ${op}→${raw}${useNot ? `, !적용→${ansVal}` : ''}.` }
+        choices, [choices.indexOf(String(ansVal))],
+        { exp: `0만 거짓이고 음수(${a})도 참(1)! (${a})→1, (${b})→${b ? 1 : 0}, ${op}→${raw}${useNot ? `, !적용→${ansVal}` : ''}.` }
       );
     }
     if (mode === 1) {
-      // 단락 평가(Short-Circuit Evaluation) 킬러!
-      const x = pick([0, 1]);
-      const y0 = randInt(3, 8);
+      const x = pick([0, 1]), y0 = randInt(3, 8);
       const useAnd = randInt(0, 1) === 1;
       const op = useAnd ? '&&' : '||';
       const evalRight = useAnd ? (x !== 0) : (x === 0);
@@ -582,41 +625,31 @@ window.generateDynamicMockExam = function () {
         '컴파일 오류'
       ]);
       return makeMcq(
-        'dm_hlogic_sc',
-        '4~5장 논리 연산 단락 평가 (Short-Circuit)',
+        'dm_hlogic_sc', '4~5장 논리 단락 평가 (Short-Circuit)',
         '다음 C 코드 실행 시 출력되는 결과는?',
-        choices,
-        [choices.indexOf(ansStr)],
+        choices, [choices.indexOf(ansStr)],
         {
           code: `int x = ${x}, y = ${y0};\nint r = (x ${op} ++y);\nprintf("%d %d", r, y);`,
-          exp: `${useAnd ? '&&는 앞이 0(거짓)이면 뒤(++y)를 아예 실행하지 않습니다!' : '||는 앞이 1(참)이면 뒤(++y)를 아예 실행하지 않습니다!'} 따라서 x=${x} → ++y ${evalRight ? `실행됨(y=${yFinal})` : `건너뜀(y=${yFinal})`} → 출력: ${ansStr}`
+          exp: `${useAnd ? '&&는 앞이 0이면 뒤를 실행 X!' : '||는 앞이 1이면 뒤를 실행 X!'} → ${ansStr}`
         }
       );
     }
-    // age / toeic 복합 조건 (2개 이상 + !)
-    const limAge = pick([28, 30, 32]);
-    const limToeic = pick([650, 700, 750, 800]);
+    const limAge = pick([28, 30, 32]), limToeic = pick([650, 700, 750, 800]);
     const age = randInt(limAge - 3, limAge + 3);
     const toeic = pick([limToeic - 100, limToeic - 50, limToeic, limToeic + 50, limToeic + 100]);
-    const useAnd = randInt(0, 1) === 1;
-    const useNot = randInt(0, 1) === 1;
+    const useAnd = randInt(0, 1) === 1, useNot = randInt(0, 1) === 1;
     const op = useAnd ? '&&' : '||';
     const c1 = age <= limAge, c2 = toeic >= limToeic;
     const raw = useAnd ? (c1 && c2 ? 1 : 0) : (c1 || c2 ? 1 : 0);
     const res = useNot ? (raw ? 0 : 1) : raw;
-    const expr = useNot
-      ? `!((age <= ${limAge}) ${op} (toeic >= ${limToeic}))`
-      : `(age <= ${limAge}) ${op} (toeic >= ${limToeic})`;
-    const choices = ['0', '1', `${c1 ? 1 : 0}${c2 ? 1 : 0}`, '-1', '컴파일 오류'];
+    const expr = useNot ? `!((age <= ${limAge}) ${op} (toeic >= ${limToeic}))` : `(age <= ${limAge}) ${op} (toeic >= ${limToeic})`;
     return makeMcq(
-      'dm_hlogic_cond',
-      '4~5장 복합 논리 조건식 평가',
+      'dm_hlogic_cond', '4~5장 복합 논리 조건식 평가',
       `int age = ${age}, toeic = ${toeic}; 일 때 출력값은?`,
-      choices,
-      [res],
+      ['0', '1', `${c1 ? 1 : 0}${c2 ? 1 : 0}`, '-1', '컴파일 오류'], [res],
       {
         code: `printf("%d", ${expr});`,
-        exp: `(${age} <= ${limAge})=${c1 ? 1 : 0}, (${toeic} >= ${limToeic})=${c2 ? 1 : 0} → ${op} 결과 ${raw}${useNot ? ` → !적용 ${res}` : ''}!`
+        exp: `(${age}<=${limAge})=${c1 ? 1 : 0}, (${toeic}>=${limToeic})=${c2 ? 1 : 0} → ${op} 결과 ${raw}${useNot ? ` → !적용 ${res}` : ''}!`
       }
     );
   }
@@ -634,20 +667,17 @@ window.generateDynamicMockExam = function () {
         `${String.fromCharCode(lowCode - 31)} ${lowCode}`
       ]);
       return makeMcq(
-        'dm_ascii_case',
-        '3장 ASCII 코드 대소문자 변환',
+        'dm_ascii_case', '3장 ASCII 코드 대소문자 변환',
         '아래 ASCII 코드 표를 참고해, 다음 코드의 출력 결과를 고르세요.',
-        choices,
-        [choices.indexOf(ansStr)],
+        choices, [choices.indexOf(ansStr)],
         {
           code: `char c = 'a' + ${k};\nprintf("%c %d", c - 32, c);`,
           showAsciiTable: true,
-          exp: `'a'(97)+${k}=${lowCode} → c-32=${lowCode - 32}('%c'='${upChar}'), c는 %d로 ${lowCode}!`
+          exp: `'a'(97)+${k}=${lowCode} → c-32=${lowCode - 32}('${upChar}'), c=%d로 ${lowCode}!`
         }
       );
     }
-    const d1 = randInt(2, 7);
-    const d2 = randInt(1, 5);
+    const d1 = randInt(2, 7), d2 = randInt(1, 5);
     const cCode = '0'.charCodeAt(0) + d1;
     const sumVal = d1 + d2;
     const ansStr = `${cCode} ${sumVal}`;
@@ -658,26 +688,22 @@ window.generateDynamicMockExam = function () {
       `${d1} ${cCode + d2}`
     ]);
     return makeMcq(
-      'dm_ascii_digit',
-      '3장 ASCII 숫자 문자 연산',
+      'dm_ascii_digit', '3장 ASCII 숫자 문자 연산',
       '아래 ASCII 코드 표를 참고해, 다음 코드의 출력 결과를 고르세요.',
-      choices,
-      [choices.indexOf(ansStr)],
+      choices, [choices.indexOf(ansStr)],
       {
         code: `char ch = '${d1}';\nprintf("%d %d", ch, (ch - '0') + ${d2});`,
         showAsciiTable: true,
-        exp: `'${d1}'의 ASCII 코드는 ${cCode}! (ch - '0') = ${cCode} - 48 = ${d1}이므로 ${d1} + ${d2} = ${sumVal}!`
+        exp: `'${d1}'의 ASCII 코드는 ${cCode}! (ch - '0') = ${d1}이므로 ${d1} + ${d2} = ${sumVal}!`
       }
     );
   }
 
   function genMcq2DInit5() {
-    const rows = randInt(2, 4);
-    const cols = pick([3, 4, 5]);
+    const rows = randInt(2, 4), cols = pick([3, 4, 5]);
     const nums = Array.from({ length: cols + 1 }, (_, i) => i + 1).join(', ');
     return makeMcq(
-      'dm_arr2d_init5',
-      '7장 2차원 배열 초기화 규칙',
+      'dm_arr2d_init5', '7장 2차원 배열 초기화 규칙',
       '다음 2차원 배열 초기화 문장 중 컴파일 오류("이니셜라이저가 너무 많음")가 발생하는 것은?',
       [
         `int a[${rows}][${cols}] = { ${nums} };`,
@@ -687,74 +713,35 @@ window.generateDynamicMockExam = function () {
         `int a[][${cols}] = { {1, 2}, {3, 4} };`
       ],
       [1],
-      { exp: `안쪽 중괄호 { }는 "하나의 행"을 의미하므로 열 크기(${cols})보다 많은 ${cols + 1}개를 넣은 초기화만 컴파일 오류! 1겹 중괄호나 행 크기 생략(열 크기 명시)은 모두 정상입니다.` }
+      { exp: `안쪽 중괄호 { }는 "하나의 행"을 의미하므로 열 크기(${cols})보다 많은 ${cols + 1}개를 넣은 문장만 오류!` }
     );
   }
 
   function genMcqSizeof5() {
-    const tp = pick([
-      { name: 'char', sz: 1 },
-      { name: 'short', sz: 2 },
-      { name: 'int', sz: 4 },
-      { name: 'double', sz: 8 }
-    ]);
+    const tp = pick([{ name: 'char', sz: 1 }, { name: 'short', sz: 2 }, { name: 'int', sz: 4 }, { name: 'double', sz: 8 }]);
     const mode = randInt(0, 2);
     if (mode === 0) {
       const r = randInt(2, 4), c = randInt(2, 5);
       const ansVal = tp.sz * r * c;
       const opts = uniqueInts(ansVal, [r * c, tp.sz * c, tp.sz * (r + c), ansVal * 2], 5);
-      return makeMcq(
-        'dm_sizeof_2d5',
-        '7장 2차원 배열 sizeof 전체 바이트',
-        `${tp.name} a[${r}][${c}]; 일 때 sizeof(a) 의 결과(바이트)는?`,
-        opts.map(String),
-        [opts.indexOf(ansVal)],
-        { exp: `${tp.name}(${tp.sz}B) × ${r}행 × ${c}열 = ${ansVal}바이트!` }
-      );
+      return makeMcq('dm_sizeof_2d5', '7장 2차원 배열 sizeof', `${tp.name} a[${r}][${c}]; 일 때 sizeof(a) 의 결과(바이트)는?`, opts.map(String), [opts.indexOf(ansVal)], { exp: `${tp.name}(${tp.sz}B) × ${r} × ${c} = ${ansVal}바이트!` });
     }
     if (mode === 1) {
-      const n = randInt(3, 9);
-      const ansVal = tp.sz * n;
+      const n = randInt(3, 9), ansVal = tp.sz * n;
       const opts = uniqueInts(ansVal, [n, tp.sz, tp.sz + n, ansVal * 2], 5);
-      return makeMcq(
-        'dm_sizeof_1d5',
-        '7장 1차원 배열 sizeof 전체 바이트',
-        `${tp.name} a[${n}]; 일 때 sizeof(a) 의 결과(바이트)는?`,
-        opts.map(String),
-        [opts.indexOf(ansVal)],
-        { exp: `${tp.name}(${tp.sz}B) × ${n}칸 = ${ansVal}바이트!` }
-      );
+      return makeMcq('dm_sizeof_1d5', '7장 1차원 배열 sizeof', `${tp.name} a[${n}]; 일 때 sizeof(a) 의 결과(바이트)는?`, opts.map(String), [opts.indexOf(ansVal)], { exp: `${tp.name}(${tp.sz}B) × ${n} = ${ansVal}바이트!` });
     }
-    const r = randInt(2, 4), c = randInt(3, 5);
-    const ansVal = tp.sz * c;
+    const r = randInt(2, 4), c = randInt(3, 5), ansVal = tp.sz * c;
     const opts = uniqueInts(ansVal, [tp.sz * r * c, tp.sz * r, c, tp.sz], 5);
-    return makeMcq(
-      'dm_sizeof_row5',
-      '7장 2차원 배열 한 행 sizeof(a[0])',
-      `${tp.name} a[${r}][${c}]; 일 때 sizeof(a[0]) (0행 1줄의 바이트 크기)은?`,
-      opts.map(String),
-      [opts.indexOf(ansVal)],
-      { exp: `a[0]은 열 ${c}개짜리 1차원 배열과 같습니다! ${tp.name}(${tp.sz}B) × ${c} = ${ansVal}바이트!` }
-    );
+    return makeMcq('dm_sizeof_row5', '7장 2차원 배열 한 행 sizeof(a[0])', `${tp.name} a[${r}][${c}]; 일 때 sizeof(a[0]) 의 결과(바이트)는?`, opts.map(String), [opts.indexOf(ansVal)], { exp: `a[0]은 열 ${c}개짜리 1차원 배열! ${tp.sz} × ${c} = ${ansVal}바이트!` });
   }
 
   function genMcqNestedCount5() {
     const mode = randInt(0, 2);
     if (mode === 0) {
-      const n = randInt(4, 7);
-      const ansVal = (n * (n + 1)) / 2;
+      const n = randInt(4, 7), ansVal = (n * (n + 1)) / 2;
       const opts = uniqueInts(ansVal, [n * n, n * 2, ansVal - n, ansVal + n], 5);
-      return makeMcq(
-        'dm_nested_tri5',
-        '6장 삼각형 중첩 for 실행 횟수',
-        '다음 코드에서 printf("*"); 는 총 몇 번 실행되는가?',
-        opts.map(x => `${x}번`),
-        [opts.indexOf(ansVal)],
-        {
-          code: `for (int i = 1; i <= ${n}; i++) {\n    for (int j = 1; j <= i; j++) {\n        printf("*");\n    }\n}`,
-          exp: `${Array.from({ length: n }, (_, k) => k + 1).join(' + ')} = ${ansVal}번!`
-        }
-      );
+      return makeMcq('dm_nested_tri5', '6장 삼각형 중첩 for 횟수', '다음 코드에서 printf("*"); 는 총 몇 번 실행되는가?', opts.map(x => `${x}번`), [opts.indexOf(ansVal)], { code: `for (int i = 1; i <= ${n}; i++) {\n    for (int j = 1; j <= i; j++) {\n        printf("*");\n    }\n}`, exp: `1+2+..+${n} = ${ansVal}번!` });
     }
     if (mode === 1) {
       const a = randInt(3, 8);
@@ -762,462 +749,136 @@ window.generateDynamicMockExam = function () {
       if (b === a) b = (b % 6) + 3;
       const ansVal = a * b;
       const opts = uniqueInts(ansVal, [a + b, (a - 1) * b, a * (b + 1), ansVal - a], 5);
-      return makeMcq(
-        'dm_nested_rect5',
-        '6장 중첩 for 실행 횟수',
-        '다음 중첩 for문에서 printf("*"); 는 총 몇 번 실행되는가?',
-        opts.map(x => `${x}번`),
-        [opts.indexOf(ansVal)],
-        {
-          code: `for (int i = 1; i <= ${a}; i++) {\n    for (int k = 1; k <= ${b}; k++) {\n        printf("*");\n    }\n}`,
-          exp: `바깥 ${a}회 × 안쪽 ${b}회 = 총 ${ansVal}번!`
-        }
-      );
+      return makeMcq('dm_nested_rect5', '6장 중첩 for 횟수', '다음 중첩 for문에서 printf("*"); 는 총 몇 번 실행되는가?', opts.map(x => `${x}번`), [opts.indexOf(ansVal)], { code: `for (int i = 1; i <= ${a}; i++) {\n    for (int k = 1; k <= ${b}; k++) {\n        printf("*");\n    }\n}`, exp: `${a} × ${b} = ${ansVal}번!` });
     }
-    // break가 섞인 중첩 for 횟수!
-    const outer = randInt(3, 5);
-    const stopJ = randInt(2, 4);
-    const ansVal = outer * (stopJ - 1);
+    const outer = randInt(3, 5), stopJ = randInt(2, 4), ansVal = outer * (stopJ - 1);
     const opts = uniqueInts(ansVal, [outer * stopJ, outer * 5, stopJ - 1, ansVal + outer], 5);
-    return makeMcq(
-      'dm_nested_brk5',
-      '6장 break 포함 중첩 for 실행 횟수',
-      '다음 코드에서 printf("*"); 는 총 몇 번 실행되는가?',
-      opts.map(x => `${x}번`),
-      [opts.indexOf(ansVal)],
-      {
-        code: `for (int i = 1; i <= ${outer}; i++) {\n    for (int j = 1; j <= 5; j++) {\n        if (j == ${stopJ}) break;\n        printf("*");\n    }\n}`,
-        exp: `바깥 ${outer}회마다 안쪽 j=1..${stopJ - 1} (${stopJ - 1}회) 출력 후 break! 총 ${outer} × ${stopJ - 1} = ${ansVal}번!`
-      }
-    );
+    return makeMcq('dm_nested_brk5', '6장 break 포함 중첩 for 횟수', '다음 코드에서 printf("*"); 는 총 몇 번 실행되는가?', opts.map(x => `${x}번`), [opts.indexOf(ansVal)], { code: `for (int i = 1; i <= ${outer}; i++) {\n    for (int j = 1; j <= 5; j++) {\n        if (j == ${stopJ}) break;\n        printf("*");\n    }\n}`, exp: `${outer} × ${stopJ - 1} = ${ansVal}번!` });
   }
 
   function genMcqLoopEnd5() {
-    const start = pick([0, 1, 2]);
-    const step = pick([2, 3]);
-    const inclusive = randInt(0, 1) === 1;
+    const start = pick([0, 1, 2]), step = pick([2, 3]), inclusive = randInt(0, 1) === 1;
     const limit = pick([9, 10, 11, 12, 13, 14]);
     let cnt = 0, i = start;
     while (inclusive ? i <= limit : i < limit) { cnt++; i += step; }
-    const fin = i;
-    const ansStr = `${cnt}회 / i=${fin}`;
-    const choices = uniqueStrings(ansStr, [
-      `${cnt - 1}회 / i=${fin}`,
-      `${cnt}회 / i=${fin - step}`,
-      `${cnt + 1}회 / i=${fin + step}`,
-      `${cnt - 1}회 / i=${fin - step}`,
-      `${cnt + 1}회 / i=${fin}`
-    ]);
-    return makeMcq(
-      'dm_loop_end5',
-      '6장 for 반복 횟수 & 종료 직후 i',
-      `for (i = ${start}; i ${inclusive ? '<=' : '<'} ${limit}; i += ${step}) { }  이 루프의 반복 횟수와 종료 직후 i의 값은?`,
-      choices,
-      [choices.indexOf(ansStr)],
-      { exp: `i를 ${start}부터 ${step}씩 더해 ${inclusive ? `${limit} 이하` : `${limit} 미만`}일 동안 세면 총 ${cnt}회 실행되고, 마지막 증감으로 i=${fin}이 되어 조건이 거짓이 되며 탈출합니다!` }
-    );
+    const ansStr = `${cnt}회 / i=${i}`;
+    const choices = uniqueStrings(ansStr, [`${cnt - 1}회 / i=${i}`, `${cnt}회 / i=${i - step}`, `${cnt + 1}회 / i=${i + step}`, `${cnt - 1}회 / i=${i - step}`, `${cnt + 1}회 / i=${i}`]);
+    return makeMcq('dm_loop_end5', '6장 for 반복 횟수 & 종료 직후 i', `for (i = ${start}; i ${inclusive ? '<=' : '<'} ${limit}; i += ${step}) { }  반복 횟수와 종료 직후 i의 값은?`, choices, [choices.indexOf(ansStr)], { exp: `${cnt}회 실행 후 마지막 증감으로 i=${i}에서 조건이 거짓이 되어 탈출!` });
   }
 
   function genMcqOverflow5() {
     const mode = randInt(0, 3);
-    if (mode === 0) {
-      return makeMcq(
-        'dm_ovf_ushort5',
-        '3장 unsigned short 오버플로우',
-        'unsigned short u = 65535; u = u + 1; 실행 직후 u의 값은?',
-        ['65536', '0', '-32768', '-1', '32767'],
-        [1],
-        { exp: 'unsigned short(2B)의 표현 범위는 0 ~ 65535! 최댓값 65535에서 1을 더하면 최솟값 0으로 돌아갑니다.' }
-      );
-    }
-    if (mode === 1) {
-      return makeMcq(
-        'dm_ovf_short5',
-        '3장 short 오버플로우',
-        'short s = 32767; s = s + 1; 실행 직후 s의 값은?',
-        ['32768', '0', '-32768', '-1', '65535'],
-        [2],
-        { exp: 'signed short(2B)의 범위는 -32768 ~ 32767! 최댓값 32767에서 1을 더하면 -32768로 한 바퀴 돕니다.' }
-      );
-    }
-    if (mode === 2) {
-      return makeMcq(
-        'dm_ovf_char5',
-        '3장 char 오버플로우',
-        'char c = 127; c = c + 1; 실행 후 printf("%d", c); 의 출력은?',
-        ['128', '0', '-128', '-1', '255'],
-        [2],
-        { exp: 'signed char(1B) 범위는 -128 ~ 127! 최댓값을 넘으면 최솟값 -128이 됩니다.' }
-      );
-    }
-    return makeMcq(
-      'dm_ovf_uchar5',
-      '3장 unsigned char 오버플로우',
-      'unsigned char c = 255; c = c + 1; 실행 후 printf("%d", c); 의 출력은?',
-      ['256', '0', '-128', '-1', '127'],
-      [1],
-      { exp: 'unsigned char(1B) 범위는 0 ~ 255! 넘치면 최솟값 0으로 순환합니다.' }
-    );
+    if (mode === 0) return makeMcq('dm_ovf_ushort5', '3장 unsigned short 오버플로우', 'unsigned short u = 65535; u = u + 1; 실행 직후 u의 값은?', ['65536', '0', '-32768', '-1', '32767'], [1], { exp: 'unsigned short(2B) 범위는 0~65535! 넘치면 0!' });
+    if (mode === 1) return makeMcq('dm_ovf_short5', '3장 short 오버플로우', 'short s = 32767; s = s + 1; 실행 직후 s의 값은?', ['32768', '0', '-32768', '-1', '65535'], [2], { exp: 'signed short(2B) 범위는 -32768~32767! 넘치면 -32768!' });
+    if (mode === 2) return makeMcq('dm_ovf_char5', '3장 char 오버플로우', 'char c = 127; c = c + 1; 실행 후 printf("%d", c); 의 출력은?', ['128', '0', '-128', '-1', '255'], [2], { exp: 'signed char(1B) 범위는 -128~127! 넘치면 -128!' });
+    return makeMcq('dm_ovf_uchar5', '3장 unsigned char 오버플로우', 'unsigned char c = 255; c = c + 1; 실행 후 printf("%d", c); 의 출력은?', ['256', '0', '-128', '-1', '127'], [1], { exp: 'unsigned char(1B) 범위는 0~255! 넘치면 0!' });
   }
 
   function genMcqSwap5() {
-    return makeMcq(
-      'dm_swap5',
-      '7장 배열 요소 교환 (swap)',
-      '배열의 두 요소 list[i]와 list[least]를 교환하는 코드이다. 빈칸 (A), (B)에 알맞은 것은?',
-      [
-        '(A) list[i] = list[least];  (B) list[least] = temp;',
-        '(A) list[least] = list[i];  (B) list[i] = temp;',
-        '(A) list[i] = temp;  (B) list[least] = list[i];',
-        '(A) list[least] = temp;  (B) list[i] = list[least];',
-        '(A) temp = list[least];  (B) list[i] = temp;'
-      ],
-      [0],
-      {
-        code: `temp = list[i];\n(A);\n(B);`,
-        exp: '교환 3단계: ① temp에 list[i] 보관 → ② list[i] = list[least] 덮어쓰기 → ③ list[least] = temp 복원!'
-      }
-    );
+    return makeMcq('dm_swap5', '7장 배열 요소 교환 (swap)', '배열의 두 요소 list[i]와 list[least]를 교환하는 코드이다. 빈칸 (A), (B)에 알맞은 것은?', [
+      '(A) list[i] = list[least];  (B) list[least] = temp;',
+      '(A) list[least] = list[i];  (B) list[i] = temp;',
+      '(A) list[i] = temp;  (B) list[least] = list[i];',
+      '(A) list[least] = temp;  (B) list[i] = list[least];',
+      '(A) temp = list[least];  (B) list[i] = temp;'
+    ], [0], { code: `temp = list[i];\n(A);\n(B);`, exp: '① temp 보관 → ② list[i] = list[least] → ③ list[least] = temp!' });
   }
 
   function genMcqIdentMulti5() {
     const numInv = randInt(2, 3);
     const valids = uniqueSample(['_for_', 'for_while', 'score_1', '_total', 'sum2', 'my_val'], 5 - numInv);
     const invalids = uniqueSample(['2nd_val', 'my score', 'while', 'for', '9abc', 'my-score'], numInv);
-    const choices = [...valids, ...invalids];
-    const answers = invalids.map((_, i) => valids.length + i);
-    return makeMcq(
-      'dm_ident_multi5',
-      '3장 변수 이름(식별자) 규칙 ★5지선다 모두 고르세요',
-      '[모두 고르세요] 다음 중 C언어 변수 이름(식별자)으로 사용할 수 없는 것을 모두 고르세요.',
-      choices,
-      answers,
-      {
-        multi: true,
-        exp: `불가: ${invalids.join(', ')} (숫자 시작·공백·특수문자(-)·키워드 단독 불가). 가능: ${valids.join(', ')} (밑줄 _ 결합 식별자는 정상!).`
-      }
-    );
+    return makeMcq('dm_ident_multi5', '3장 식별자 규칙 ★5지선다 모두 고르세요', '[모두 고르세요] 다음 중 C언어 변수 이름으로 사용할 수 없는 것을 모두 고르세요.', [...valids, ...invalids], invalids.map((_, i) => valids.length + i), { multi: true, exp: `불가: ${invalids.join(', ')} / 가능: ${valids.join(', ')}.` });
   }
 
   function genMcqArrDeclMulti5() {
-    const neg = -randInt(2, 9);
-    const dec = `${randInt(2, 7)}.${randInt(1, 9)}`;
-    const choices = [
-      'int s[size];',
-      `int s[${neg}];`,
-      `int s[${dec}];`,
-      'int s[SIZE];',
-      'int s[] = {1, 2, 3};'
-    ];
-    return makeMcq(
-      'dm_arrdecl_multi5',
-      '7장 배열 선언 크기 규칙 ★5지선다 모두 고르세요',
-      '[모두 고르세요] 다음 배열 선언 중 컴파일 오류가 나는 것을 모두 고르세요. (int size = 5; #define SIZE 10)',
-      choices,
-      [0, 1, 2],
-      {
-        multi: true,
-        exp: '배열 크기는 양의 정수 상수 또는 #define 기호 상수만 가능합니다! 변수·음수·실수·0은 오류.'
-      }
-    );
+    const neg = -randInt(2, 9), dec = `${randInt(2, 7)}.${randInt(1, 9)}`;
+    return makeMcq('dm_arrdecl_multi5', '7장 배열 선언 크기 ★5지선다 모두 고르세요', '[모두 고르세요] 다음 배열 선언 중 컴파일 오류가 나는 것을 모두 고르세요. (int size = 5; #define SIZE 10)', ['int s[size];', `int s[${neg}];`, `int s[${dec}];`, 'int s[SIZE];', 'int s[] = {1, 2, 3};'], [0, 1, 2], { multi: true, exp: '양의 정수 상수 또는 #define 기호 상수만 허용!' });
   }
 
   function genMcqInfLoopMulti5() {
-    const choices = [
-      'for ( ; ; ) printf("A");',
-      'int i = 0; while (i < 5) { printf("A"); }',
-      'while (-1) { printf("A"); }',
-      'while (0) { printf("A"); }',
-      'for ( ; ; ) { break; }'
-    ];
-    return makeMcq(
-      'dm_infloop_multi5',
-      '6장 무한 루프 판별 ★5지선다 모두 고르세요',
-      '[모두 고르세요] 다음 중 무한 루프가 되는 코드를 모두 고르세요.',
-      choices,
-      [0, 1, 2],
-      {
-        multi: true,
-        exp: 'for(;;), 증감식 없는 while(i<5), 0이 아닌 음수 조건 while(-1)은 무한 루프! while(0)은 0회 실행, break가 있으면 1회 실행 후 종료.'
-      }
-    );
+    return makeMcq('dm_infloop_multi5', '6장 무한 루프 판별 ★5지선다 모두 고르세요', '[모두 고르세요] 다음 중 무한 루프가 되는 코드를 모두 고르세요.', ['for ( ; ; ) printf("A");', 'int i = 0; while (i < 5) { printf("A"); }', 'while (-1) { printf("A"); }', 'while (0) { printf("A"); }', 'for ( ; ; ) { break; }'], [0, 1, 2], { multi: true, exp: 'for(;;), 증감식 빠진 while, while(-1)은 무한 루프!' });
   }
 
   function genMcqExprMulti5() {
     const k = randInt(2, 9);
-    const choices = [
-      `${k * 10} = x + y`,
-      'x + y = y',
-      'x = y = 0',
-      `(x >= y) + ${k}`,
-      '(x == y)'
-    ];
-    return makeMcq(
-      'dm_expr_multi5',
-      '4장 올바른 대입 수식 ★5지선다 모두 고르세요',
-      '[모두 고르세요] int x = 1; int y = 2; 일 때, 올바른 C 수식이 아닌 것을 모두 고르세요.',
-      choices,
-      [0, 1],
-      {
-        multi: true,
-        exp: '대입(=) 왼쪽에는 반드시 변수 1개만 와야 합니다! 상수나 수식(x + y)이 왼쪽이면 컴파일 오류.'
-      }
-    );
+    return makeMcq('dm_expr_multi5', '4장 올바른 대입 수식 ★5지선다 모두 고르세요', '[모두 고르세요] int x = 1; int y = 2; 일 때, 올바른 C 수식이 아닌 것을 모두 고르세요.', [`${k * 10} = x + y`, 'x + y = y', 'x = y = 0', `(x >= y) + ${k}`, '(x == y)'], [0, 1], { multi: true, exp: '대입(=) 왼쪽에는 변수 1개만 올 수 있습니다!' });
   }
 
-  // 정제된 순수 C 개념 5지선다 은행 (원시 ASCII 암기 문제 제외!)
   const conceptBank5 = [
-    {
-      id: 'cb_compile', source: '1장 개발 과정',
-      q: 'C 프로그램 개발 과정(편집 → 컴파일 → 링크 → 실행)에 대한 설명 중 잘못된 것은?',
-      choices: [
-        '문법(syntax) 오류가 있어도 목적 파일(.obj)은 정상 생성된다.',
-        '.c 소스 파일은 사람이 읽을 수 있는 텍스트 파일이다.',
-        '컴파일이 끝나면 기계어로 된 목적 파일(.obj)이 생성된다.',
-        '링크는 .obj 파일과 라이브러리를 묶어 실행 파일(.exe)을 만든다.',
-        '.obj 파일은 단독으로 바로 실행할 수 없다.'
-      ],
-      answers: [0],
-      exp: '문법 오류가 있으면 컴파일 단계에서 실패해 .obj 파일 자체가 생성되지 않습니다!'
-    },
-    {
-      id: 'cb_main', source: '2장 프로그램 구조',
-      q: 'C언어 기초 문법에 대한 설명 중 잘못된 것은?',
-      choices: [
-        '컴파일 및 실행의 시작점은 #include <stdio.h> 지시자이다.',
-        '가장 먼저 실행되는 함수는 main() 함수이다.',
-        '중괄호 { }로 여러 문장을 묶은 것을 블록(block)이라 한다.',
-        '변수는 값을 저장하기 전에 반드시 먼저 선언해야 한다.',
-        '일반 문장은 끝이 세미콜론(;)으로 끝난다.'
-      ],
-      answers: [0],
-      exp: '#include는 전처리기 지시자일 뿐! 실행의 시작점은 반드시 main() 함수입니다.'
-    },
-    {
-      id: 'cb_define', source: '3장 기호 상수 #define',
-      q: '기호 상수(#define)에 대한 설명 중 잘못된 것은?',
-      choices: [
-        '#define PI = 3.14 처럼 등호(=)를 반드시 써야 한다.',
-        '#define 문장 끝에는 세미콜론(;)을 붙이지 않는다.',
-        '#define은 일반적으로 main 함수 밖 위쪽에 작성한다.',
-        '#define으로 정의한 상수는 배열 크기로 쓸 수 있다.',
-        '컴파일 전 전처리기가 이름 부분을 값으로 단순 치환한다.'
-      ],
-      answers: [0],
-      exp: '#define에는 등호(=)와 세미콜론(;)을 모두 쓰지 않고 #define PI 3.14 로 작성합니다!'
-    },
-    {
-      id: 'cb_printf_dbl', source: '4장 형식 지정자 불일치',
-      q: 'printf("%d", 3.4); 문장을 실행했을 때 발생하는 결과는?',
-      choices: [
-        '쓰레기값(예상할 수 없는 정수)이 출력된다.',
-        '3 (소수점 자동 버림)',
-        '3.4 (실수 그대로 출력)',
-        '4 (반올림)',
-        '0 (초기화 값 출력)'
-      ],
-      answers: [0],
-      exp: '3.4는 기본 double 타입! 형변환 (int)3.4 없이 %d로 출력하면 타입 불일치로 쓰레기값이 나옵니다.'
-    },
-    {
-      id: 'cb_trunc_round', source: '4장 절삭 vs 반올림',
-      q: '실수 3.46789에 대해 (int)3.46789 와 printf("%.2lf", 3.46789) 의 차이를 바르게 설명한 것은?',
-      choices: [
-        '(int) 형변환은 절삭(3), %.2lf 출력은 반올림(3.47)',
-        '둘 다 반올림: 3 / 3.47',
-        '둘 다 절삭: 3 / 3.46',
-        '(int) 형변환은 반올림(3), %.2lf 출력은 절삭(3.46)',
-        '(int) 형변환은 올림(4), %.2lf 출력은 반올림(3.47)'
-      ],
-      answers: [0],
-      exp: '(int) 캐스팅은 무조건 버림(절삭), printf의 %.2lf는 셋째 자리에서 반올림합니다!'
-    },
-    {
-      id: 'cb_fmt_pair', source: '3장 실수 형식 지정자',
-      q: 'C언어에서 float과 double 변수를 입출력(printf/scanf)할 때 정석 형식 지정자 짝꿍은?',
-      choices: [
-        'float → %f, double → %lf',
-        'float → %lf, double → %f',
-        'float → %f, double → %d',
-        'float → %d, double → %lf',
-        'float → %c, double → %lf'
-      ],
-      answers: [0],
-      exp: '정석 짝꿍은 float=%f, double=%lf 입니다!'
-    },
-    {
-      id: 'cb_while_do', source: '6장 while vs do-while',
-      q: 'int n = 0; 일 때 while(n > 0)과 do-while(n > 0);의 최소 실행 횟수는?',
-      choices: [
-        'while 0회, do-while 1회',
-        '둘 다 0회',
-        '둘 다 1회',
-        'while 1회, do-while 0회',
-        'while 0회, do-while 무한회'
-      ],
-      answers: [0],
-      exp: 'do-while은 조건을 검사하기 전에 몸체를 무조건 먼저 1번 실행합니다!'
-    },
-    {
-      id: 'cb_do_semi', source: '6장 do-while 문법',
-      q: 'do-while 문법에서 반드시 세미콜론(;)을 붙여야 하는 위치는?',
-      choices: [
-        '} while (조건식); 끝',
-        'do; 바로 뒤',
-        'do { 중괄호 앞',
-        '조건식 괄호 안',
-        '어디에도 붙이지 않는다'
-      ],
-      answers: [0],
-      exp: 'do { ... } while (조건식); 끝에 세미콜론이 없으면 컴파일 오류!'
-    },
-    {
-      id: 'cb_break_scope', source: '6장 중첩 루프 break',
-      q: '이중 for문 안쪽 루프에서 break;를 만나면 일어나는 일은?',
-      choices: [
-        '자신이 속한 안쪽 루프 1개만 빠져나간다.',
-        '바깥쪽과 안쪽 루프를 모두 빠져나간다.',
-        '현재 회차만 건너뛰고 안쪽 루프를 계속 돈다.',
-        '프로그램 전체가 즉시 종료된다.',
-        '컴파일 오류가 발생한다.'
-      ],
-      answers: [0],
-      exp: 'break는 자신이 속한 가장 가까운 반복문(또는 switch) 1개만 탈출합니다!'
-    },
-    {
-      id: 'cb_continue', source: '6장 for문 continue',
-      q: 'for (i = 0; i < 5; i++) 몸체 안에서 continue;를 만나면 즉시 이동하는 곳은?',
-      choices: [
-        '증감식 (i++) → 조건식 (i < 5)',
-        '초기화식 (i = 0)',
-        'for문 바깥 다음 줄',
-        'main() 함수의 return 0;',
-        '현재 줄을 한 번 더 실행'
-      ],
-      answers: [0],
-      exp: 'continue는 남은 몸체를 건너뛰고 증감식 → 조건식 검사 순서로 이동합니다!'
-    },
-    {
-      id: 'cb_scanf_arr', source: '7장 배열과 scanf',
-      q: '1차원 배열에 대한 설명 중 잘못된 것은?',
-      choices: [
-        '정수 배열 요소에 scanf("%d", scores[i]); 처럼 &를 생략해 입력받는다.',
-        '초기값이 부족한 나머지 칸은 자동으로 0으로 채워진다.',
-        '초기값이 배열 크기보다 많으면 컴파일 오류가 난다.',
-        '초기화하지 않은 지역 배열에는 쓰레기값이 들어 있다.',
-        '문자열 char s[10]; 입력 시 scanf("%s", s); 처럼 &를 생략한다.'
-      ],
-      answers: [0],
-      exp: '개별 정수 요소 scores[i]는 int 변수 하나와 같으므로 scanf("%d", &scores[i]); 처럼 &가 필수입니다!'
-    },
-    {
-      id: 'cb_getchar', source: '3장 입력 버퍼',
-      q: '숫자 scanf("%d", &n); 직후 문자 scanf("%c", &c);를 쓸 때 버퍼의 \'\\n\'을 비우는 함수는?',
-      choices: [
-        'getchar()',
-        'printf()',
-        'sizeof()',
-        'return 0',
-        'flush()'
-      ],
-      answers: [0],
-      exp: '엔터키(\\n)가 입력 버퍼에 남아 문자 입력으로 먹히므로 getchar(); 로 비워줍니다!'
-    },
-    {
-      id: 'cb_oob', source: '7장 인덱스 범위 초과',
-      q: '원소가 n개인 배열 int a[n]; 에서 인덱스 범위와 a[n] 접근 시 현상으로 옳은 것은?',
-      choices: [
-        '첫 0, 마지막 n-1, 범위 초과 시 컴파일러가 검사하지 않아 위험한 오류 발생 가능',
-        '첫 1, 마지막 n, 범위 초과 시 오류 없음',
-        '첫 0, 마지막 n, 범위 초과 시 자동으로 0 반환',
-        '첫 0, 마지막 n-1, 컴파일러가 항상 자동으로 막아줌',
-        '첫 -1, 마지막 n-2, 자동으로 첫 원소 반환'
-      ],
-      answers: [0],
-      exp: '배열 인덱스는 0 ~ n-1이며, C 컴파일러는 범위 초과를 검사하지 않습니다!'
-    },
-    {
-      id: 'cb_if_assign', source: '5장 == vs =',
-      q: 'int x = 10; if (x = 0) printf("A"); else printf("B"); 실행 결과와 이유로 옳은 것은?',
-      choices: [
-        'x에 0이 대입되고 거짓 판정되어 B가 출력된다.',
-        '10과 0이 달라 거짓이므로 B가 출력되고 x는 10 유지.',
-        '컴파일 오류가 발생한다.',
-        'x에 0이 대입되고 참 판정되어 A가 출력된다.',
-        '아무것도 출력되지 않는다.'
-      ],
-      answers: [0],
-      exp: '==가 아니라 대입 =이므로 x가 0으로 바뀌고, 대입식 값(0)이 거짓이라 B가 출력됩니다!'
-    }
+    { id: 'cb_compile', source: '1장 개발 과정', q: 'C 프로그램 개발 과정(편집 → 컴파일 → 링크 → 실행)에 대한 설명 중 잘못된 것은?', choices: ['문법 오류가 있어도 목적 파일(.obj)은 정상 생성된다.', '.c 소스 파일은 텍스트 파일이다.', '컴파일 후 기계어 목적 파일(.obj)이 생성된다.', '링크는 .obj와 라이브러리를 묶어 .exe를 만든다.', '.obj 파일은 단독 실행할 수 없다.'], answers: [0], exp: '문법 오류가 있으면 컴파일 실패로 .obj가 생성되지 않습니다!' },
+    { id: 'cb_main', source: '2장 프로그램 구조', q: 'C언어 기초 문법에 대한 설명 중 잘못된 것은?', choices: ['실행 시작점은 #include <stdio.h> 지시자이다.', '가장 먼저 실행되는 함수는 main() 함수이다.', '중괄호 { }로 묶은 것을 블록이라 한다.', '변수는 사용 전 반드시 먼저 선언해야 한다.', '일반 문장은 세미콜론(;)으로 끝난다.'], answers: [0], exp: '실행 시작점은 반드시 main() 함수입니다!' },
+    { id: 'cb_define', source: '3장 기호 상수 #define', q: '기호 상수(#define)에 대한 설명 중 잘못된 것은?', choices: ['#define PI = 3.14 처럼 등호(=)를 반드시 써야 한다.', '#define 문장 끝에 세미콜론(;)을 붙이지 않는다.', '#define은 보통 main 함수 밖에 작성한다.', '#define 상수는 배열 크기로 쓸 수 있다.', '전처리기가 이름을 값으로 단순 치환한다.'], answers: [0], exp: '#define에는 등호(=)와 세미콜론(;)을 쓰지 않습니다!' },
+    { id: 'cb_printf_dbl', source: '4장 형식 지정자 불일치', q: 'printf("%d", 3.4); 문장을 실행했을 때 발생하는 결과는?', choices: ['쓰레기값이 출력된다.', '3 (자동 버림)', '3.4 (그대로 출력)', '4 (반올림)', '0 (초기화 값)'], answers: [0], exp: '3.4는 double이므로 %d와 타입 불일치 → 쓰레기값!' },
+    { id: 'cb_trunc_round', source: '4장 절삭 vs 반올림', q: '(int)3.46789 와 printf("%.2lf", 3.46789) 의 차이를 바르게 설명한 것은?', choices: ['(int)는 절삭(3), %.2lf는 반올림(3.47)', '둘 다 반올림: 3 / 3.47', '둘 다 절삭: 3 / 3.46', '(int)는 반올림(3), %.2lf는 절삭(3.46)', '(int)는 올림(4), %.2lf는 반올림(3.47)'], answers: [0], exp: '형변환은 절삭, %.2lf 출력은 반올림!' },
+    { id: 'cb_fmt_pair', source: '3장 실수 형식 지정자', q: 'float과 double 변수를 입출력할 때 정석 형식 지정자 짝꿍은?', choices: ['float → %f, double → %lf', 'float → %lf, double → %f', 'float → %f, double → %d', 'float → %d, double → %lf', 'float → %c, double → %lf'], answers: [0], exp: 'float=%f, double=%lf!' },
+    { id: 'cb_while_do', source: '6장 while vs do-while', q: 'int n = 0; 일 때 while(n > 0)과 do-while(n > 0);의 최소 실행 횟수는?', choices: ['while 0회, do-while 1회', '둘 다 0회', '둘 다 1회', 'while 1회, do-while 0회', 'while 0회, do-while 무한회'], answers: [0], exp: 'do-while은 무조건 최소 1회 실행!' },
+    { id: 'cb_do_semi', source: '6장 do-while 문법', q: 'do-while 문법에서 반드시 세미콜론(;)을 붙여야 하는 위치는?', choices: ['} while (조건식); 끝', 'do; 바로 뒤', 'do { 중괄호 앞', '조건식 괄호 안', '어디에도 붙이지 않는다'], answers: [0], exp: '} while (조건식); 끝에 세미콜론 필수!' },
+    { id: 'cb_scanf_arr', source: '7장 배열과 scanf', q: '1차원 배열에 대한 설명 중 잘못된 것은?', choices: ['정수 요소 입력 시 scanf("%d", scores[i]); 처럼 &를 생략한다.', '초기값 부족분은 0으로 채워진다.', '초기값이 크기보다 많으면 컴파일 오류다.', '미초기화 지역 배열에는 쓰레기값이 들어 있다.', '문자열 %s 입력 시 배열명 앞에 &를 생략한다.'], answers: [0], exp: '개별 정수 요소 scores[i]에는 &가 필수!' },
+    { id: 'cb_getchar', source: '3장 입력 버퍼', q: '숫자 scanf("%d", &n); 직후 문자 scanf("%c", &c);를 쓸 때 \'\\n\'을 비우는 함수는?', choices: ['getchar()', 'printf()', 'sizeof()', 'return 0', 'flush()'], answers: [0], exp: 'getchar()로 입력 버퍼의 줄바꿈을 제거!' },
+    { id: 'cb_oob', source: '7장 인덱스 범위 초과', q: '원소 n개인 배열 int a[n]; 에서 인덱스 범위와 a[n] 접근 시 현상으로 옳은 것은?', choices: ['0 ~ n-1, 범위 초과 시 컴파일러가 검사하지 않아 위험한 오류 가능', '1 ~ n, 범위 초과 시 오류 없음', '0 ~ n, 범위 초과 시 자동 0 반환', '0 ~ n-1, 컴파일러가 항상 막아줌', '-1 ~ n-2, 첫 원소 반환'], answers: [0], exp: '인덱스는 0~n-1이며 C는 범위 초과를 검사하지 않습니다!' }
   ];
 
-  // ---------- 26 Procedural Output-Tracing Generators (Hard Edition) ----------
+  // ---------- 35 Procedural Output-Tracing Generators (Varied & Hard!) ----------
   function trComplexPrecLogic() {
-    const a = pick([0, 1, 2]);
-    const b = randInt(2, 4);
-    const c = randInt(2, 5);
-    const d = randInt(4, 14);
+    const a = pick([0, 1, 2]), b = randInt(2, 4), c = randInt(2, 5), d = randInt(4, 14);
     const p = pick([0, 1]), q = pick([0, 1]), r = pick([0, 1]);
     const res1 = ((a === 0 ? 1 : 0) + b * c > d) ? 1 : 0;
     const res2 = (p !== 0 || (q !== 0 && r === 0)) ? 1 : 0;
-    return makeTrace(
-      'dt_hprec_cplx', '4~5장 복합 우선순위 (!, *, +, >, &&, ||)', '복합 연산자 우선순위 출력값',
+    return makeTrace('dt_hprec_cplx', '4~5장 복합 우선순위 (!, *, +, >, &&, ||)', '복합 연산자 우선순위 출력값',
       `#include <stdio.h>\nint main(void) {\n    printf("%d %d", !${a} + ${b} * ${c} > ${d}, ${p} || ${q} && !${r});\n    return 0;\n}`,
-      `${res1} ${res2}`,
-      '우선순위: 단항(!) > 산술(* > +) > 관계(>) > && > || !',
-      [
-        `앞식: (!${a})+(${b}*${c}) > ${d} → ${(a === 0 ? 1 : 0) + b * c} > ${d} → ${res1}`,
-        `뒷식: ${p} || (${q} && !${r}) → ${p} || ${(q !== 0 && r === 0) ? 1 : 0} → ${res2}`
-      ],
-      { cats: ['weak', 'ch5'] }
-    );
+      `${res1} ${res2}`, '단항(!) > 산술(* > +) > 관계(>) > && > || !',
+      [`앞식: ${res1}`, `뒷식: ${res2}`], { cats: ['weak', 'ch5'] });
   }
 
   function trRelEqPrec() {
-    const a = pick([0, 1]);
-    const b = randInt(1, 5);
-    const c = randInt(2, 6);
+    const a = pick([0, 1]), b = randInt(1, 5), c = randInt(2, 6);
     const r1 = (a === (b < c ? 1 : 0)) ? 1 : 0;
     const r2 = ((a === b ? 1 : 0) < c) ? 1 : 0;
-    return makeTrace(
-      'dt_rel_eq_prec', '4장 관계(<) vs 동등(==) 우선순위', '괄호 유무에 따른 == 와 < 조합',
+    return makeTrace('dt_rel_eq_prec', '4장 관계(<) vs 동등(==) 우선순위', '괄호 유무에 따른 == 와 < 조합',
       `#include <stdio.h>\nint main(void) {\n    printf("%d %d", ${a} == ${b} < ${c}, (${a} == ${b}) < ${c});\n    return 0;\n}`,
-      `${r1} ${r2}`,
-      '관계 연산자(<)가 동등 연산자(==)보다 먼저 계산됩니다!',
-      [
-        `앞식: ${a} == (${b} < ${c}) → ${a} == ${b < c ? 1 : 0} → ${r1}`,
-        `뒷식: (${a} == ${b}) < ${c} → ${a === b ? 1 : 0} < ${c} → ${r2}`
-      ]
-    );
+      `${r1} ${r2}`, '관계(<)가 동등(==)보다 먼저 계산됩니다!',
+      [`${a} == (${b} < ${c}) → ${r1}`, `(${a} == ${b}) < ${c} → ${r2}`]);
+  }
+
+  function trDivModChain() {
+    const a = randInt(17, 41), b = randInt(4, 9), c = randInt(2, 4);
+    const d = randInt(2, 5), e = randInt(3, 8), f = randInt(1, 4);
+    const s1 = a % b;
+    const s2 = Math.trunc(s1 / c);
+    const s3 = d * (e - f);
+    const y = s2 + s3;
+    return makeTrace('dt_divmod_chain', '4장 우선순위 & 좌결합 (강의 핵심 예제형)', 'a % b / c + d * (e - f) 추적',
+      `#include <stdio.h>\nint main(void) {\n    int a = ${a}, b = ${b}, c = ${c};\n    int d = ${d}, e = ${e}, f = ${f};\n    int y = a % b / c + d * (e - f);\n    printf("%d", y);\n    return 0;\n}`,
+      `${y}`, '괄호 → %와 / 좌결합 → * → + 순서!',
+      [`(e-f)=${e - f}`, `${a}%${b}=${s1} → ${s1}/${c}=${s2}`, `${d}*${e - f}=${s3} → 합=${y}`]);
+  }
+
+  function trAssignChainMixed() {
+    const k = randInt(2, 4);
+    const b = k * (k - 1);
+    const a = k + b;
+    return makeTrace('dt_assign_chain', '4장 연쇄·우결합 복합 대입', 'a = b = c = k; a += b *= c - 1;',
+      `#include <stdio.h>\nint main(void) {\n    int a, b, c;\n    a = b = c = ${k};\n    a += b *= c - 1;\n    printf("%d %d %d", a, b, c);\n    return 0;\n}`,
+      `${a} ${b} ${k}`, '오른쪽부터 b *= (c - 1) 먼저 계산한 뒤 a += b!',
+      [`시작: a=b=c=${k}`, `b *= ${k - 1} → b=${b}`, `a += ${b} → a=${a} → ${a} ${b} ${k}`]);
   }
 
   function trShortCircuit() {
-    const x = pick([0, 1]);
-    const y0 = randInt(2, 8);
-    const useAnd = randInt(0, 1) === 1;
+    const x = pick([0, 1]), y0 = randInt(2, 8), useAnd = randInt(0, 1) === 1;
     const op = useAnd ? '&&' : '||';
     const evalRight = useAnd ? (x !== 0) : (x === 0);
     const y1 = evalRight ? y0 + 1 : y0;
     const cond = useAnd ? ((x !== 0 && evalRight) ? 1 : 0) : ((x !== 0 || evalRight) ? 1 : 0);
-    return makeTrace(
-      'dt_short_circuit', '4~5장 논리 단락 평가', '단락 평가(&&/||)와 증감 연산자 부작용',
+    return makeTrace('dt_short_circuit', '4~5장 논리 단락 평가', '단락 평가(&&/||)와 증감 연산자 부작용',
       `#include <stdio.h>\nint main(void) {\n    int x = ${x}, y = ${y0};\n    int r = (x ${op} ++y);\n    printf("%d %d", r, y);\n    return 0;\n}`,
-      `${cond} ${y1}`,
-      '앞 조건만으로 결과가 확정되면 뒤쪽(++y)은 아예 실행되지 않습니다!',
-      [
-        `x=${x}, 연산자=${op}`,
-        evalRight ? `뒤쪽 ++y 실행됨 → y=${y1}` : `단락 평가로 ++y 건너뜀 → y=${y1}`,
-        `출력: ${cond} ${y1}`
-      ],
-      { cats: ['weak', 'ch5'] }
-    );
+      `${cond} ${y1}`, '앞에서 결과가 확정되면 ++y는 건너뜁니다!',
+      [evalRight ? `++y 실행됨 → y=${y1}` : `++y 건너뜀 → y=${y1}`, `출력: ${cond} ${y1}`], { cats: ['weak', 'ch5'] });
   }
 
   function trLogicKiller() {
-    const a = randInt(2, 8);
-    const b = pick([a, a + randInt(1, 4), a - randInt(1, 4)]);
-    const useAnd = randInt(0, 1) === 1;
-    const useNot = randInt(0, 1) === 1;
+    const a = randInt(2, 8), b = pick([a, a + randInt(1, 4), a - randInt(1, 4)]);
+    const useAnd = randInt(0, 1) === 1, useNot = randInt(0, 1) === 1;
     const op = useAnd ? '&&' : '||';
     const left = randInt(0, 1) === 0 ? -a * 3 : a - a;
     const right = a - b;
@@ -1225,175 +886,132 @@ window.generateDynamicMockExam = function () {
     const raw = useAnd ? ((left !== 0 && right !== 0) ? 1 : 0) : ((left !== 0 || right !== 0) ? 1 : 0);
     const ans = useNot ? (raw ? 0 : 1) : raw;
     const expr = useNot ? `!(${leftExpr} ${op} (a - b))` : `${leftExpr} ${op} (a - b)`;
-    return makeTrace(
-      'dt_logic_killer', '4장 복합 논리 수식 (음수=참, 0=거짓)', '복합 논리 연산자 (!, &&, ||) 추적',
+    return makeTrace('dt_logic_killer', '4장 복합 논리 수식 (음수=참, 0=거짓)', '복합 논리 연산자 (!, &&, ||) 추적',
       `#include <stdio.h>\nint main(void) {\n    int a = ${a}, b = ${b};\n    printf("%d", ${expr});\n    return 0;\n}`,
-      `${ans}`,
-      '양수·음수 모두 0이 아니면 참(1), 0만 거짓(0)!',
-      [`왼쪽 ${leftExpr} = ${left} (${left ? '참=1' : '거짓=0'})`, `오른쪽 (a - b) = ${right} (${right ? '참=1' : '거짓=0'})`, `결과: ${raw}${useNot ? ` → !적용: ${ans}` : ''}`],
-      { cats: ['weak', 'ch14'] }
-    );
+      `${ans}`, '0만 거짓, 음수도 참(1)!', [`left=${left}`, `right=${right}`, `결과=${ans}`], { cats: ['weak', 'ch14'] });
   }
 
   function trIncDec() {
-    const a0 = randInt(3, 9), b0 = randInt(3, 9);
-    const flip = randInt(0, 1) === 1;
+    const a0 = randInt(3, 9), b0 = randInt(3, 9), flip = randInt(0, 1) === 1;
     if (flip) {
       const a1 = a0 - 1, r = a1 + b0, b1 = b0 + 1;
-      return makeTrace(
-        'dt_inc_dec', '4장 전위/후위 증감 (--a + b++)', '--a + b++ 수식 및 최종 변수값',
+      return makeTrace('dt_inc_dec', '4장 전위/후위 증감 (--a + b++)', '--a + b++ 수식 및 최종 변수값',
         `#include <stdio.h>\nint main(void) {\n    int a = ${a0}, b = ${b0};\n    int r = --a + b++;\n    printf("%d %d %d", a, b, r);\n    return 0;\n}`,
-        `${a1} ${b1} ${r}`,
-        '식 계산 후 반드시 바뀐 최종 a, b 값을 끝까지 확인하세요!',
-        [`--a → a=${a1} 먼저 감소 후 식에 ${a1}`, `b++ → 식에 ${b0} 먼저 사용 후 b=${b1} 증가`, `r = ${a1} + ${b0} = ${r} → ${a1} ${b1} ${r}`]
-      );
+        `${a1} ${b1} ${r}`, '식 계산 후 최종 a, b 값을 꼭 반영하세요!',
+        [`a=${a1}, b=${b1}, r=${r}`]);
     }
     const a1 = a0 + 1, r = a1 + b0, b1 = b0 - 1;
-    return makeTrace(
-      'dt_inc_dec', '4장 전위/후위 증감 (++a + b--)', '++a + b-- 수식 및 최종 변수값',
+    return makeTrace('dt_inc_dec', '4장 전위/후위 증감 (++a + b--)', '++a + b-- 수식 및 최종 변수값',
       `#include <stdio.h>\nint main(void) {\n    int a = ${a0}, b = ${b0};\n    int r = ++a + b--;\n    printf("%d %d %d", a, b, r);\n    return 0;\n}`,
-      `${a1} ${b1} ${r}`,
-      '식 계산 후 반드시 바뀐 최종 a, b 값을 끝까지 확인하세요!',
-      [`++a → a=${a1} 먼저 증가 후 식에 ${a1}`, `b-- → 식에 ${b0} 먼저 사용 후 b=${b1} 감소`, `r = ${a1} + ${b0} = ${r} → ${a1} ${b1} ${r}`]
-    );
+      `${a1} ${b1} ${r}`, '식 계산 후 최종 a, b 값을 꼭 반영하세요!',
+      [`a=${a1}, b=${b1}, r=${r}`]);
   }
 
   function trCastParen() {
     if (randInt(0, 1) === 0) {
-      const a = pick([5, 7, 9, 11, 13, 15]);
-      const b = pick([2, 4]);
-      const v1 = Math.trunc(a / b).toFixed(2);
-      const v2 = (a / b).toFixed(2);
-      return makeTrace(
-        'dt_cast_div', '4장 명시적 형변환 괄호', '(double)(a / b) vs (double)a / b',
+      const a = pick([5, 7, 9, 11, 13, 15]), b = pick([2, 4]);
+      const v1 = Math.trunc(a / b).toFixed(2), v2 = (a / b).toFixed(2);
+      return makeTrace('dt_cast_div', '4장 명시적 형변환 괄호', '(double)(a / b) vs (double)a / b',
         `#include <stdio.h>\nint main(void) {\n    int a = ${a}, b = ${b};\n    printf("%.2lf %.2lf", (double)(a / b), (double)a / b);\n    return 0;\n}`,
-        `${v1} ${v2}`,
-        '괄호 안 정수 나눗셈이 먼저 끝나는지 확인하세요!',
-        [`(double)(${a} / ${b}) = (double)${Math.trunc(a / b)} = ${v1}`, `(double)${a} / ${b} = ${a}.0 / ${b} = ${v2}`]
-      );
+        `${v1} ${v2}`, '괄호 안 정수 나눗셈이 먼저 끝나는지 확인!', [`${v1} ${v2}`]);
     }
-    const base = randInt(3, 9);
-    const x = `${base}.${pick([2, 4, 6, 8])}`;
-    const v1 = Math.trunc(Math.trunc(Number(x)) / 2);
-    const v2 = Math.trunc(Number(x) / 2);
-    return makeTrace(
-      'dt_cast_intdiv', '4장 (int) 단항 형변환 우선순위', '(int)x / 2 vs (int)(x / 2)',
+    const base = randInt(3, 9), x = `${base}.${pick([2, 4, 6, 8])}`;
+    const v1 = Math.trunc(base / 2), v2 = Math.trunc(Number(x) / 2);
+    return makeTrace('dt_cast_intdiv', '4장 (int) 단항 형변환 우선순위', '(int)x / 2 vs (int)(x / 2)',
       `#include <stdio.h>\nint main(void) {\n    double x = ${x};\n    printf("%d %d", (int)x / 2, (int)(x / 2));\n    return 0;\n}`,
-      `${v1} ${v2}`,
-      '(int)x는 정수이므로 정수 / 정수 = 소수점 없는 정수 나눗셈!',
-      [`(int)${x} / 2 = ${base} / 2 = ${v1}`, `(int)(${x} / 2) = (int)${(Number(x) / 2).toFixed(1)} = ${v2}`]
-    );
+      `${v1} ${v2}`, '(int)x는 정수이므로 정수 나눗셈!', [`${v1} ${v2}`]);
   }
 
   function trDoubleRound() {
-    const pair = pick([[5, 3], [7, 3], [10, 3], [5, 6], [7, 6], [11, 6], [8, 3], [13, 3]]);
-    const [a, b] = pair;
-    const iDiv = Math.trunc(a / b);
-    const f1 = (a / b).toFixed(1);
-    const f2 = (a / b).toFixed(2);
-    return makeTrace(
-      'dt_dbl_round', '4장 정수 나눗셈 vs %.1lf / %.2lf 반올림', '나눗셈 절삭 및 실수 반올림 출력',
+    const [a, b] = pick([[5, 3], [7, 3], [10, 3], [5, 6], [7, 6], [11, 6], [8, 3], [13, 3]]);
+    const iDiv = Math.trunc(a / b), f1 = (a / b).toFixed(1), f2 = (a / b).toFixed(2);
+    return makeTrace('dt_dbl_round', '4장 정수 나눗셈 vs %.1lf / %.2lf 반올림', '나눗셈 절삭 및 실수 반올림 출력',
       `#include <stdio.h>\nint main(void) {\n    int a = ${a}, b = ${b};\n    printf("%d\\n%.1lf\\n%.2lf", a / b, (double)a / b, (double)a / b);\n    return 0;\n}`,
-      `${iDiv}\n${f1}\n${f2}`,
-      'a/b는 소수점 버림, %.1lf / %.2lf는 그 다음 자리에서 반올림!',
-      [`${a} / ${b} = ${iDiv}`, `%.1lf → ${f1}`, `%.2lf → ${f2}`]
-    );
+      `${iDiv}\n${f1}\n${f2}`, '정수 나눗셈 버림, %.1lf / %.2lf 반올림!', [`${iDiv}`, f1, f2]);
   }
 
-  function trAssignCompound() {
-    const k = randInt(2, 5), m = randInt(1, 4);
-    const y = k;
-    const x = k * (k + m);
-    return makeTrace(
-      'dt_assign_comp', '4장 우결합 대입 & 복합 대입', 'x = y = k; x *= y + m; 추적',
-      `#include <stdio.h>\nint main(void) {\n    int x = 1, y = 2;\n    x = y = ${k};\n    x *= y + ${m};\n    printf("%d %d", x, y);\n    return 0;\n}`,
-      `${x} ${y}`,
-      '복합 대입은 우변 전체에 괄호를 쳐서 전개하세요!',
-      [`x = y = ${k} → y=${k}, x=${k}`, `x *= y + ${m} → x = ${k} * (${k} + ${m}) = ${x}`, `출력: ${x} ${y}`]
-    );
+  function trCharOverflowWrap() {
+    if (randInt(0, 1) === 0) {
+      const start = pick([32765, 32766, 32767]);
+      const add = randInt(2, 4);
+      const wrapped = ((start + add + 32768) % 65536) - 32768;
+      return makeTrace('dt_ovf_short_wrap', '3장 short 다중 오버플로우', 'short 오버플로우 순환 값',
+        `#include <stdio.h>\nint main(void) {\n    short s = ${start};\n    s = (short)(s + ${add});\n    printf("%d", s);\n    return 0;\n}`,
+        `${wrapped}`, 'short 범위(-32768 ~ 32767)에서 넘친 만큼 최솟값부터 다시 셉니다!',
+        [`${start} + ${add} = ${start + add}`, `32767 다음 -32768부터 이어 세면 ${wrapped}`]);
+    }
+    const start = pick([125, 126, 127]);
+    const add = randInt(2, 4);
+    const wrapped = ((start + add + 128) % 256) - 128;
+    return makeTrace('dt_ovf_char_wrap', '3장 char 다중 오버플로우', 'char 오버플로우 순환 값',
+      `#include <stdio.h>\nint main(void) {\n    char c = ${start};\n    c = (char)(c + ${add});\n    printf("%d", c);\n    return 0;\n}`,
+      `${wrapped}`, 'char 범위(-128 ~ 127)에서 넘친 만큼 최솟값부터 다시 셉니다!',
+      [`${start} + ${add} = ${start + add}`, `127 다음 -128부터 이어 세면 ${wrapped}`]);
   }
 
   function trAsciiCalc() {
     if (randInt(0, 1) === 0) {
-      const k = randInt(1, 6);
-      const lowCode = 'a'.charCodeAt(0) + k;
-      const upChar = String.fromCharCode(lowCode - 32);
-      return makeTrace(
-        'dt_ascii_case', '3장 ASCII 표 기반 대소문자 변환', 'ASCII 코드 변환 및 숫자 출력',
+      const k = randInt(1, 6), lowCode = 97 + k, upChar = String.fromCharCode(lowCode - 32);
+      return makeTrace('dt_ascii_case', '3장 ASCII 표 기반 대소문자 변환', 'ASCII 코드 변환 및 숫자 출력',
         `#include <stdio.h>\nint main(void) {\n    char c = 'a' + ${k};\n    printf("%c%d", c - 32, c - 'a');\n    return 0;\n}`,
-        `${upChar}${k}`,
-        'ASCII 코드 표를 보고 대소문자 간격(32)과 숫자 차이를 계산하세요!',
-        [`c = 97 + ${k} = ${lowCode}`, `c - 32 = ${lowCode - 32} → %c: ${upChar}`, `c - 'a' = ${k} → 출력: ${upChar}${k}`],
-        { showAsciiTable: true }
-      );
+        `${upChar}${k}`, 'ASCII 코드 표로 대소문자 간격(32)을 계산하세요!',
+        [`c=${lowCode}`, `c-32='${upChar}', c-'a'=${k}`], { showAsciiTable: true });
     }
-    const base = pick(['A', 'a']);
-    const baseCode = base.charCodeAt(0);
+    const base = pick(['A', 'a']), baseCode = base.charCodeAt(0);
     const d1 = randInt(1, 5), d2 = randInt(1, 5);
-    const ch = String.fromCharCode(baseCode + d1);
-    const num = baseCode + d2;
-    return makeTrace(
-      'dt_ascii', '3장 ASCII 표 기반 %c%d 출력', 'ASCII 표 기반 공백 없는 출력',
+    const ch = String.fromCharCode(baseCode + d1), num = baseCode + d2;
+    return makeTrace('dt_ascii', '3장 ASCII 표 기반 %c%d 출력', 'ASCII 표 기반 공백 없는 출력',
       `#include <stdio.h>\nint main(void) {\n    char c = '${base}';\n    printf("%c%d", c + ${d1}, c + ${d2});\n    return 0;\n}`,
-      `${ch}${num}`,
-      'ASCII 코드 표를 보고 %c는 문자, %d는 숫자로 공백 없이 이어 쓰세요!',
-      [`c + ${d1} = ${baseCode + d1} → %c: ${ch}`, `c + ${d2} = ${num} → %d: ${num}`, `출력: ${ch}${num}`],
-      { showAsciiTable: true }
-    );
+      `${ch}${num}`, 'ASCII 표 참고: %c는 문자, %d는 숫자!',
+      [`${ch}`, `${num}`], { showAsciiTable: true });
   }
 
-  function trEscapeLead() {
-    const letters = uniqueSample(['A', 'B', 'C', 'D', 'X', 'Y', 'Z', 'K', 'P'], 3);
-    const ans = `\n\n${letters[0]}\\${letters[1]}%${letters[2]}`;
-    return makeTrace(
-      'dt_escape_lead', '3~4장 이스케이프 시퀀스 & %%', '앞 줄바꿈(\\n\\n) + \\\\ + %% 출력',
-      `#include <stdio.h>\nint main(void) {\n    printf("\\n\\n${letters[0]}\\\\${letters[1]}%%${letters[2]}");\n    return 0;\n}`,
-      ans,
-      '\\\\는 역슬래시 1개, %%는 % 1개, 맨 앞 \\n 2개는 빈 줄 2줄!',
-      [`맨 앞 \\n\\n → 1·2행 비우고 3행 시작`, `\\\\ → \\, %% → %`, `3행 출력: ${letters[0]}\\${letters[1]}%${letters[2]}`],
-      { preserveLeadingNewlines: true }
-    );
+  function trEscapeMulti() {
+    const mode = randInt(0, 3);
+    if (mode === 0) {
+      const [c1, c2, c3] = uniqueSample(['A', 'B', 'C', 'D', 'X', 'Y', 'Z', 'K', 'P'], 3);
+      return makeTrace('dt_esc_lead', '3장 이스케이프 (앞 줄바꿈 + \\\\ + %%)', '이스케이프 시퀀스 출력 추적',
+        `#include <stdio.h>\nint main(void) {\n    printf("\\n\\n${c1}\\\\${c2}%%${c3}");\n    return 0;\n}`,
+        `\n\n${c1}\\${c2}%${c3}`, '따옴표 안 이스케이프 문자를 1글자씩 정확히 해석하세요!',
+        [`맨 앞 빈 줄 2개`, `3행: ${c1}\\${c2}%${c3}`], { preserveLeadingNewlines: true });
+    }
+    if (mode === 1) {
+      const dir = pick(['C', 'D', 'E']), name = pick(['Lab', 'App', 'Test']), k = randInt(10, 99);
+      return makeTrace('dt_esc_quote', '3장 이스케이프 (\\" 와 \\\\\\\\ 와 %%)', '경로·큰따옴표 이스케이프 출력',
+        `#include <stdio.h>\nint main(void) {\n    printf("\\"${dir}:\\\\\\\\${name}\\"\\n%%d=%d", ${k});\n    return 0;\n}`,
+        `"${dir}:\\\\${name}"\n%d=${k}`, '\\"는 큰따옴표 1개, \\\\\\\\는 역슬래시 2개, %%d는 %d!',
+        [`1행: "${dir}:\\\\${name}"`, `2행: %d=${k}`]);
+    }
+    if (mode === 2) {
+      const w1 = pick(['Hi', 'Go', 'No']), w2 = pick(['End', 'Run', 'Yes']), k = randInt(1, 9);
+      return makeTrace('dt_esc_nonl', '2~3장 줄바꿈 없는 연속 printf + \\\\', '연속 printf 이스케이프 출력',
+        `#include <stdio.h>\nint main(void) {\n    printf("${w1}\\\\");\n    printf("${w2}\\n");\n    printf("%%=%d", ${k});\n    return 0;\n}`,
+        `${w1}\\${w2}\n%=${k}`, '\\n이 없으면 다음 printf가 바로 옆에 붙습니다!',
+        [`1행: ${w1}\\${w2}`, `2행: %=${k}`]);
+    }
+    const k = randInt(2, 9), m = randInt(1, 8);
+    return makeTrace('dt_esc_pct', '3~4장 %%d=%d 및 \\\\=%d 출력', '서식 문자와 일반 문자 혼합 출력',
+      `#include <stdio.h>\nint main(void) {\n    printf("%%d=%d\\n", ${k});\n    printf("\\\\\\\\=%d", ${m});\n    return 0;\n}`,
+      `%d=${k}\n\\\\=${m}`, '%%는 %, \\\\\\\\는 \\\\ 그대로 출력됩니다!',
+      [`1행: %d=${k}`, `2행: \\\\=${m}`]);
   }
 
   function trTernaryNested() {
     const a = randInt(2, 9), b = randInt(2, 9), c = randInt(2, 7), d = randInt(2, 5);
     const res = a > b ? (b > c ? a + 1 : b + c) : b * d;
-    return makeTrace(
-      'dt_ternary_nest', '5장 중첩 삼항 연산자 (?:)', '중첩 삼항 연산자 출력값',
+    return makeTrace('dt_ternary_nest', '5장 중첩 삼항 연산자 (?:)', '중첩 삼항 연산자 출력값',
       `#include <stdio.h>\nint main(void) {\n    int a = ${a}, b = ${b}, c = ${c};\n    printf("%d", (a > b) ? (b > c ? a + 1 : b + c) : b * ${d});\n    return 0;\n}`,
-      `${res}`,
-      '바깥 조건부터 참/거짓을 판별해 안쪽 삼항 식을 차례로 계산하세요!',
-      [
-        `바깥 (${a} > ${b}) → ${a > b ? '참' : '거짓'}`,
-        a > b
-          ? `안쪽 (${b} > ${c}) → ${b > c ? `참: a+1=${res}` : `거짓: b+c=${res}`}`
-          : `b * ${d} = ${b} * ${d} = ${res}`
-      ],
-      { cats: ['weak', 'ch5'] }
-    );
+      `${res}`, '바깥 조건부터 참/거짓 판별 후 안쪽 식을 계산!', [`결과: ${res}`], { cats: ['weak', 'ch5'] });
   }
 
   function trDanglingElse() {
-    const a = pick([-2, 3]);
-    const b = pick([-1, 4]);
+    const a = pick([-2, 3]), b = pick([-1, 4]);
     let out = '';
-    if (a > 0) {
-      if (b > 0) out += 'A';
-      else out += 'B';
-    }
+    if (a > 0) { if (b > 0) out += 'A'; else out += 'B'; }
     out += 'C';
-    return makeTrace(
-      'dt_dangling_else', '5장 dangling else (가장 가까운 if)', '중괄호 없는 중첩 if-else 출력',
+    return makeTrace('dt_dangling_else', '5장 dangling else (가장 가까운 if)', '중괄호 없는 중첩 if-else 출력',
       `#include <stdio.h>\nint main(void) {\n    int a = ${a}, b = ${b};\n    if (a > 0)\n        if (b > 0)\n            printf("A");\n    else\n        printf("B");\n    printf("C");\n    return 0;\n}`,
-      out,
-      '들여쓰기에 속지 마세요! else는 가장 가까운 안쪽 if와 짝입니다.',
-      [
-        `else는 안쪽 if (b > 0)의 짝!`,
-        `a=${a}, b=${b} → ${a > 0 ? (b > 0 ? 'A 출력' : 'B 출력') : '바깥 if 거짓 → A, B 모두 건너뜀'}`,
-        `마지막 "C" 무조건 출력 → ${out}`
-      ],
-      { cats: ['weak', 'ch5'] }
-    );
+      out, 'else는 가장 가까운 안쪽 if와 짝입니다!', [`출력: ${out}`], { cats: ['weak', 'ch5'] });
   }
 
   function trMultiIf() {
@@ -1403,252 +1021,255 @@ window.generateDynamicMockExam = function () {
       if (score >= 90) g = 'A';
       if (score >= 80) g = 'B';
       if (score >= 70) g = 'C';
-      return makeTrace(
-        'dt_multi_if_var', '5장 독립 if 연속 실행 (덮어쓰기)', '독립 if문 연속 대입 결과',
+      return makeTrace('dt_multi_if_var', '5장 독립 if 연속 실행 (덮어쓰기)', '독립 if문 연속 대입 결과',
         `#include <stdio.h>\nint main(void) {\n    int score = ${score};\n    char grade = 'F';\n    if (score >= 90) grade = 'A';\n    if (score >= 80) grade = 'B';\n    if (score >= 70) grade = 'C';\n    printf("%c", grade);\n    return 0;\n}`,
-        g,
-        'else if가 아니라 독립된 if문들이므로 위에서 아래로 전부 실행됩니다!',
-        [`score=${score} → 마지막으로 참인 70 이상에서 grade='${g}'로 덮어씀`],
-        { cats: ['weak', 'ch5'] }
-      );
+        g, '독립 if문이므로 위에서 아래로 전부 실행!', [`최종 grade=${g}`], { cats: ['weak', 'ch5'] });
     }
     let out = '';
     if (score >= 90) out += 'A';
     if (score >= 80) out += 'B';
     if (score >= 70) out += 'C';
-    return makeTrace(
-      'dt_multi_if_prt', '5장 독립 if 연속 printf', '독립 if문 연속 출력 결과',
+    return makeTrace('dt_multi_if_prt', '5장 독립 if 연속 printf', '독립 if문 연속 출력 결과',
       `#include <stdio.h>\nint main(void) {\n    int score = ${score};\n    if (score >= 90) printf("A");\n    if (score >= 80) printf("B");\n    if (score >= 70) printf("C");\n    return 0;\n}`,
-      out,
-      'else if가 없으므로 참인 모든 if문의 printf가 전부 실행됩니다!',
-      [`score=${score} → 참인 조건 모두 출력 → ${out}`],
-      { cats: ['weak', 'ch5'] }
-    );
+      out, 'else if가 없으므로 참인 모든 printf가 실행됩니다!', [`출력: ${out}`], { cats: ['weak', 'ch5'] });
+  }
+
+  function trIfElseIfLoop() {
+    const vals = shuffleArr([-randInt(1, 5), 0, randInt(1, 6)]);
+    const chs = vals.map(n => n === 0 ? 'A' : (n > 0 ? 'B' : 'C')).join('');
+    return makeTrace('dt_ifelse_loop', '5장 배열 + if/else if/else 추적', '배열 원소별 if-else if 분기 출력',
+      `#include <stdio.h>\nint main(void) {\n    int arr[3] = {${vals.join(', ')}};\n    for (int i = 0; i < 3; i++) {\n        if (arr[i] == 0) printf("A");\n        else if (arr[i] > 0) printf("B");\n        else printf("C");\n    }\n    return 0;\n}`,
+      chs, '0→A, 양수→B, 음수→C! 3개를 순서대로 붙여서 적으세요!',
+      vals.map((v, i) => `i=${i} (${v}) → ${chs[i]}`), { cats: ['weak', 'ch5'] });
   }
 
   function trAssignInIf() {
-    const init = randInt(5, 15);
-    const val = pick([0, randInt(1, 7)]);
+    const init = randInt(5, 15), val = pick([0, randInt(1, 7)]);
     const out = val ? `A${val}` : `B${val}`;
-    return makeTrace(
-      'dt_assign_if', '5장 조건식 안 대입(=) vs 비교(==)', 'if (x = val) 실행 결과',
+    return makeTrace('dt_assign_if', '5장 조건식 안 대입(=) vs 비교(==)', 'if (x = val) 실행 결과',
       `#include <stdio.h>\nint main(void) {\n    int x = ${init};\n    if (x = ${val})\n        printf("A");\n    else\n        printf("B");\n    printf("%d", x);\n    return 0;\n}`,
-      out,
-      '==가 아니라 =입니다! 대입된 값 자체가 조건의 참/거짓이 됩니다!',
-      [`x = ${val} 대입 (${val ? '참→A' : '거짓→B'})`, `바뀐 x=${val} 출력 → ${out}`],
-      { cats: ['weak', 'ch5'] }
-    );
+      out, '==가 아니라 =입니다! 대입된 값이 조건이 됩니다!', [`출력: ${out}`], { cats: ['weak', 'ch5'] });
   }
 
   function trSwitchExprFall() {
-    const x = randInt(3, 11);
-    const n = x % 3;
-    const a0 = randInt(1, 4) * 10, a1 = randInt(2, 6), a2 = randInt(3, 8);
-    const brk1 = randInt(0, 1) === 1;
+    const x = randInt(3, 11), n = x % 3;
+    const a0 = randInt(1, 4) * 10, a1 = randInt(2, 6), a2 = randInt(3, 8), brk1 = randInt(0, 1) === 1;
     let sum = 0;
-    const tr = [`${x} % 3 = ${n} → case ${n} 진입`];
-    if (n === 0) { sum += a0; tr.push(`case 0: sum=${sum} (break 없음)`); }
-    if (n <= 1) { sum += a1; tr.push(`case 1: sum=${sum}${brk1 ? ' (break!)' : ' (break 없음)'}`); }
-    if (!brk1 || n === 2) { sum += a2; tr.push(`default: sum=${sum}`); }
-    return makeTrace(
-      'dt_switch_fall', '5장 switch(수식) + break 누락', 'switch fall-through 누적값',
+    const tr = [`${x}%3=${n}`];
+    if (n === 0) { sum += a0; tr.push(`case 0: ${sum}`); }
+    if (n <= 1) { sum += a1; tr.push(`case 1: ${sum}${brk1 ? ' (break)' : ''}`); }
+    if (!brk1 || n === 2) { sum += a2; tr.push(`default: ${sum}`); }
+    return makeTrace('dt_switch_fall', '5장 switch(수식) + break 유무', 'switch 분기 누적값',
       `#include <stdio.h>\nint main(void) {\n    int x = ${x}, sum = 0;\n    switch (x % 3) {\n        case 0: sum += ${a0};\n        case 1: sum += ${a1};${brk1 ? ' break;' : ''}\n        default: sum += ${a2};\n    }\n    printf("%d", sum);\n    return 0;\n}`,
-      `${sum}`,
-      'break를 만날 때까지 아래 case와 default를 계속 실행합니다!',
-      tr,
-      { cats: ['weak', 'ch5'] }
-    );
+      `${sum}`, 'break 유무를 꼭 확인하세요!', tr, { cats: ['weak', 'ch5'] });
+  }
+
+  function trSwitchChar() {
+    const op = pick(['+', '-', '*']);
+    const a = randInt(5, 9), b = randInt(2, 4);
+    const hasBreak = randInt(0, 1) === 1;
+    let res = 0;
+    const tr = [`op = '${op}'`];
+    if (op === '+') { res += a + b; tr.push(`case '+': res=${res}${hasBreak ? ' (break)' : ''}`); }
+    if (op === '-' || (op === '+' && !hasBreak)) { res += a - b; tr.push(`case '-': res=${res}${hasBreak ? ' (break)' : ''}`); }
+    if (op === '*' || !hasBreak) { res += a * b; tr.push(`default: res=${res}`); }
+    return makeTrace('dt_switch_char', '5장 switch(char op) 계산기 변형', '문자 switch 실행 결과',
+      `#include <stdio.h>\nint main(void) {\n    int a = ${a}, b = ${b}, res = 0;\n    char op = '${op}';\n    switch (op) {\n        case '+': res += a + b;${hasBreak ? ' break;' : ''}\n        case '-': res += a - b;${hasBreak ? ' break;' : ''}\n        default: res += a * b;\n    }\n    printf("%d", res);\n    return 0;\n}`,
+      `${res}`, 'case와 break를 끝까지 따라가세요!', tr, { cats: ['weak', 'ch5'] });
   }
 
   function trWhileDoWhile() {
     const step = randInt(2, 5);
-    return makeTrace(
-      'dt_while_do', '6장 while vs do-while (n=0)', '조건이 거짓일 때 while과 do-while 비교',
+    return makeTrace('dt_while_do', '6장 while vs do-while (n=0)', '조건 거짓 시 while과 do-while 비교',
       `#include <stdio.h>\nint main(void) {\n    int n = 0;\n    while (n > 0) {\n        n -= ${step};\n    }\n    printf("W:%d\\n", n);\n    do {\n        n -= ${step};\n    } while (n > 0);\n    printf("D:%d", n);\n    return 0;\n}`,
-      `W:0\nD:-${step}`,
-      '출력 기호(: vs =)와 while(0회)/do-while(1회) 차이를 정확히 확인하세요!',
-      [`while(0 > 0) 거짓 → W:0`, `do-while 먼저 1회 실행 → D:-${step}`],
-      { cats: ['weak', 'ch6'] }
-    );
+      `W:0\nD:-${step}`, '콜론(:)과 while(0회)/do-while(1회) 차이를 확인!', [`W:0`, `D:-${step}`], { cats: ['weak', 'ch6'] });
   }
 
   function trWhilePrePost() {
-    const n = randInt(3, 5);
-    const isPost = randInt(0, 1) === 1;
+    const n = randInt(3, 5), isPost = randInt(0, 1) === 1;
     let i = 0;
     const printed = [];
-    if (isPost) {
-      while (i++ < n) printed.push(i);
-    } else {
-      while (++i < n) printed.push(i);
-    }
-    return makeTrace(
-      'dt_while_pp', '6장 while(i++ < N) vs while(++i < N)', '증감 조건식 while 출력 및 최종 i',
+    if (isPost) { while (i++ < n) printed.push(i); }
+    else { while (++i < n) printed.push(i); }
+    return makeTrace('dt_while_pp', '6장 while(i++ < N) vs while(++i < N)', '증감 조건식 while 출력 및 최종 i',
       `#include <stdio.h>\nint main(void) {\n    int i = 0;\n    while (${isPost ? 'i++' : '++i'} < ${n})\n        printf("%d ", i);\n    printf("\\n%d", i);\n    return 0;\n}`,
-      `${printed.join(' ')}\n${i}`,
-      '조건을 비교한 직후 탈출할 때도 증감(i++)이 실행되었는지 확인하세요!',
-      [
-        `출력된 i: ${printed.join(' ')}`,
-        `탈출 직후 최종 i: ${i}`
-      ],
-      { cats: ['weak', 'ch6'] }
-    );
+      `${printed.join(' ')}\n${i}`, '탈출 직전 마지막 증감 실행 여부를 확인!', [`${printed.join(' ')}`, `${i}`], { cats: ['weak', 'ch6'] });
   }
 
-  function trForSemi() {
-    const n = randInt(4, 10);
-    const fin = n + 1;
-    return makeTrace(
-      'dt_for_semi', '6장 for문 끝 세미콜론(;)', 'for (...); 직후 누적합 출력',
-      `#include <stdio.h>\nint main(void) {\n    int i, sum = 0;\n    for (i = 1; i <= ${n}; i++);\n        sum += i;\n    printf("%d %d", i, sum);\n    return 0;\n}`,
-      `${fin} ${fin}`,
-      'for문 조건 뒤에 숨은 기호가 없는지 끝까지 확인하세요!',
-      [`for 끝에 ; 가 있어 빈 반복만 ${n}회 후 i=${fin}에서 탈출`, `sum += ${fin} 딱 1회 실행 → sum=${fin}`, `출력: ${fin} ${fin}`],
-      { cats: ['weak', 'ch6'] }
-    );
+  function trWhileDigitSum() {
+    const d1 = randInt(1, 5), d2 = randInt(0, 9), d3 = randInt(1, 9);
+    let n = d1 * 100 + d2 * 10 + d3;
+    const orig = n;
+    let sum = 0, cnt = 0;
+    while (n > 0) { sum += n % 10; n = Math.trunc(n / 10); cnt++; }
+    return makeTrace('dt_while_digit', '6장 while 자릿수 분해 (Lab)', '각 자릿수 합과 자릿수 출력',
+      `#include <stdio.h>\nint main(void) {\n    int n = ${orig}, sum = 0, cnt = 0;\n    while (n > 0) {\n        sum += n % 10;\n        n /= 10;\n        cnt++;\n    }\n    printf("%d %d", sum, cnt);\n    return 0;\n}`,
+      `${sum} ${cnt}`, '% 10은 마지막 자리 추출, / 10은 마지막 자리 제거!', [`자릿수: ${d1},${d2},${d3} → 합=${sum}, 개수=${cnt}`], { cats: ['weak', 'ch6'] });
+  }
+
+  function trDoWhileMenuTrace() {
+    const seq = [pick([0, 4, 5]), pick([6, 9, -1]), pick([1, 2, 3])];
+    let idx = 0, cnt = 0, x;
+    do { x = seq[idx++]; cnt++; } while (x < 1 || x > 3);
+    return makeTrace('dt_dowhile_menu', '6장 do-while 입력 검증 (배열 시뮬레이션)', 'do-while 반복 횟수와 선택 값',
+      `#include <stdio.h>\nint main(void) {\n    int in[3] = {${seq.join(', ')}};\n    int i = 0, cnt = 0, x;\n    do {\n        x = in[i++];\n        cnt++;\n    } while (x < 1 || x > 3);\n    printf("%d %d", cnt, x);\n    return 0;\n}`,
+      `${cnt} ${x}`, 'x가 1~3 사이 값이 나올 때까지 계속 반복합니다!', [`시도 ${cnt}회 후 x=${x}에서 탈출`], { cats: ['weak', 'ch6'] });
+  }
+
+  function trForSemiOrNormal() {
+    const mode = randInt(0, 2);
+    const n = randInt(4, 8);
+    if (mode === 0) {
+      const fin = n + 1;
+      return makeTrace('dt_for_semi_yes', '6장 for문 끝 기호 주의', 'for문 누적합 및 종료 후 i',
+        `#include <stdio.h>\nint main(void) {\n    int i, sum = 0;\n    for (i = 1; i <= ${n}; i++);\n        sum += i;\n    printf("%d %d", i, sum);\n    return 0;\n}`,
+        `${fin} ${fin}`, 'for 괄호 끝을 유심히 보세요!', [`세미콜론 공회전 후 i=${fin}, sum=${fin}`], { cats: ['weak', 'ch6'] });
+    }
+    if (mode === 1) {
+      let sum = 0;
+      for (let i = 1; i <= n; i++) sum += i;
+      return makeTrace('dt_for_semi_no', '6장 정상 for문 누적합', 'for문 누적합 및 종료 후 i',
+        `#include <stdio.h>\nint main(void) {\n    int i, sum = 0;\n    for (i = 1; i <= ${n}; i++)\n        sum += i;\n    printf("%d %d", i, sum);\n    return 0;\n}`,
+        `${n + 1} ${sum}`, '세미콜론 유무를 직접 눈으로 판별하세요!', [`정상 누적 → i=${n + 1}, sum=${sum}`], { cats: ['weak', 'ch6'] });
+    }
+    const x = randInt(2, 8);
+    return makeTrace('dt_if_semi', '5장 if문 끝 기호 주의', '조건문 실행 결과',
+      `#include <stdio.h>\nint main(void) {\n    int x = ${x};\n    if (x > 10);\n        printf("A");\n    printf("B");\n    return 0;\n}`,
+      'AB', 'if 조건 괄호 뒤에 무엇이 있는지 끝까지 확인하세요!', [`if 끝 ; 때문에 "A"도 무조건 실행 → AB`], { cats: ['weak', 'ch5'] });
   }
 
   function trForTwoVars() {
     const n = pick([6, 7, 8, 9]);
     let i = 0, j = n, sum = 0;
-    const tr = [];
-    for (; i < j; i++, j--) {
-      sum += i + j;
-      tr.push(`i=${i}, j=${j} → sum=${sum}`);
-    }
-    return makeTrace(
-      'dt_for_2var', '6장 이중 변수 for (i++, j--)', '두 변수 동시 변화 for문 추적',
+    for (; i < j; i++, j--) sum += i + j;
+    return makeTrace('dt_for_2var', '6장 이중 변수 for (i++, j--)', '두 변수 동시 변화 for문 추적',
       `#include <stdio.h>\nint main(void) {\n    int i, j, sum = 0;\n    for (i = 0, j = ${n}; i < j; i++, j--)\n        sum += i + j;\n    printf("%d %d %d", i, j, sum);\n    return 0;\n}`,
-      `${i} ${j} ${sum}`,
-      'i와 j를 매 회차 함께 적으면서 i < j가 깨지는 순간을 찾으세요!',
-      [...tr, `탈출: i=${i}, j=${j}, sum=${sum}`],
-      { cats: ['weak', 'ch6'] }
-    );
+      `${i} ${j} ${sum}`, 'i와 j를 매 회차 함께 적으세요!', [`i=${i}, j=${j}, sum=${sum}`], { cats: ['weak', 'ch6'] });
   }
 
   function trFactZeroOrOne() {
-    const n = randInt(3, 4);
-    const fInit = pick([0, 1]);
+    const n = randInt(3, 4), fInit = pick([0, 1]);
     let sum = 0, fact = fInit;
     for (let i = 1; i <= n; i++) { sum += i; fact *= i; }
-    return makeTrace(
-      'dt_fact_init', '6장 누적 초기값 (sum, fact)', '초기값 확인 후 sum과 fact 출력',
+    return makeTrace('dt_fact_init', '6장 누적 초기값 (sum, fact)', '초기값 확인 후 sum과 fact 출력',
       `#include <stdio.h>\nint main(void) {\n    int sum = 0, fact = ${fInit};\n    for (int i = 1; i <= ${n}; i++) {\n        sum += i;\n        fact *= i;\n    }\n    printf("%d %d", sum, fact);\n    return 0;\n}`,
-      `${sum} ${fact}`,
-      'fact의 초기값이 0인지 1인지 꼭 눈으로 확인하세요!',
-      [`sum = 1+..+${n} = ${sum}`, `fact 초기값=${fInit} → 최종 fact=${fact}`],
-      { cats: ['weak', 'ch6'] }
-    );
+      `${sum} ${fact}`, 'fact 초기값이 0인지 1인지 꼭 확인!', [`sum=${sum}, fact=${fact}`], { cats: ['weak', 'ch6'] });
   }
 
   function trContBreak() {
-    const m = pick([2, 3]);
-    const stop = pick([5, 7, 8, 9]);
+    const m = pick([2, 3]), stop = pick([5, 7, 8, 9]);
     const out = [];
-    const tr = [];
     for (let i = 1; i <= 10; i++) {
-      if (i % m === 0) { tr.push(`i=${i}: continue`); continue; }
-      if (i > stop) { tr.push(`i=${i}: break`); break; }
+      if (i % m === 0) continue;
+      if (i > stop) break;
       out.push(i);
-      tr.push(`i=${i}: 출력`);
     }
-    return makeTrace(
-      'dt_cont_break', '6장 continue + break 동시 등장', 'for문 내 continue와 break 동시 추적',
+    return makeTrace('dt_cont_break', '6장 continue + break 동시 등장', 'for문 내 continue와 break 추적',
       `#include <stdio.h>\nint main(void) {\n    for (int i = 1; i <= 10; i++) {\n        if (i % ${m} == 0) continue;\n        if (i > ${stop}) break;\n        printf("%d\\n", i);\n    }\n    return 0;\n}`,
-      out.join('\n'),
-      'continue는 이번 회차만 건너뛰고, break는 반복문을 완전히 빠져나갑니다!',
-      tr,
-      { cats: ['weak', 'ch6'] }
-    );
+      out.join('\n'), 'continue는 건너뛰기, break는 완전 탈출!', [`출력: ${out.join(' ')}`], { cats: ['weak', 'ch6'] });
+  }
+
+  function trForReverseNested() {
+    const outer = 2, startJ = pick([3, 4]);
+    const lines = [];
+    for (let i = 1; i <= outer; i++) {
+      for (let j = startJ; j >= 1; j--) lines.push(`${i}*${j}=${i * j}`);
+    }
+    return makeTrace('dt_rev_nested', '6장 감소형 중첩 for (중간점검)', '바깥 증가 × 안쪽 감소 출력',
+      `#include <stdio.h>\nint main(void) {\n    for (int i = 1; i <= ${outer}; i++)\n        for (int j = ${startJ}; j >= 1; j--)\n            printf("%d*%d=%d\\n", i, j, i * j);\n    return 0;\n}`,
+      lines.join('\n'), '안쪽 j가 감소하면서 매 줄마다 출력됩니다!', lines, { cats: ['weak', 'ch6'] });
   }
 
   function trNestedBreak() {
     if (randInt(0, 1) === 0) {
-      const outer = randInt(3, 4);
-      const stopJ = pick([2, 3]);
+      const outer = randInt(3, 4), stopJ = pick([2, 3]);
       const out = [];
       for (let i = 1; i <= outer; i++) {
-        for (let j = 1; j <= 4; j++) {
-          if (j === stopJ) break;
-          out.push(`${i}-${j}`);
-        }
+        for (let j = 1; j <= 4; j++) { if (j === stopJ) break; out.push(`${i}-${j}`); }
       }
-      return makeTrace(
-        'dt_nested_break', '6장 중첩 for 안쪽 break', '안쪽 break 탈출 범위 추적',
+      return makeTrace('dt_nested_break', '6장 중첩 for 안쪽 break', '안쪽 break 탈출 범위 추적',
         `#include <stdio.h>\nint main(void) {\n    for (int i = 1; i <= ${outer}; i++) {\n        for (int j = 1; j <= 4; j++) {\n            if (j == ${stopJ}) break;\n            printf("%d-%d ", i, j);\n        }\n    }\n    return 0;\n}`,
-        out.join(' '),
-        'break는 가장 가까운 안쪽 루프 1개만 빠져나갑니다!',
-        [`j==${stopJ}에서 안쪽만 탈출 → ${out.join(' ')}`],
-        { cats: ['weak', 'ch6'] }
-      );
+        out.join(' '), 'break는 안쪽 루프 1개만 탈출!', [out.join(' ')], { cats: ['weak', 'ch6'] });
     }
-    const n = pick([3, 4]);
-    const printJ = randInt(0, 1) === 1;
-    const lines = [];
+    const n = pick([3, 4]), printJ = randInt(0, 1) === 1, lines = [];
     for (let i = 1; i <= n; i++) {
       let s = '';
       for (let j = 1; j <= i; j++) s += printJ ? j : i;
       lines.push(s);
     }
-    return makeTrace(
-      'dt_nested_tri', '6장 중첩 for 숫자 삼각형', '중첩 for문 줄별 숫자 출력',
+    return makeTrace('dt_nested_tri', '6장 중첩 for 숫자 삼각형', '중첩 for문 줄별 숫자 출력',
       `#include <stdio.h>\nint main(void) {\n    for (int i = 1; i <= ${n}; i++) {\n        for (int j = 1; j <= i; j++) printf("%d", ${printJ ? 'j' : 'i'});\n        printf("\\n");\n    }\n    return 0;\n}`,
-      lines.join('\n'),
-      'printf 안에 찍는 변수가 j인지 i인지 꼭 확인하세요!',
-      lines.map((l, idx) => `i=${idx + 1}: ${l}`),
-      { cats: ['weak', 'ch6'] }
-    );
+      lines.join('\n'), 'printf 안 변수가 j인지 i인지 확인!', lines, { cats: ['weak', 'ch6'] });
   }
 
   function trWhileIfElse() {
-    const lim = pick([5, 6, 7, 8]);
-    const mod = pick([2, 3]);
+    const lim = pick([5, 6, 7, 8]), mod = pick([2, 3]);
     let i = 1, sum = 0;
-    const tr = [];
-    while (i <= lim) {
-      if (i % mod === 0) { sum += i; tr.push(`i=${i} (${mod}의 배수) → sum=${sum}`); }
-      else { sum -= 1; tr.push(`i=${i} (기타) → sum=${sum}`); }
-      i++;
-    }
-    return makeTrace(
-      'dt_while_ifelse', '6장 while + if-else 누적', 'while 안 if-else 누적 후 최종 sum 출력',
+    while (i <= lim) { if (i % mod === 0) sum += i; else sum -= 1; i++; }
+    return makeTrace('dt_while_ifelse', '6장 while + if-else 누적', 'while 안 if-else 누적 후 최종 sum 출력',
       `#include <stdio.h>\nint main(void) {\n    int i = 1, sum = 0;\n    while (i <= ${lim}) {\n        if (i % ${mod} == 0) sum += i;\n        else sum -= 1;\n        i++;\n    }\n    printf("%d", sum);\n    return 0;\n}`,
-      `${sum}`,
-      'i를 1부터 끝까지 한 줄씩 적으며 sum 변화를 따라가세요!',
-      [...tr, `출력: ${sum}`],
-      { cats: ['weak', 'ch6'] }
-    );
+      `${sum}`, 'i=1부터 한 줄씩 종이에 적으며 추적!', [`sum=${sum}`], { cats: ['weak', 'ch6'] });
   }
 
   function trArrPrefixSum() {
-    const v = [randInt(1, 5), randInt(1, 5), randInt(1, 5), randInt(1, 5)];
-    const orig = [...v];
+    const orig = [randInt(1, 5), randInt(1, 5), randInt(1, 5), randInt(1, 5)];
+    const v = [...orig];
     for (let i = 1; i < 4; i++) v[i] += v[i - 1];
-    return makeTrace(
-      'dt_arr_prefix', '7장 1차원 배열 누적합 갱신', '배열 누적 갱신 후 원소 출력',
+    return makeTrace('dt_arr_prefix', '7장 1차원 배열 누적합 갱신', '배열 누적 갱신 후 원소 출력',
       `#include <stdio.h>\nint main(void) {\n    int a[4] = { ${orig.join(', ')} };\n    for (int i = 1; i < 4; i++)\n        a[i] += a[i - 1];\n    printf("%d %d", a[2], a[3]);\n    return 0;\n}`,
-      `${v[2]} ${v[3]}`,
-      'i=1부터 차례대로 앞 칸의 바뀐 값을 더해 덮어씁니다!',
-      [`a[1]=${v[1]}`, `a[2]=${v[2]}`, `a[3]=${v[3]} → 출력: ${v[2]} ${v[3]}`],
-      { cats: ['weak', 'ch7'] }
-    );
+      `${v[2]} ${v[3]}`, '앞 칸의 갱신된 값을 차례로 더해 덮어씁니다!', [`a[2]=${v[2]}, a[3]=${v[3]}`], { cats: ['weak', 'ch7'] });
+  }
+
+  function trArrSwapTrace() {
+    const a = [randInt(1, 9), randInt(10, 20), randInt(21, 30), randInt(31, 40)];
+    if (randInt(0, 1) === 0) {
+      const idx1 = randInt(0, 1), idx2 = randInt(2, 3);
+      const t = a[idx1]; const res = [...a]; res[idx1] = res[idx2]; res[idx2] = t;
+      return makeTrace('dt_arr_swap', '7장 배열 요소 교환 실행 결과', 'swap 후 전체 배열 출력',
+        `#include <stdio.h>\nint main(void) {\n    int a[4] = {${a.join(', ')}};\n    int tmp = a[${idx1}];\n    a[${idx1}] = a[${idx2}];\n    a[${idx2}] = tmp;\n    for (int i = 0; i < 4; i++) printf("%d ", a[i]);\n    return 0;\n}`,
+        res.join(' '), 'a[idx1]과 a[idx2] 위치가 서로 바뀝니다!', [res.join(' ')], { cats: ['weak', 'ch7'] });
+    }
+    const vals = shuffleArr([randInt(3, 9), randInt(11, 20), randInt(21, 35), randInt(1, 2)]);
+    const minVal = Math.min(...vals);
+    return makeTrace('dt_arr_min', '7장 배열 최솟값 탐색', '최솟값 탐색 후 출력',
+      `#include <stdio.h>\nint main(void) {\n    int a[4] = {${vals.join(', ')}};\n    int m = a[0];\n    for (int i = 1; i < 4; i++)\n        if (a[i] < m) m = a[i];\n    printf("%d", m);\n    return 0;\n}`,
+      `${minVal}`, 'm보다 작은 값이 나올 때마다 m을 갱신합니다!', [`최솟값=${minVal}`], { cats: ['weak', 'ch7'] });
+  }
+
+  function trArrReverseCopy() {
+    if (randInt(0, 1) === 0) {
+      const a = [randInt(1, 9), randInt(1, 9), randInt(1, 9), randInt(1, 9)];
+      const b = [a[3], a[2], a[1], a[0]];
+      return makeTrace('dt_arr_rev', '7장 배열 역순 복사', 'b[3 - i] = a[i] 출력',
+        `#include <stdio.h>\nint main(void) {\n    int a[4] = {${a.join(', ')}}, b[4];\n    for (int i = 0; i < 4; i++)\n        b[3 - i] = a[i];\n    for (int i = 0; i < 4; i++) printf("%d ", b[i]);\n    return 0;\n}`,
+        b.join(' '), '인덱스가 거꾸로 채워집니다!', [b.join(' ')], { cats: ['weak', 'ch7'] });
+    }
+    const perm = shuffleArr([0, 1, 2, 3]);
+    const p = randInt(0, 3), q = (p + 1) % 4;
+    return makeTrace('dt_arr_indir', '7장 간접 인덱싱 a[a[i]]', '중첩 배열 인덱스 출력',
+      `#include <stdio.h>\nint main(void) {\n    int a[4] = {${perm.join(', ')}};\n    printf("%d %d", a[a[${p}]], a[a[${q}]]);\n    return 0;\n}`,
+      `${perm[perm[p]]} ${perm[perm[q]]}`, '안쪽 a[i]를 먼저 숫자로 바꾼 뒤 바깥 a[...]를 읽으세요!',
+      [`a[${p}]=${perm[p]} → a[${perm[p]}]=${perm[perm[p]]}`, `a[${q}]=${perm[q]} → a[${perm[q]}]=${perm[perm[q]]}`], { cats: ['weak', 'ch7'] });
+  }
+
+  function trArr2DColSum() {
+    const r0 = [randInt(1, 5), randInt(1, 5), randInt(1, 5)];
+    const r1 = [randInt(1, 5), randInt(1, 5), randInt(1, 5)];
+    const r2 = [randInt(1, 5), randInt(1, 5), randInt(1, 5)];
+    const col = randInt(0, 2);
+    const colSum = r0[col] + r1[col] + r2[col];
+    return makeTrace('dt_arr2d_col', '7장 2차원 배열 특정 열 합계', `${col}열 요소 합산 출력`,
+      `#include <stdio.h>\nint main(void) {\n    int a[3][3] = { {${r0.join(',')}}, {${r1.join(',')}}, {${r2.join(',')}} };\n    int sum = 0;\n    for (int i = 0; i < 3; i++) sum += a[i][${col}];\n    printf("%d", sum);\n    return 0;\n}`,
+      `${colSum}`, '행 인덱스 i가 바뀌는 동안 열 인덱스는 고정!', [`${r0[col]}+${r1[col]}+${r2[col]}=${colSum}`], { cats: ['weak', 'ch7'] });
   }
 
   function trArrComma() {
-    const isUpper = randInt(0, 1) === 1;
-    const base = isUpper ? 'A' : 'a';
-    const baseCode = base.charCodeAt(0);
-    const n = randInt(4, 6);
+    const base = pick(['A', 'a']), baseCode = base.charCodeAt(0), n = randInt(4, 6);
     const chars = Array.from({ length: n }, (_, i) => String.fromCharCode(baseCode + i));
     const ans = chars.map(c => `${c},`).join('');
-    return makeTrace(
-      'dt_arr_comma', '7장 문자 배열 출력', 'printf("%c,", ...) 전체 콘솔 출력',
+    return makeTrace('dt_arr_comma', '7장 문자 배열 출력', 'printf("%c,", ...) 전체 콘솔 출력',
       `#include <stdio.h>\nint main(void) {\n    int i;\n    char codes[${n}];\n    for (i = 0; i < ${n}; i++)\n        codes[i] = '${base}' + i;\n    for (i = 0; i < ${n}; i++)\n        printf("%c,", codes[i]);\n    return 0;\n}`,
-      ans,
-      'printf 큰따옴표 안에 있는 문자를 빠짐없이 그대로 적으세요!',
-      [`codes = {${chars.map(c => `'${c}'`).join(', ')}}`, `매 회차 "%c," 출력 → ${ans}`],
-      { cats: ['weak', 'ch7'], showAsciiTable: true }
-    );
+      ans, 'printf 큰따옴표 안 문자를 그대로 적으세요!', [`출력: ${ans}`], { cats: ['weak', 'ch7'], showAsciiTable: true });
   }
 
   function trArr2DOrFmt() {
@@ -1658,44 +1279,27 @@ window.generateDynamicMockExam = function () {
       const vals = Array.from({ length: cols + 1 }, (_, i) => i + 1);
       const r0 = vals.slice(0, cols).join(' ');
       const r1 = [vals[cols], ...Array(cols - 1).fill(0)].join(' ');
-      return makeTrace(
-        'dt_arr_2d', '7장 2차원 배열 1겹 중괄호', '2차원 배열 행 우선 초기화 및 출력',
+      return makeTrace('dt_arr_2d', '7장 2차원 배열 1겹 중괄호', '2차원 배열 행 우선 초기화 및 출력',
         `#include <stdio.h>\nint main(void) {\n    int a[2][${cols}] = { ${vals.join(', ')} };\n    for (int i = 0; i < 2; i++) {\n        for (int j = 0; j < ${cols}; j++) printf("%d ", a[i][j]);\n        printf("\\n");\n    }\n    return 0;\n}`,
-        `${r0}\n${r1}`,
-        '안쪽 중괄호가 없으면 0행부터 차례대로 채우고 나머지는 0!',
-        [`0행: ${r0}`, `1행: ${r1}`],
-        { cats: ['weak', 'ch7'] }
-      );
+        `${r0}\n${r1}`, '0행부터 차례대로 채우고 나머지는 0!', [r0, r1], { cats: ['weak', 'ch7'] });
     }
     if (mode === 1) {
       const r0 = [randInt(1, 5), randInt(1, 5), randInt(1, 5)];
       const r1 = [randInt(1, 5), randInt(1, 5), randInt(1, 5)];
       const r2 = [randInt(1, 5), randInt(1, 5), randInt(1, 5)];
       const diag = r0[0] + r1[1] + r2[2];
-      return makeTrace(
-        'dt_arr_diag', '7장 2차원 배열 대각선 합', '2차원 배열 대각선(a[i][i]) 합산',
+      return makeTrace('dt_arr_diag', '7장 2차원 배열 대각선 합', 'a[i][i] 대각선 합산',
         `#include <stdio.h>\nint main(void) {\n    int a[3][3] = { {${r0.join(',')}}, {${r1.join(',')}}, {${r2.join(',')}} };\n    int sum = 0;\n    for (int i = 0; i < 3; i++) sum += a[i][i];\n    printf("%d", sum);\n    return 0;\n}`,
-        `${diag}`,
-        'a[0][0] + a[1][1] + a[2][2] 세 칸을 더하세요!',
-        [`a[0][0]=${r0[0]}`, `a[1][1]=${r1[1]}`, `a[2][2]=${r2[2]} → 합: ${diag}`],
-        { cats: ['weak', 'ch7'] }
-      );
+        `${diag}`, 'a[0][0] + a[1][1] + a[2][2]!', [`${diag}`], { cats: ['weak', 'ch7'] });
     }
     const v = randInt(3, 99);
-    const padSpace = String(v).padStart(5, ' ');
-    const padZero = String(v).padStart(5, '0');
-    return makeTrace(
-      'dt_fmt_width', '6장 %5d / %05d 서식 출력', '대괄호 포함 너비 지정 출력',
+    return makeTrace('dt_fmt_width', '6장 %5d / %05d 서식 출력', '대괄호 포함 너비 지정 출력',
       `#include <stdio.h>\nint main(void) {\n    printf("[%5d]\\n", ${v});\n    printf("[%05d]", ${v});\n    return 0;\n}`,
-      `[${padSpace}]\n[${padZero}]`,
-      '총 5칸! 고정 기호 [ ]와 공백·0 채움 개수를 정확히 세어 적으세요!',
-      [`[%5d] → [${padSpace}]`, `[%05d] → [${padZero}]`],
-      { cats: ['weak', 'ch6'] }
-    );
+      `[${String(v).padStart(5, ' ')}]\n[${String(v).padStart(5, '0')}]`, '총 5칸!', [`5칸 정렬`], { cats: ['weak', 'ch6'] });
   }
 
-  // ---------- Assemble Balanced Hard 5-Choice 35-Question Exam ----------
-  const mcqTarget = randInt(12, 18); // 유연 비율: 객관식 12~18 + 출력 23~17 = 35
+  // ---------- Assemble Balanced High-Variety 5-Choice 35Q Exam ----------
+  const mcqTarget = randInt(12, 18);
   const traceTarget = 35 - mcqTarget;
 
   const mcqItems = [];
@@ -1708,8 +1312,8 @@ window.generateDynamicMockExam = function () {
     }
   };
 
-  // 약점·핵심 필수 5지선다 슬롯 (연산자 우선순위 2제 + 논리 + ASCII표 포함 + 2D배열 + loopEnd + 오버플로우 + 중첩횟수)
-  const precModes = uniqueSample([0, 1, 2, 3], 2);
+  // 필수 약점 + 변주 슬롯 (우선순위 2개 + 논리 + ASCII + 2D배열 + loopEnd + 오버플로우)
+  const precModes = uniqueSample([0, 1, 2, 3, 4, 5], 2);
   pushMcq(genMcqHardPrec(precModes[0]));
   pushMcq(genMcqHardPrec(precModes[1]));
   pushMcq(genMcqHardLogic());
@@ -1717,15 +1321,14 @@ window.generateDynamicMockExam = function () {
   pushMcq(genMcq2DInit5());
   pushMcq(genMcqLoopEnd5());
   pushMcq(genMcqOverflow5());
-  pushMcq(genMcqNestedCount5());
 
-  // 5지선다 "모두 고르세요" 2~3문항 고정 포함
-  const multiMcqGens = shuffleArr([genMcqIdentMulti5, genMcqArrDeclMulti5, genMcqInfLoopMulti5, genMcqExprMulti5]);
-  multiMcqGens.slice(0, randInt(2, 3)).forEach(fn => pushMcq(fn()));
+  // 5지선다 "모두 고르세요" 2~3문항
+  shuffleArr([genMcqIdentMulti5, genMcqArrDeclMulti5, genMcqInfLoopMulti5, genMcqExprMulti5])
+    .slice(0, randInt(2, 3))
+    .forEach(fn => pushMcq(fn()));
 
-  // 남은 객관식 슬롯: sizeof, swap, 순수 C 5지선다 개념 은행
-  const extraMcqGens = shuffleArr([genMcqSizeof5, genMcqSwap5]);
-  for (const fn of extraMcqGens) {
+  // 신규·다양 객관식 슬롯 + 개념 은행
+  for (const fn of shuffleArr([genMcqEscape5, genMcqLoopTrap5, genMcqSwitchRule5, genMcqSizeof5, genMcqNestedCount5, genMcqSwap5])) {
     if (mcqItems.length >= mcqTarget) break;
     pushMcq(fn());
   }
@@ -1734,41 +1337,50 @@ window.generateDynamicMockExam = function () {
     pushMcq(makeMcq(b.id, b.source, b.q, b.choices, b.answers, { exp: b.exp }));
   }
 
-  // 출력값 예측 슬롯: 반복 오답 약점 6종 고정 + 나머지 20종에서 중복 없이 랜덤 추출
-  const mustTraceGens = [
-    trForSemi,
+  // 35종 출력값 예측: 반복 약점 4종 고정 + 나머지 31종에서 랜덤 추출 → 매번 완전히 새로운 시험!
+  const coreTraceGens = [
+    trForSemiOrNormal,
     trWhileDoWhile,
-    trMultiIf,
-    trNestedBreak,
     trComplexPrecLogic,
-    trRelEqPrec
+    trEscapeMulti
   ];
-  const otherTraceGens = [
+  const poolTraceGens = [
+    trRelEqPrec,
+    trDivModChain,
+    trAssignChainMixed,
     trShortCircuit,
     trLogicKiller,
     trIncDec,
     trCastParen,
     trDoubleRound,
-    trAssignCompound,
+    trCharOverflowWrap,
     trAsciiCalc,
-    trEscapeLead,
     trTernaryNested,
     trDanglingElse,
+    trMultiIf,
+    trIfElseIfLoop,
     trAssignInIf,
     trSwitchExprFall,
+    trSwitchChar,
     trWhilePrePost,
+    trWhileDigitSum,
+    trDoWhileMenuTrace,
     trForTwoVars,
     trFactZeroOrOne,
     trContBreak,
+    trForReverseNested,
+    trNestedBreak,
     trWhileIfElse,
     trArrPrefixSum,
+    trArrSwapTrace,
+    trArrReverseCopy,
+    trArr2DColSum,
     trArrComma,
     trArr2DOrFmt
   ];
 
-  const traceItems = mustTraceGens.map(fn => fn());
-  const remain = traceTarget - traceItems.length;
-  uniqueSample(otherTraceGens, Math.max(0, remain)).forEach(fn => traceItems.push(fn()));
+  const traceItems = coreTraceGens.map(fn => fn());
+  uniqueSample(poolTraceGens, Math.max(0, traceTarget - traceItems.length)).forEach(fn => traceItems.push(fn()));
 
   const allItems = shuffleArr([...mcqItems.slice(0, mcqTarget), ...traceItems]);
   return {
