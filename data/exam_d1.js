@@ -341,6 +341,34 @@ window.PROFESSOR_MCQ = [
     ],
     answers: [3],
     exp: 'char[100] 뒤 8바이트 정렬을 위해 4바이트 패딩이 들어가고 double(8)이 붙어 총 100 + 4 + 8 = 112바이트입니다!'
+  },
+  {
+    id: 'fm25', multi: false,
+    source: '교수님 성향 추론(sizeof) · 9장 배열 매개변수 퇴화',
+    q: '64비트 환경에서 void func(int arr[]) 함수 내부의 sizeof(arr) 값은 무엇을 뜻하는가?',
+    choices: [
+      '호출측 배열의 전체 바이트 크기',
+      '항상 int 1개 크기인 4바이트',
+      '배열이 포인터(int *)로 퇴화해 포인터 크기(8바이트)',
+      '배열 원소 개수',
+      '컴파일 오류가 발생해 값을 구할 수 없다'
+    ],
+    answers: [2],
+    exp: '함수 매개변수로 선언된 int arr[]는 int *arr로 취급(포인터 퇴화)되므로 sizeof(arr)는 배열 전체가 아니라 포인터 크기(64비트 8B)입니다!'
+  },
+  {
+    id: 'fm26', multi: true,
+    source: '교수님 성향 추론 · 10~12장 기말 종합 함정',
+    q: '[모두 고르세요] 다음 중 C언어 표준 동작으로 옳은 설명을 모두 고르세요.',
+    choices: [
+      'puts("Hi")는 문자열 출력 뒤 끝에 줄바꿈(\\n)을 자동 추가한다.',
+      'fputs("Hi", fp)는 puts()와 달리 줄바꿈(\\n)을 자동 추가하지 않는다.',
+      'strcmp("abc", "abc")의 반환값은 0(거짓)이다.',
+      '같은 구조체 타입 변수 p1, p2에 대해 p1 == p2 비교는 정상 허용된다.',
+      '같은 구조체 타입 변수 p1, p2에 대해 p2 = p1 대입(복사)은 정상 허용된다.'
+    ],
+    answers: [0, 1, 2, 4],
+    exp: '정답: 1, 2, 3, 5번! 4번: 구조체 통째 비교(p1 == p2)는 컴파일 오류이며 멤버별로 직접 비교해야 합니다.'
   }
 ];
 
@@ -907,6 +935,44 @@ window.MOCK_EXAM_BLUEPRINT = [
         answer: `${p0 + p1}`,
         hint: 'p->page == p[0].page, (p+1)->page == p[1].page',
         trace: [`${p0} + ${p1} = ${p0 + p1}`]
+      };
+    },
+    () => {
+      const s = randInt(1, 5) * 10;
+      const arr = [s, s + 5, s + 10, s + 15];
+      return {
+        id: 'dt_f_ptrcomma', cats: ['ch9'], source: '교수님 성향 추론 · 포인터 루프 콤마 출력',
+        title: 'printf("%d,", *p++) 마지막 콤마 포함 출력',
+        code: `#include <stdio.h>\nint main(void) {\n    int a[4] = {${arr.join(', ')}};\n    int *p = a;\n    for (int i = 0; i < 4; i++) printf("%d,", *p++);\n    return 0;\n}`,
+        answer: `${arr.join(',')},`,
+        hint: '따옴표 안의 콤마(,)가 마지막 원소 뒤에도 출력되는지 확인하세요.',
+        trace: [`출력: ${arr.join(',')},`]
+      };
+    },
+    () => {
+      const w1 = pick(['HI', 'OK', 'GO', 'AB']);
+      const w2 = pick(['CD', 'XY', 'PQ', 'MN']);
+      const w3 = pick(['EF', 'ZZ', 'RS', 'KT']);
+      return {
+        id: 'dt_f_puts_nl', cats: ['ch10'], source: '교수님 성향 추론 · puts 자동 줄바꿈',
+        title: 'puts() 와 printf() 줄바꿈 혼용 추적',
+        code: `#include <stdio.h>\nint main(void) {\n    puts("${w1}");\n    printf("${w2}");\n    puts("${w3}");\n    return 0;\n}`,
+        answer: `${w1}\n${w2}${w3}`,
+        hint: 'puts는 자동으로 줄을 바꾸고 printf는 바꾸지 않습니다.',
+        trace: [`1행: ${w1}`, `2행: ${w2}${w3}`]
+      };
+    },
+    () => {
+      const rows = pick([2, 3, 4]);
+      const cols = pick([8, 10, 12]);
+      const w = pick(['cat', 'code', 'hello', 'exam', 'c']);
+      return {
+        id: 'dt_f_str2d_sz', cats: ['ch10'], source: '교수님 성향 추론 · 2D 문자열 sizeof & strlen',
+        title: `char m[${rows}][${cols}] 의 sizeof(m), sizeof(m[0]), strlen(m[1])`,
+        code: `#include <stdio.h>\n#include <string.h>\nint main(void) {\n    char m[${rows}][${cols}] = {"a", "${w}"};\n    printf("%d %d %d", (int)sizeof(m), (int)sizeof(m[0]), (int)strlen(m[1]));\n    return 0;\n}`,
+        answer: `${rows * cols} ${cols} ${w.length}`,
+        hint: '전체 바이트, 한 행의 바이트, 실제 글자 수를 구분하세요.',
+        trace: [`sizeof(m)=${rows * cols}`, `sizeof(m[0])=${cols}`, `strlen("${w}")=${w.length}`]
       };
     }
   ];

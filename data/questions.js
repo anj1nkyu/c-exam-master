@@ -391,6 +391,90 @@ int main(void) {
     answer: '3 5 0 9',
     hint: 'calloc 초기값과 q의 현재 위치를 계속 따라가 보세요.',
     trace: ['시작: p={0,0,0,0}, q→p[0]', '*q++ = 3 → p[0]=3, q→p[1]', '(*q) += 5 → p[1]=5 (q는 여전히 p[1])', 'q[2]는 p[1+2]=p[3] → 9']
+  },
+  // --- 중간고사 녹음·필기 출제 성향 추론 킬러 5제 (f61 ~ f65) ---
+  {
+    id: 'f61', cats: ['killer', 'ch9'],
+    source: '교수님 성향 추론(sizeof 강조) · 9장 배열 포인터 퇴화',
+    title: 'main의 sizeof(a) vs 함수 매개변수 int p[]의 포인터 퇴화',
+    code: `#include <stdio.h>
+int check_decay(int p[]) {
+    return (int)(sizeof(p) == sizeof(int *));
+}
+int main(void) {
+    int a[5] = {1, 2, 3, 4, 5};
+    printf("%d %d", (int)sizeof(a), check_decay(a));
+    return 0;
+}`,
+    answer: '20 1',
+    hint: 'main 안에서와 함수 매개변수 자리에서 배열 이름의 크기가 같은지 비교하세요.',
+    trace: ['main의 a는 int[5] 배열 → sizeof(a) = 5 × 4 = 20', '매개변수 int p[]는 내부적으로 int *p로 퇴화 → sizeof(p) == sizeof(int *) 참(1)', '출력: 20 1']
+  },
+  {
+    id: 'f62', cats: ['killer', 'ch9'],
+    source: '교수님 성향 추론(43명 중 2명 콤마 패턴) · 9장 포인터 루프',
+    title: '포인터 루프 printf("%d,", *p++); 마지막 콤마까지 그대로!',
+    code: `#include <stdio.h>
+int main(void) {
+    int a[4] = {10, 20, 30, 40};
+    int *p = a;
+    for (int i = 0; i < 4; i++)
+        printf("%d,", *p++);
+    return 0;
+}`,
+    answer: '10,20,30,40,',
+    hint: 'printf 큰따옴표 안의 모든 문자가 매 반복마다 그대로 출력됩니다.',
+    trace: ['i=0: 10, 출력 후 p→a[1]', 'i=1: 20, 출력 후 p→a[2]', 'i=2: 30, 출력 후 p→a[3]', 'i=3: 40, 출력 (마지막 콤마 포함!) → 10,20,30,40,']
+  },
+  {
+    id: 'f63', cats: ['killer', 'ch8'],
+    source: '교수님 성향 추론(복합 개념 결합) · 8장 재귀 + static',
+    title: '재귀 함수 안 static 카운터 누적 반환',
+    code: `#include <stdio.h>
+int f(int n) {
+    static int cnt = 0;
+    cnt++;
+    if (n <= 1) return cnt;
+    return n + f(n - 1);
+}
+int main(void) {
+    int r = f(3);
+    printf("%d", r);
+    return 0;
+}`,
+    answer: '8',
+    hint: '재귀가 호출될 때마다 cnt가 초기화되는지 유지되는지 추적하세요.',
+    trace: ['f(3): cnt=1 → 3 + f(2)', 'f(2): cnt=2 → 2 + f(1)', 'f(1): cnt=3 → n<=1 이므로 3 반환', '합산: 3 + 2 + 3 = 8']
+  },
+  {
+    id: 'f64', cats: ['killer', 'ch10'],
+    source: '교수님 성향 추론(줄바꿈 엄격 채점) · 10장 puts vs printf',
+    title: 'puts() 자동 줄바꿈과 printf() 혼용 출력',
+    code: `#include <stdio.h>
+int main(void) {
+    puts("AB");
+    printf("CD");
+    puts("EF");
+    return 0;
+}`,
+    answer: 'AB\nCDEF',
+    hint: 'puts와 printf 중 어느 함수가 끝에 자동으로 줄을 바꾸는지 확인하세요.',
+    trace: ['puts("AB") → AB 출력 후 줄바꿈', 'printf("CD") → 줄바꿈 없이 CD 출력', 'puts("EF") → 같은 줄 뒤에 EF 출력 후 줄바꿈', '결과: AB / CDEF']
+  },
+  {
+    id: 'f65', cats: ['killer', 'ch10'],
+    source: '교수님 성향 추론(2D 배열 + sizeof) · 10장 2차원 문자열',
+    title: 'char m[3][10] 의 sizeof(m), sizeof(m[0]), strlen(m[1])',
+    code: `#include <stdio.h>
+#include <string.h>
+int main(void) {
+    char m[3][10] = {"hi", "hello", "c"};
+    printf("%d %d %d", (int)sizeof(m), (int)sizeof(m[0]), (int)strlen(m[1]));
+    return 0;
+}`,
+    answer: '30 10 5',
+    hint: '전체 2차원 배열 크기, 한 행의 크기, 저장된 문자열 길이를 각각 구분하세요.',
+    trace: ['sizeof(m) = 3 × 10 = 30', 'sizeof(m[0]) = 10 (행 전체 바이트)', 'strlen("hello") = 5 (NULL 제외 글자 수)']
   }
 ];
 

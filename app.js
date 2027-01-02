@@ -1772,9 +1772,9 @@
           <button class="btn btn-primary btn-sm" id="d1-go-warmup">🎧 음악 워밍업 시작</button>
         </div>
         <div class="d1-step-card">
-          <h4>2단계 · ☑️ 5지선다 핵심 객관식 (24제)</h4>
-          <p>전 문항 5지선다 통일 + "모두 고르세요" 6제 포함! 연쇄 나머지(<code>%A%B+C</code>), 포인터 안전 수칙, <code>struct/union/enum</code>, 패딩을 점검합니다.</p>
-          <button class="btn btn-primary btn-sm" id="d1-go-mcq">☑️ 객관식 24제 풀기</button>
+          <h4>2단계 · ☑️ 5지선다 핵심 객관식 (26제)</h4>
+          <p>전 문항 5지선다 통일 + "모두 고르세요" 7제 포함! 연쇄 나머지(<code>%A%B+C</code>), 배열 매개변수 <code>sizeof</code> 퇴화, <code>struct/union/enum</code>, 패딩을 점검합니다.</p>
+          <button class="btn btn-primary btn-sm" id="d1-go-mcq">☑️ 객관식 26제 풀기</button>
         </div>
         <div class="d1-step-card">
           <h4>3단계 · 💣 고난도 킬러 출력 훈련 (${killerCount}제)</h4>
@@ -1805,6 +1805,7 @@
           <li><strong>9장 포인터가 핵심 분기점:</strong> <code>*p++</code>, <code>(*p)++</code>, <code>*++p</code>, <code>++*p</code> 4대 천왕과 <code>sizeof(*p)</code> 주소 이동 폭을 손으로 100% 추적할 수 있어야 합니다.</li>
           <li><strong>10장 문자열 주의:</strong> <code>strlen</code>(<code>'\\0'</code> 제외) vs <code>sizeof</code>(<code>'\\0'</code> 포함), <code>strcmp</code> 같을 때 <code>0</code>(거짓), <code>s[]</code> vs <code>*p</code> 차이를 반드시 구분!</li>
           <li><strong>11~13장 암기 포인트:</strong> <code>p2 = p1</code>(O) vs <code>p1 == p2</code>(X), <code>p-&gt;x == (*p).x</code>, <code>fgetc</code> 반환형 <code>int</code>, <code>calloc</code> 0 초기화, 구조체 패딩(<code>100+4+8=112</code>)!</li>
+          <li><strong>교수님 출제 성향 추론 킬러 5종 반영:</strong> 배열 매개변수 <code>sizeof</code> 포인터 퇴화(<code>20 1</code>), 포인터 루프 마지막 콤마(<code>10,20,30,40,</code>), 재귀+<code>static</code> 결합, <code>puts</code>/<code>fputs</code> 줄바꿈 차이, 2차원 문자열 <code>sizeof</code> vs <code>strlen</code>!</li>
           <li><strong>시험지 작성 원칙:</strong> 객관식은 <code>ANS</code> 칸에 번호 기재, <code>printf</code> 큰따옴표 안 문자(콤마·공백·줄바꿈) 그대로 작성!</li>
         </ul>
       </div>
