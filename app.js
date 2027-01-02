@@ -2,7 +2,7 @@
   'use strict';
 
   // ==================== 상태 & LocalStorage 관리 ====================
-  const STORAGE_KEY = 'c_exam_master_v1';
+  const STORAGE_KEY = 'c_exam_master_v2_final';
   const defaultState = {
     theme: 'light',
     fastMode: false,
@@ -56,13 +56,13 @@
 
   // 스포일러 방지용 중립 단원 라벨 (정답 제출 전 함정명/힌트성 제목 노출 차단)
   function getNeutralChapterLabel(q) {
-    if (q.cats.includes('prof')) return '⭐ 교수님 직격 족보';
-    if (q.cats.includes('ch7')) return '7장 배열';
-    if (q.cats.includes('quiz')) return '📝 수업 퀴즈';
-    if (q.cats.includes('ch6')) return '6장 반복문';
-    if (q.cats.includes('ch5')) return '5장 조건문';
-    if (q.cats.includes('basic')) return '왕초보 기초';
-    return '1~4장';
+    if (q.cats.includes('killer')) return '💣 고난도 킬러';
+    if (q.cats.includes('ch8')) return '8장 함수';
+    if (q.cats.includes('ch9')) return '9장 포인터';
+    if (q.cats.includes('ch10')) return '10장 문자열';
+    if (q.cats.includes('ch11')) return '11장 구조체·공용체';
+    if (q.cats.includes('ch1213')) return '12~13장 파일·동적';
+    return '8~13장 기말';
   }
 
   // ==================== 유틸리티: HTML 이스케이프 & C 문법 하이라이팅 ====================
@@ -100,9 +100,9 @@
       html = html.replace(/'(\\.|[^'\\])'/g, m => saveTok(m, 'tok-str'));
 
       // 키워드 & 타입 & 함수 & 숫자
-      html = html.replace(/\b(if|else|switch|case|default|break|continue|return|for|while|do|sizeof)\b/g, '<span class="tok-kw">$1</span>');
-      html = html.replace(/\b(printf|scanf|getchar|main|pow|rand|srand|time)\b/g, '<span class="tok-fn">$1</span>');
-      html = html.replace(/\b(int|short|long|float|double|char|void|unsigned)\b/g, '<span class="tok-type">$1</span>');
+      html = html.replace(/\b(if|else|switch|case|default|break|continue|return|for|while|do|sizeof|struct|union|enum|typedef|static|const|NULL|EOF|SEEK_SET|SEEK_CUR|SEEK_END)\b/g, '<span class="tok-kw">$1</span>');
+      html = html.replace(/\b(printf|scanf|getchar|putchar|_getch|_putch|_getche|puts|gets_s|main|pow|rand|srand|time|ceil|floor|fabs|sqrt|strlen|strcpy|strcat|strcmp|atoi|sscanf|sprintf|fopen|fclose|fgetc|fputc|fgets|fputs|fprintf|fscanf|fread|fwrite|fseek|ftell|rewind|remove|malloc|calloc|realloc|free)\b/g, '<span class="tok-fn">$1</span>');
+      html = html.replace(/\b(int|short|long|float|double|char|void|unsigned|FILE|size_t)\b/g, '<span class="tok-type">$1</span>');
       html = html.replace(/\b(\d+(\.\d+)?)\b/g, '<span class="tok-num">$1</span>');
 
       tokens.forEach((t, i) => {
@@ -267,7 +267,7 @@
   }
   document.getElementById('btn-cheatsheet').addEventListener('click', () => {
     modal.classList.remove('hidden');
-    renderCheatsheet('glossary');
+    renderCheatsheet('ch8');
   });
   document.getElementById('btn-close-modal').addEventListener('click', () => modal.classList.add('hidden'));
   modal.addEventListener('click', e => { if (e.target === modal) modal.classList.add('hidden'); });
@@ -388,20 +388,18 @@
       const el = document.getElementById(id);
       if (el) el.textContent = val;
     };
-    const profCount = all.filter(q => q.cats.includes('prof')).length;
+    const killerCount = all.filter(q => q.cats.includes('killer')).length;
     setText('cnt-all', all.length);
-    setText('cnt-weak', all.filter(q => q.cats.includes('weak')).length);
-    setText('cnt-basic', all.filter(q => q.cats.includes('basic')).length);
-    setText('cnt-ch14', all.filter(q => q.cats.includes('ch14')).length);
-    setText('cnt-ch5', all.filter(q => q.cats.includes('ch5')).length);
-    setText('cnt-ch6', all.filter(q => q.cats.includes('ch6')).length);
-    setText('cnt-ch7', all.filter(q => q.cats.includes('ch7')).length);
-    setText('cnt-quiz', all.filter(q => q.cats.includes('quiz')).length);
-    setText('cnt-prof', profCount);
+    setText('cnt-killer', killerCount);
+    setText('cnt-ch8', all.filter(q => q.cats.includes('ch8')).length);
+    setText('cnt-ch9', all.filter(q => q.cats.includes('ch9')).length);
+    setText('cnt-ch10', all.filter(q => q.cats.includes('ch10')).length);
+    setText('cnt-ch11', all.filter(q => q.cats.includes('ch11')).length);
+    setText('cnt-ch1213', all.filter(q => q.cats.includes('ch1213')).length);
     setText('cnt-wrong', state.wrongIds.length);
     setText('badge-trace', `${state.solvedIds.length}/${all.length}`);
-    const profChip = document.getElementById('chip-prof');
-    if (profChip) profChip.classList.toggle('hidden', profCount === 0);
+    const kChip = document.getElementById('chip-killer');
+    if (kChip) kChip.classList.toggle('hidden', killerCount === 0);
   }
 
   function buildTraceQueue(cat, shuffle = false) {
@@ -439,11 +437,11 @@
     document.getElementById('trace-progress-bar').style.width = `${pct}%`;
 
     if (traceQueue.length === 0) {
-      if (traceCat === 'prof') {
+      if (traceCat === 'killer') {
         area.innerHTML = `
           <div class="empty-state">
-            <h3>⭐ 시험 직전 교수님 족보 전용 자리입니다!</h3>
-            <p>12월 30일 시험 전날 교수님이 짚어주신 문제를 AGY에 올려주시면 <code>data/questions.js</code>의 <code>PROFESSOR_HINTS</code>에 즉시 추가해 드립니다.</p>
+            <h3>💣 고난도 킬러 20제 자리입니다!</h3>
+            <p>시험 직전 추가 족보가 생기면 <code>data/questions.js</code>의 <code>PROFESSOR_HINTS</code>에 즉시 추가할 수 있습니다.</p>
           </div>`;
       } else if (traceCat === 'wrong') {
         area.innerHTML = `
@@ -704,7 +702,7 @@
     const chSummary = Object.entries(chCounts).map(([k, v]) => `${k} ${v}개`).join(', ') || '없음';
 
     const lines = [
-      `[C언어 필기시험 마스터 — 오답 분석 리포트]`,
+      `[C언어 8~13장 기말고사 마스터 — 오답 분석 리포트]`,
       `- 전체 문제: ${all.length}개 | 맞힘(정복): ${state.solvedIds.length}개 | 현재 남은 오답: ${state.wrongIds.length}개 | 누적 틀린 이력: ${list.length}개`,
       `- 단원별 오답 분포: ${chSummary}`,
       ``
@@ -934,6 +932,7 @@
       code: m.code || '',
       choices: m.choices,
       answers: m.answers,
+      showAsciiTable: !!m.showAsciiTable,
       exp: m.exp
     }));
     const speedPool = (window.SPEED_DRILL || [])
@@ -970,379 +969,179 @@
     if (topic === 'concept') {
       return generateInfiniteConceptQuestion();
     }
-    if (topic === 'mix' && Math.random() < 0.40) {
+    if (topic === 'mix' && Math.random() < 0.35) {
       return generateInfiniteConceptQuestion();
     }
-    const topics = ['inc', 'cast', 'prec', 'divmod', 'compound', 'ifbrace', 'switchfall', 'loopcnt', 'breakcont', 'arr2d', 'logickiller'];
+    const topics = ['func', 'recur', 'modrange', 'ptrmath', 'ptrinc', 'callref', 'ptrarr', 'str', 'struct', 'filemem'];
     const t = topic === 'mix' ? pick(topics) : topic;
 
-    if (t === 'inc') {
-      const x0 = randInt(2, 9);
-      const mode = randInt(0, 2);
-      if (mode === 0) {
-        const y1 = x0 + 1; const x1 = x0 + 1;
-        const y2 = x1; const x2 = x1 + 1;
-        return {
-          tag: '📈 전위/후위 증감',
-          title: '전위(++x)와 후위(x++) 연속 실행 결과',
-          code: `#include <stdio.h>\nint main(void) {\n    int x = ${x0}, y;\n    y = ++x;\n    printf("%d %d\\n", x, y);\n    y = x++;\n    printf("%d %d", x, y);\n    return 0;\n}`,
-          answer: `${x1} ${y1}\n${x2} ${y2}`,
-          hint: '++x는 먼저 1 올리고 대입, x++는 지금 값 먼저 대입하고 나중에 1 올림!',
-          trace: [
-            `시작: x=${x0}`,
-            `y = ++x → x를 먼저 ${x1}로 올리고 y에 ${y1} 대입 → 첫 줄: ${x1} ${y1}`,
-            `y = x++ → 현재 x(${x1})를 먼저 y에 대입(${y2}) 후 x를 ${x2}로 올림 → 둘째 줄: ${x2} ${y2}`
-          ]
-        };
-      } else if (mode === 1) {
-        const a0 = randInt(3, 9), b0 = randInt(3, 9);
-        const a1 = a0 + 1, r = a1 + b0, b1 = b0 - 1;
-        return {
-          tag: '📈 전위/후위 수식 결합',
-          title: '++a + b-- 수식 계산 및 최종 변수 값',
-          code: `#include <stdio.h>\nint main(void) {\n    int a = ${a0}, b = ${b0};\n    int r = ++a + b--;\n    printf("%d %d %d", a, b, r);\n    return 0;\n}`,
-          answer: `${a1} ${b1} ${r}`,
-          hint: '++a는 먼저 증가한 값을 쓰고, b--는 지금 값을 먼저 더한 뒤 나중에 1 뺍니다!',
-          trace: [
-            `++a → a가 먼저 ${a1}이 되고 식에 ${a1} 사용`,
-            `b-- → 식에 현재 b(${b0})를 먼저 사용 후 b가 ${b1}로 감소`,
-            `r = ${a1} + ${b0} = ${r} → 출력: ${a1} ${b1} ${r}`
-          ]
-        };
-      } else {
-        const a0 = randInt(4, 10);
-        const b1 = a0, a1 = a0 - 1;
-        const a2 = a1 - 1, b2 = a2;
-        return {
-          tag: '📈 감소 연산자 (--)',
-          title: '후위(a--)와 전위(--a) 추적',
-          code: `#include <stdio.h>\nint main(void) {\n    int a = ${a0}, b;\n    b = a--;\n    printf("%d %d\\n", a, b);\n    b = --a;\n    printf("%d %d", a, b);\n    return 0;\n}`,
-          answer: `${a1} ${b1}\n${a2} ${b2}`,
-          hint: 'a--는 지금 값 주고 1 빼기, --a는 먼저 1 빼고 주기!',
-          trace: [
-            `b = a-- → b=${b1}, 그 후 a=${a1} → 첫 줄: ${a1} ${b1}`,
-            `b = --a → a=${a2} 먼저 감소 후 b=${b2} → 둘째 줄: ${a2} ${b2}`
-          ]
-        };
-      }
-    }
-
-    if (t === 'cast') {
-      const mode = randInt(0, 1);
-      if (mode === 0) {
-        const a = pick([5, 7, 9, 11, 13, 15]);
-        const b = pick([2, 4]);
-        const v1 = Math.trunc(a / b).toFixed(2);
-        const v2 = (a / b).toFixed(2);
-        return {
-          tag: '🔄 형변환 괄호 함정',
-          title: '(double)(a / b) vs (double)a / b',
-          code: `#include <stdio.h>\nint main(void) {\n    int a = ${a}, b = ${b};\n    printf("%.2lf %.2lf", (double)(a / b), (double)a / b);\n    return 0;\n}`,
-          answer: `${v1} ${v2}`,
-          hint: '(double)(a / b)는 정수 나눗셈이 먼저 끝나 소수점이 날아간 뒤 실수가 됩니다!',
-          trace: [
-            `(double)(${a} / ${b}) → 정수 몫 ${Math.trunc(a / b)} 먼저 계산 → ${v1}`,
-            `(double)${a} / ${b} → ${a}.0 / ${b} = ${v2}`,
-            `최종 출력: ${v1} ${v2}`
-          ]
-        };
-      } else {
-        const x = +(randInt(1, 3) + pick([0.6, 0.7, 0.8, 0.9])).toFixed(1);
-        const y = +(randInt(1, 3) + pick([0.6, 0.7, 0.8, 0.9])).toFixed(1);
-        const v1 = Math.trunc(x) + Math.trunc(y);
-        const v2 = Math.trunc(+(x + y).toFixed(2));
-        return {
-          tag: '🔄 형변환 괄호 함정',
-          title: '(int)x + (int)y vs (int)(x + y)',
-          code: `#include <stdio.h>\nint main(void) {\n    printf("%d %d", (int)${x} + (int)${y}, (int)(${x} + ${y}));\n    return 0;\n}`,
-          answer: `${v1} ${v2}`,
-          hint: '앞은 각각 먼저 소수점 버림 후 덧셈, 뒤는 먼저 더한 뒤 소수점 버림!',
-          trace: [
-            `(int)${x} + (int)${y} = ${Math.trunc(x)} + ${Math.trunc(y)} = ${v1}`,
-            `(int)(${x} + ${y}) = (int)${(x + y).toFixed(1)} = ${v2}`,
-            `최종 출력: ${v1} ${v2}`
-          ]
-        };
-      }
-    }
-
-    if (t === 'prec') {
-      const a = randInt(2, 6), b = randInt(2, 6), c = randInt(2, 5);
-      const r1 = (a >= b ? 1 : 0) + c;
-      const r2 = a >= (b + c) ? 1 : 0;
+    if (t === 'func') {
+      const g = randInt(50, 99), s0 = randInt(1, 3), d1 = randInt(2, 4), d2 = randInt(2, 5);
+      const a = s0 + d1, b = a + d2;
       return {
-        tag: '⚖️ 우선순위 & 관계연산',
-        title: '괄호 유무에 따른 관계·산술 연산 결과',
-        code: `#include <stdio.h>\nint main(void) {\n    printf("%d %d", (${a} >= ${b}) + ${c}, ${a} >= ${b} + ${c});\n    return 0;\n}`,
-        answer: `${r1} ${r2}`,
-        hint: '참=1, 거짓=0! 그리고 괄호가 없으면 산술(+)이 관계(>=)보다 우선순위가 높습니다.',
-        trace: [
-          `(${a} >= ${b}) + ${c} → (${a >= b ? '참=1' : '거짓=0'}) + ${c} = ${r1}`,
-          `${a} >= ${b} + ${c} → 산술 먼저! ${a} >= ${b + c} → ${r2 ? '참(1)' : '거짓(0)'}`,
-          `최종 출력: ${r1} ${r2}`
-        ]
+        tag: '8장 static & shadowing',
+        title: 'static 지역 변수 누적과 전역 변수 가림',
+        code: `#include <stdio.h>\nint x = ${g};\nint foo(int n) {\n    static int x = ${s0};\n    x += n;\n    return x;\n}\nint main(void) {\n    int a = foo(${d1});\n    int b = foo(${d2});\n    printf("%d %d %d", a, b, x);\n    return 0;\n}`,
+        answer: `${a} ${b} ${g}`,
+        hint: 'foo 내부의 static x와 main에서 출력하는 전역 x를 구분하세요.',
+        trace: [`1회 호출: x = ${s0} + ${d1} = ${a}`, `2회 호출: x = ${a} + ${d2} = ${b}`, `전역 x = ${g} 불변`]
       };
     }
 
-    if (t === 'divmod') {
-      const a = randInt(13, 39), b = randInt(3, 8), c = randInt(2, 4);
-      const step1 = a % b;
-      const step2 = Math.trunc(step1 / c);
-      const ans = step2 + (a - b);
+    if (t === 'recur') {
+      const n = randInt(2, 4);
+      const down = [], up = [];
+      for (let i = n; i >= 1; i--) down.push(i);
+      for (let i = 1; i <= n; i++) up.push(i);
       return {
-        tag: '➗ 나머지 & 좌결합',
-        title: 'a % b / c + (a - b) 좌결합 추적',
-        code: `#include <stdio.h>\nint main(void) {\n    int a = ${a}, b = ${b}, c = ${c};\n    printf("%d", a % b / c + (a - b));\n    return 0;\n}`,
-        answer: `${ans}`,
-        hint: '%와 /는 우선순위가 같으므로 왼쪽에서 오른쪽(좌결합) 순서로 계산합니다!',
-        trace: [
-          `① 괄호: (a - b) = ${a} - ${b} = ${a - b}`,
-          `② 좌결합 % 먼저: ${a} % ${b} = ${step1}`,
-          `③ 다음 /: ${step1} / ${c} = ${step2} (정수 버림)`,
-          `④ 덧셈: ${step2} + ${a - b} = ${ans}`
-        ]
+        tag: '8장 재귀 호출',
+        title: '재귀 호출 전/후 동시 출력',
+        code: `#include <stdio.h>\nvoid f(int n) {\n    if (n <= 0) return;\n    printf("%d", n);\n    f(n - 1);\n    printf("%d", n);\n}\nint main(void) {\n    f(${n});\n    return 0;\n}`,
+        answer: down.join('') + up.join(''),
+        hint: '호출 전 출력과 복귀 후 출력을 순서대로 따라가세요.',
+        trace: [`내려가며: ${down.join('')}`, `올라오며: ${up.join('')}`]
       };
     }
 
-    if (t === 'compound') {
-      const x0 = randInt(2, 8), y0 = randInt(2, 5), k = randInt(1, 4);
-      const x1 = x0 * (y0 + k);
+    if (t === 'modrange') {
+      const A = randInt(6, 10), B = randInt(4, 7), C = randInt(1, 5);
+      const x1 = randInt(5, 22), x2 = randInt(5, 22), x3 = randInt(5, 22);
+      const fn = v => (v % A) % B + C;
       return {
-        tag: '📦 복합 대입 괄호 함정',
-        title: 'x *= y + k 전개 계산',
-        code: `#include <stdio.h>\nint main(void) {\n    int x = ${x0}, y = ${y0};\n    x *= y + ${k};\n    printf("%d", x);\n    return 0;\n}`,
-        answer: `${x1}`,
-        hint: 'x *= y + k 는 x = x * (y + k) 와 같습니다! 우변 전체에 괄호를 꼭 치세요.',
-        trace: [
-          `x *= y + ${k} → x = x * (y + ${k})`,
-          `x = ${x0} * (${y0} + ${k}) = ${x0} * ${y0 + k} = ${x1}`
-        ]
+        tag: '8장 연쇄 나머지(%A%B+C)',
+        title: `연쇄 나머지 함수 (r % ${A} % ${B} + ${C})`,
+        code: `#include <stdio.h>\nint pick(int r) {\n    return r % ${A} % ${B} + ${C};\n}\nint main(void) {\n    printf("%d %d %d", pick(${x1}), pick(${x2}), pick(${x3}));\n    return 0;\n}`,
+        answer: `${fn(x1)} ${fn(x2)} ${fn(x3)}`,
+        hint: `왼쪽부터 계산하세요! 전체 가능 범위는 ${C} ~ ${C + Math.min(A, B) - 1}입니다.`,
+        trace: [`${x1}: ${fn(x1)}`, `${x2}: ${fn(x2)}`, `${x3}: ${fn(x3)}`]
       };
     }
 
-    if (t === 'ifbrace') {
-      const score = pick([45, 55, 75, 85]);
-      const pass = score >= 60;
-      const out = pass ? 'A\nC' : 'B\nC';
+    if (t === 'ptrmath') {
+      const b = pick([1000, 2000, 4000]);
+      const k = randInt(1, 3);
+      const tot = 1 + k;
       return {
-        tag: '🚨 if-else 중괄호 생략',
-        title: '중괄호 {} 없는 else 아래 두 번째 줄 추적',
-        code: `#include <stdio.h>\nint main(void) {\n    int score = ${score};\n    if (score >= 60)\n        printf("A\\n");\n    else\n        printf("B\\n");\n        printf("C");\n    return 0;\n}`,
-        answer: out,
-        hint: 'else 뒤에 { }가 없으므로 "B"만 else 소속! "C"는 무조건 출력됩니다!',
-        trace: [
-          `score = ${score} → (score >= 60)은 ${pass ? '참' : '거짓'}`,
-          pass ? `참이므로 "A" 출력, else의 "B"는 건너뜀` : `거짓이므로 else의 "B" 출력`,
-          `"C"는 중괄호 바깥이므로 무조건 출력 → 결과: ${pass ? 'A / C' : 'B / C'}`
-        ]
+        tag: '9장 포인터 산술',
+        title: 'short*, int*, double* 주소 이동 계산',
+        code: `#include <stdio.h>\nint main(void) {\n    short *ps = (short *)${b};\n    int *pi = (int *)${b};\n    double *pd = (double *)${b};\n    ps++; pi++; pd++;\n    printf("%d %d %d", (int)(long long)(ps + ${k}), (int)(long long)(pi + ${k}), (int)(long long)(pd + ${k}));\n    return 0;\n}`,
+        answer: `${b + tot * 2} ${b + tot * 4} ${b + tot * 8}`,
+        hint: `총 ${tot}칸 × 각 자료형 바이트(2, 4, 8)!`,
+        trace: [`short: ${b + tot * 2}`, `int: ${b + tot * 4}`, `double: ${b + tot * 8}`]
       };
     }
 
-    if (t === 'loopcnt') {
-      const mode = randInt(0, 1);
-      if (mode === 0) {
-        const start = randInt(8, 15);
-        const step = randInt(2, 4);
-        const vals = [];
-        const tr = [];
-        let i = start;
-        while (i > 0) {
-          vals.push(i);
-          tr.push(`i=${i} (${i} > 0 참) → "${i}" 출력, cnt=${vals.length} → i=${i - step}`);
-          i -= step;
-        }
-        tr.push(`i=${i} (${i} > 0 거짓) → 탈출! 최종 출력: ${vals.join(' ')} / ${vals.length}`);
+    if (t === 'ptrinc') {
+      const a0 = randInt(2, 9), a1 = randInt(10, 19), a2 = randInt(20, 29), a3 = randInt(30, 39);
+      return {
+        tag: '9장 4대 천왕',
+        title: '*p++, (*p)++, *++p, ++*p 연속 실행',
+        code: `#include <stdio.h>\nint main(void) {\n    int a[4] = {${a0}, ${a1}, ${a2}, ${a3}};\n    int *p = a;\n    int v1 = *p++;\n    int v2 = (*p)++;\n    int v3 = *++p;\n    int v4 = ++*p;\n    printf("%d %d %d %d", v1, v2, v3, v4);\n    return 0;\n}`,
+        answer: `${a0} ${a1} ${a2} ${a2 + 1}`,
+        hint: '각 줄마다 p의 위치와 배열 값을 따로 메모하세요.',
+        trace: [`v1=${a0}(p→a[1])`, `v2=${a1}(a[1]=${a1 + 1})`, `v3=${a2}(p→a[2])`, `v4=${a2 + 1}`]
+      };
+    }
+
+    if (t === 'callref') {
+      const a = randInt(2, 8), b = randInt(9, 19), k = randInt(1, 5);
+      return {
+        tag: '9장 Call-by-Ref vs Value',
+        title: '값 복사 매개변수와 포인터 매개변수 혼합',
+        code: `#include <stdio.h>\nvoid mix(int x, int *y) {\n    int t = x;\n    x = *y;\n    *y = t + ${k};\n}\nint main(void) {\n    int a = ${a}, b = ${b};\n    mix(a, &b);\n    printf("%d %d", a, b);\n    return 0;\n}`,
+        answer: `${a} ${a + k}`,
+        hint: 'a와 b 중 주소(&)를 넘긴 쪽만 원본이 바뀝니다.',
+        trace: [`a 불변(${a})`, `b = ${a} + ${k} = ${a + k}`]
+      };
+    }
+
+    if (t === 'ptrarr') {
+      const vals = [randInt(1, 5), randInt(2, 6), randInt(3, 7), randInt(4, 8), randInt(5, 9)];
+      const m = randInt(2, 4);
+      const n1 = vals[1] + vals[3], n4 = vals[2] * m;
+      return {
+        tag: '9장 배열과 p[-1]',
+        title: '중간 포인터 음수·양수 인덱스 수정',
+        code: `#include <stdio.h>\nint main(void) {\n    int a[5] = {${vals.join(', ')}};\n    int *p = a + 2;\n    p[-1] += p[1];\n    p[2] = *p * ${m};\n    printf("%d %d %d", a[1], a[2], a[4]);\n    return 0;\n}`,
+        answer: `${n1} ${vals[2]} ${n4}`,
+        hint: 'p가 a[2]를 가리킴을 기준으로 계산하세요.',
+        trace: [`a[1]=${n1}`, `a[2]=${vals[2]}`, `a[4]=${n4}`]
+      };
+    }
+
+    if (t === 'str') {
+      if (Math.random() < 0.5) {
+        const word = pick(['ABCDEF', 'PROGRAM', 'STUDENT', 'POINTER']);
+        const cut = randInt(2, word.length - 2);
         return {
-          tag: '🔄 감소 for 반복 횟수',
-          title: `for(i=${start}; i>0; i-=${step}) 출력값과 총 횟수`,
-          code: `#include <stdio.h>\nint main(void) {\n    int i, cnt = 0;\n    for (i = ${start}; i > 0; i -= ${step}) {\n        printf("%d ", i);\n        cnt++;\n    }\n    printf("\\n%d", cnt);\n    return 0;\n}`,
-          answer: `${vals.join(' ')}\n${vals.length}`,
-          hint: 'i에서 step씩 빼면서 0보다 큰 동안 몇 번 실행되는지 하나씩 손으로 세어 보세요!',
-          trace: tr
+          tag: '10장 문자열 NULL 절단',
+          title: "중간 '\\0' 대입 후 %s, strlen, sizeof",
+          code: `#include <stdio.h>\n#include <string.h>\nint main(void) {\n    char s[] = "${word}";\n    s[${cut}] = '\\0';\n    printf("%s %d %d", s, (int)strlen(s), (int)sizeof(s));\n    return 0;\n}`,
+          answer: `${word.slice(0, cut)} ${cut} ${word.length + 1}`,
+          hint: 'strlen과 sizeof가 각각 어디까지 세는지 구분하세요.',
+          trace: [`%s: ${word.slice(0, cut)}`, `strlen=${cut}, sizeof=${word.length + 1}`]
         };
       } else {
-        const n = randInt(4, 7);
-        const semi = randInt(0, 1) === 1;
-        if (semi) {
-          const fin = n + 1;
-          return {
-            tag: '🚨 for 뒤 세미콜론 함정',
-            title: `for(i=1; i<=${n}; i++); 직후 sum += i`,
-            code: `#include <stdio.h>\nint main(void) {\n    int i, sum = 0;\n    for (i = 1; i <= ${n}; i++);\n        sum += i;\n    printf("%d %d", i, sum);\n    return 0;\n}`,
-            answer: `${fin} ${fin}`,
-            hint: 'for문 끝의 세미콜론(;)을 놓치지 마세요! 공회전 후 i가 경계값+1이 된 채 sum += i가 딱 1번 실행됩니다.',
-            trace: [
-              `4행 끝에 ; 이 있어 빈 문장만 ${n}번 반복 → i=${fin}에서 탈출`,
-              `5행: sum += ${fin} 딱 1회 실행 → sum=${fin}`,
-              `출력: ${fin} ${fin}`
-            ]
-          };
-        } else {
-          let sum = 0;
-          const tr = [];
-          for (let i = 1; i <= n; i++) {
-            sum += i;
-            tr.push(`i=${i} → sum=${sum}`);
-          }
-          tr.push(`탈출 직후 i=${n + 1} → 출력: ${sum} ${n + 1}`);
-          return {
-            tag: '🔄 for 누적합 & 종료 후 i',
-            title: `1부터 ${n}까지 누적합과 종료 직후 i`,
-            code: `#include <stdio.h>\nint main(void) {\n    int i, sum = 0;\n    for (i = 1; i <= ${n}; i++) {\n        sum += i;\n    }\n    printf("%d %d", sum, i);\n    return 0;\n}`,
-            answer: `${sum} ${n + 1}`,
-            hint: `1부터 ${n}까지 더한 값과, 반복문을 빠져나온 직후 i(${n}+1)를 차례로 출력합니다!`,
-            trace: tr
-          };
-        }
+        const c1 = pick(['a', 'b', 'c', 'd']);
+        const dig = randInt(1, 5), dd = randInt(1, 3);
+        return {
+          tag: '10장 문자열 ASCII 변환',
+          title: '소문자→대문자 및 숫자 문자 변환',
+          showAsciiTable: true,
+          code: `#include <stdio.h>\nint main(void) {\n    char s[] = "${c1}${dig}x";\n    s[0] = s[0] - ('a' - 'A');\n    s[1] = s[1] + ${dd};\n    printf("%s", s);\n    return 0;\n}`,
+          answer: `${c1.toUpperCase()}${dig + dd}x`,
+          hint: '아스키코드 표에서 대소문자 차이와 숫자 문자를 확인하세요.',
+          trace: [`'${c1}'→'${c1.toUpperCase()}'`, `'${dig}'+${dd}→'${dig + dd}'`]
+        };
       }
     }
 
-    if (t === 'breakcont') {
-      const m = pick([2, 3, 4]);
-      const limit = randInt(7, 10);
-      const isBreak = randInt(0, 1) === 1;
-      const out = [];
-      const tr = [];
-      for (let i = 1; i < limit; i++) {
-        if (i % m === 0) {
-          if (isBreak) {
-            tr.push(`i=${i} (${i}%${m}==0 참) → break! 반복문 즉시 종료`);
-            break;
-          } else {
-            tr.push(`i=${i} (${i}%${m}==0 참) → continue! 출력 건너뛰고 i++`);
-            continue;
-          }
-        }
-        out.push(i);
-        tr.push(`i=${i} → "${i} " 출력`);
+    if (t === 'struct') {
+      if (Math.random() < 0.5) {
+        const x = randInt(1, 9), y = randInt(1, 9), k = randInt(2, 7);
+        return {
+          tag: '11장 구조체 값 vs 포인터',
+          title: '구조체 복사 전달과 주소 전달 비교',
+          code: `#include <stdio.h>\nstruct V { int x, y; };\nvoid f1(struct V v) { v.x += ${k}; }\nvoid f2(struct V *p) { p->y += ${k}; }\nint main(void) {\n    struct V a = {${x}, ${y}}, b = a;\n    f1(a); f2(&b);\n    printf("%d %d %d %d", a.x, a.y, b.x, b.y);\n    return 0;\n}`,
+          answer: `${x} ${y} ${x} ${y + k}`,
+          hint: '구조체 기본 전달 방식은 Call-by-Value입니다.',
+          trace: [`a: ${x} ${y}`, `b: ${x} ${y + k}`]
+        };
+      } else {
+        const codeNum = randInt(65, 70);
+        return {
+          tag: '11장 union & enum',
+          title: 'enum 상수를 union에 저장해 출력',
+          showAsciiTable: true,
+          code: `#include <stdio.h>\nenum M { M0, M1 = ${codeNum - 1}, M2 };\nunion U { int i; char c; };\nint main(void) {\n    union U u;\n    u.i = M2;\n    printf("%d %c %d", M0, u.c, (int)sizeof(u));\n    return 0;\n}`,
+          answer: `0 ${String.fromCharCode(codeNum)} 4`,
+          hint: 'M2의 숫자와 아스키코드 표, union의 크기를 확인하세요.',
+          trace: [`M0=0, M2=${codeNum}('${String.fromCharCode(codeNum)}'), sizeof=4`]
+        };
       }
+    }
+
+    // filemem
+    if (Math.random() < 0.5) {
+      const s = 'ABCDEFGH';
+      const off = randInt(1, 4);
       return {
-        tag: isBreak ? '🚧 break 루프 탈출' : '⏭️ continue 회차 건너뛰기',
-        title: `${m}의 배수에서 ${isBreak ? 'break' : 'continue'} 실행 결과`,
-        code: `#include <stdio.h>\nint main(void) {\n    int i;\n    for (i = 1; i < ${limit}; i++) {\n        if (i % ${m} == 0) ${isBreak ? 'break' : 'continue'};\n        printf("%d ", i);\n    }\n    return 0;\n}`,
-        answer: out.join(' '),
-        hint: isBreak
-          ? `break는 ${m}의 배수를 만나는 순간 반복문을 완전히 종료합니다!`
-          : `continue는 ${m}의 배수일 때만 출력을 건너뛰고 끝(${limit - 1})까지 계속 돕니다!`,
-        trace: tr
+        tag: '12장 fseek(SEEK_END)',
+        title: '파일 끝 기준 음수 오프셋 문자 읽기',
+        code: `#define _CRT_SECURE_NO_WARNINGS\n#include <stdio.h>\nint main(void) {\n    FILE *fp = fopen("_inf_f.txt", "w+");\n    fputs("${s}", fp);\n    fseek(fp, -${off}, SEEK_END);\n    int c = fgetc(fp);\n    fclose(fp);\n    remove("_inf_f.txt");\n    printf("%c", c);\n    return 0;\n}`,
+        answer: s[s.length - off],
+        hint: '파일 길이에서 뒤로 몇 바이트 갔는지 세어보세요.',
+        trace: [`인덱스 ${s.length - off} → '${s[s.length - off]}'`]
       };
     }
-
-    if (t === 'arr2d') {
-      const mode = randInt(0, 2);
-      if (mode === 0) {
-        const tp = pick([{ name: 'char', sz: 1 }, { name: 'short', sz: 2 }, { name: 'int', sz: 4 }, { name: 'double', sz: 8 }]);
-        const len = randInt(3, 8);
-        const total = tp.sz * len;
-        return {
-          tag: '📦 배열 sizeof 전체 바이트',
-          title: `${tp.name} a[${len}]; 의 sizeof(a)`,
-          code: `#include <stdio.h>\nint main(void) {\n    ${tp.name} a[${len}];\n    printf("%d", (int)sizeof(a));\n    return 0;\n}`,
-          answer: `${total}`,
-          hint: `${tp.name} 크기(${tp.sz}바이트) × 배열 원소 개수(${len})!`,
-          trace: [`${tp.name} = ${tp.sz}바이트`, `${tp.sz} × ${len} = ${total}바이트`]
-        };
-      } else if (mode === 1) {
-        const v1 = randInt(10, 50), v2 = randInt(10, 50);
-        const sz = randInt(4, 6);
-        const arr = [v1, v2, ...Array(sz - 2).fill(0)];
-        return {
-          tag: '📦 1차원 배열 부분 초기화',
-          title: '초기값이 부족한 1차원 배열 출력',
-          code: `#include <stdio.h>\nint main(void) {\n    int a[${sz}] = { ${v1}, ${v2} };\n    for (int i = 0; i < ${sz}; i++) printf("%d ", a[i]);\n    return 0;\n}`,
-          answer: arr.join(' '),
-          hint: '초기값이 부족한 나머지 칸은 자동으로 0으로 채워집니다!',
-          trace: [`앞 2칸: ${v1}, ${v2}`, `남은 ${sz - 2}칸: 전부 0`, `출력: ${arr.join(' ')}`]
-        };
-      } else {
-        const cols = pick([3, 4]);
-        const vals = Array.from({ length: cols + 1 }, (_, i) => i + 1);
-        const r0 = vals.slice(0, cols).join(' ');
-        const r1 = [vals[cols], ...Array(cols - 1).fill(0)].join(' ');
-        return {
-          tag: '📦 2차원 배열 1겹 중괄호 초기화',
-          title: `int a[2][${cols}] 1겹 중괄호 행 우선 출력`,
-          code: `#include <stdio.h>\nint main(void) {\n    int a[2][${cols}] = { ${vals.join(', ')} };\n    for (int i = 0; i < 2; i++) {\n        for (int j = 0; j < ${cols}; j++) printf("%d ", a[i][j]);\n        printf("\\n");\n    }\n    return 0;\n}`,
-          answer: `${r0}\n${r1}`,
-          hint: '안쪽 중괄호 없이 1겹만 쓰면 0행부터 차례대로 채우고 나머지는 0!',
-          trace: [`0행(${cols}칸): ${r0}`, `1행(${cols}칸): ${r1}`]
-        };
-      }
-    }
-
-    if (t === 'logickiller') {
-      const mode = randInt(0, 1);
-      if (mode === 0) {
-        const a = randInt(1, 9);
-        const b = pick([a, a + randInt(1, 5), a - randInt(1, 5)]);
-        const useAnd = randInt(0, 1) === 1;
-        const useNot = randInt(0, 1) === 1;
-        const left = a * 10 - randInt(0, 1) * a * 10; // either a*10 (nonzero) or 0
-        const right = a - b;
-        const opRes = useAnd ? ((left !== 0 && right !== 0) ? 1 : 0) : ((left !== 0 || right !== 0) ? 1 : 0);
-        const finalRes = useNot ? (opRes ? 0 : 1) : opRes;
-        const leftExpr = left === 0 ? `(a - ${a})` : `(a * 10)`;
-        const rightExpr = `(a - b)`;
-        const opStr = useAnd ? '&&' : '||';
-        const fullExpr = useNot ? `!(${leftExpr} ${opStr} ${rightExpr})` : `${leftExpr} ${opStr} ${rightExpr}`;
-        return {
-          tag: '💣 논리 킬러 (0만 거짓!)',
-          title: '지난 학기 정답률 0% 복합 논리 수식',
-          code: `#include <stdio.h>\nint main(void) {\n    int a = ${a}, b = ${b};\n    printf("%d", ${fullExpr});\n    return 0;\n}`,
-          answer: `${finalRes}`,
-          hint: '양수든 음수든 0이 아니면 참(1)! 논리 연산의 결과는 무조건 0 또는 1!',
-          trace: [
-            `왼쪽 ${leftExpr} = ${left} → ${left !== 0 ? '참(1)' : '거짓(0)'}`,
-            `오른쪽 ${rightExpr} = ${right} → ${right !== 0 ? '참(1)' : '거짓(0)'}`,
-            `연산 ${opStr} 결과: ${opRes}${useNot ? ` → ! 적용: ${finalRes}` : ''}`
-          ]
-        };
-      } else {
-        const stop = pick([5, 7, 9]);
-        const out = [];
-        const tr = [];
-        for (let i = 1; i <= 10; i++) {
-          if (i % 2 === 0) { tr.push(`i=${i}(짝) → continue`); continue; }
-          if (i > stop) { tr.push(`i=${i}(>${stop}) → break! 종료`); break; }
-          out.push(i);
-          tr.push(`i=${i}(홀) → ${i} 출력`);
-        }
-        return {
-          tag: '💣 continue + break 동시 등장',
-          title: 'for 안 if continue + if break 추적',
-          code: `#include <stdio.h>\nint main(void) {\n    int i;\n    for (i = 1; i <= 10; i++) {\n        if (i % 2 == 0) continue;\n        if (i > ${stop}) break;\n        printf("%d\\n", i);\n    }\n    return 0;\n}`,
-          answer: out.join('\n'),
-          hint: `짝수는 continue로 건너뛰고, ${stop}보다 큰 홀수를 만나면 break로 즉시 탈출!`,
-          trace: tr
-        };
-      }
-    }
-
-    // switchfall
-    const n = randInt(1, 2);
-    const add1 = randInt(1, 5) * 10;
-    const add2 = randInt(1, 5) * 5;
-    const add3 = randInt(2, 9);
-    const breakAt2 = randInt(0, 1) === 1;
-    let sum = 0;
-    const tr = [`n = ${n} → case ${n}로 점프`];
-    if (n === 1) {
-      sum += add1;
-      tr.push(`case 1: sum += ${add1} → sum=${sum} (break 없음! 아래로 떨어짐)`);
-    }
-    sum += add2;
-    tr.push(`case 2: sum += ${add2} → sum=${sum} ${breakAt2 ? '(break 만나 탈출!)' : '(break 없음! 아래로 떨어짐)'}`);
-    if (!breakAt2) {
-      sum += add3;
-      tr.push(`default: sum += ${add3} → sum=${sum}`);
-    }
+    const v0 = randInt(2, 7), add1 = randInt(3, 8), v3 = randInt(10, 20);
     return {
-      tag: '🌊 switch break 누락',
-      title: 'switch fall-through 누적값 추적',
-      code: `#include <stdio.h>\nint main(void) {\n    int n = ${n}, sum = 0;\n    switch (n) {\n        case 1: sum += ${add1};\n        case 2: sum += ${add2};${breakAt2 ? ' break;' : ''}\n        default: sum += ${add3};\n    }\n    printf("%d", sum);\n    return 0;\n}`,
-      answer: `${sum}`,
-      hint: '일치한 case부터 break;를 만날 때까지 아래 문장들을 줄줄이 전부 실행합니다!',
-      trace: tr
+      tag: '13장 calloc & 포인터 이동',
+      title: '동적 배열 0 초기화 후 오프셋 갱신',
+      code: `#include <stdio.h>\n#include <stdlib.h>\nint main(void) {\n    int *p = (int *)calloc(4, sizeof(int));\n    int *q = p;\n    *q++ = ${v0};\n    (*q) += ${add1};\n    q[2] = ${v3};\n    printf("%d %d %d %d", p[0], p[1], p[2], p[3]);\n    free(p);\n    return 0;\n}`,
+      answer: `${v0} ${add1} 0 ${v3}`,
+      hint: 'calloc 초기값과 q의 현재 위치를 따라가세요.',
+      trace: [`p[0]=${v0}, p[1]=${add1}, p[2]=0, p[3]=${v3}`]
     };
   }
 
@@ -1367,6 +1166,7 @@
           </div>
           <p class="q-prompt" style="margin-top:6px;">${escapeHtml(q.q)}</p>
           ${q.code ? renderCodeWindow(q.code, 'concept.c') : ''}
+          ${q.showAsciiTable ? renderAsciiTableBox() : ''}
           <div class="choice-grid" style="grid-template-columns: 1fr;">
             ${q.choices.map((ch, ci) => `
               <label class="multi-choice-item" data-mi="${ci}">
@@ -1439,6 +1239,7 @@
         </div>
         <p class="q-prompt">다음 C 코드의 콘솔 출력 결과를 적으시오.</p>
         ${renderCodeWindow(q.code, 'drill.c')}
+        ${q.showAsciiTable ? renderAsciiTableBox() : ''}
         <div class="hint-box hidden" id="inf-hint-box">${escapeHtml(q.hint)}</div>
         <div class="answer-area">
           <div class="answer-label"><span>🖥️ 콘솔 출력 예상 답안 ${isMulti ? '(줄바꿈 또는 공백 구분)' : ''}</span></div>
@@ -1629,11 +1430,11 @@
   function getSpeedCatLabel(cat) {
     const map = {
       warmup_easy: '🎧 음악 워밍업',
-      arr: '📦 7장 배열 & 함정',
-      loop: '🔄 반복문·break·continue',
-      ops: '⚖️ 우선순위·형변환·연산',
-      cond: '🔀 조건문·스위치·아스키',
-      format: '🏷️ 형식 지정자 & 자료형'
+      ch8: '8장 함수',
+      ch9: '9장 포인터',
+      ch10: '10장 문자열',
+      ch11: '11장 구조체·공용체',
+      ch1213: '12~13장 파일·동적'
     };
     return map[cat] || cat.toUpperCase();
   }
@@ -1950,62 +1751,61 @@
 
   function renderD1Plan() {
     const stage = document.getElementById('d1-stage');
-    const profCount = (window.PROFESSOR_HINTS || []).length;
-    const bestText = state.mockBest !== null ? `최고 ${state.mockBest}/35점` : '미응시';
+    const killerCount = (window.PROFESSOR_HINTS || []).length;
+    const bestText = state.mockBest !== null ? `최고 ${state.mockBest}/40점` : '미응시';
     stage.innerHTML = `
       <div class="d1-hero">
-        <h2>🎯 내일(12/31 12:30) 중간고사 A+ 직통 작전실</h2>
-        <p>녹음 1~7 (63분 24초) + 1~7장 빨간필기 366쪽 전수 분석 완료! 교수님이 직접 예고한 문제 유형만 압축했습니다.</p>
+        <h2>🎯 기말고사 8~13장 A 역전 작전실 (40점 만점)</h2>
+        <p>중간고사 <strong>24/35</strong>(분포 25%=23 · 중앙값=27 · 평균=26.4 · 75%=31) · 퀴즈 1~5 <strong>전부 10/10</strong>! 재수강 비율이 높아 기말(가중치 <strong>29.63%</strong>, 40점 만점)에서 <strong>36~40점</strong>을 노립니다.</p>
         <div class="d1-hero-meta">
-          <span class="d1-pill">총 35문제 / 35점 (부분점수 없음)</span>
-          <span class="d1-pill">60분 · 12:00까지 입실</span>
-          <span class="d1-pill">예상 중간값 약 20점 · A권(40%) 목표 26점+</span>
+          <span class="d1-pill">총 40문제 / 40점 (60분)</span>
+          <span class="d1-pill">목표: 36점+ (A 역전권)</span>
+          <span class="d1-pill">최대 승부처: 9장 포인터</span>
           <span class="d1-pill">모의고사 기록: ${bestText}</span>
         </div>
       </div>
 
       <div class="d1-grid">
         <div class="d1-step-card">
-          <h4>1단계 (0:00~0:30) 🎧 음악 들으며 워밍업</h4>
-          <p>책상에 앉아 바로 어려운 거 풀지 마세요! 키보드 1~4 선택 + Enter 확정으로 쉬운 ${(window.MUSIC_WARMUP || []).length}문제를 탁탁 풀며 두뇌 시동을 겁니다.</p>
-          <button class="btn btn-primary btn-sm" id="d1-go-warmup">🎧 음악 워밍업 ${(window.MUSIC_WARMUP || []).length}제 시작</button>
+          <h4>1단계 · 🎧 음악 들으며 워밍업 (${(window.MUSIC_WARMUP || []).length}제)</h4>
+          <p>기말은 벼락치기가 안 통합니다! 매일 가볍게 5분씩 1~4 + Enter로 8~13장 기본 용어를 자동반사화하세요.</p>
+          <button class="btn btn-primary btn-sm" id="d1-go-warmup">🎧 음악 워밍업 시작</button>
         </div>
         <div class="d1-step-card">
-          <h4>2단계 (0:30~1:30) 📦 7장 배열 개념 + 확정 객관식 18제</h4>
-          <p>오늘 배운 7장(swap 빈칸, 2차원 1겹/2겹 중괄호, 선언 크기 오류)과 "모두 고르세요" 6지선다를 완벽 정리합니다.</p>
-          <button class="btn btn-primary btn-sm" id="d1-go-mcq">☑️ 확정 객관식 18제 풀기</button>
+          <h4>2단계 · ☑️ 5지선다 핵심 객관식 (24제)</h4>
+          <p>전 문항 5지선다 통일 + "모두 고르세요" 6제 포함! 연쇄 나머지(<code>%A%B+C</code>), 포인터 안전 수칙, <code>struct/union/enum</code>, 패딩을 점검합니다.</p>
+          <button class="btn btn-primary btn-sm" id="d1-go-mcq">☑️ 객관식 24제 풀기</button>
         </div>
         <div class="d1-step-card">
-          <h4>3단계 (1:30~3:00) 🔥 교수님 직격 출력 족보 ${profCount}제</h4>
-          <p>정답자 0명 논리 킬러, 삼항 printf, 43명 중 2명 콤마 함정, continue+break, while+if-else까지 전부 트레이싱!</p>
-          <button class="btn btn-primary btn-sm" id="d1-go-prof">🔥 직격 출력 족보 ${profCount}제 풀기</button>
+          <h4>3단계 · 💣 고난도 킬러 출력 훈련 (${killerCount}제)</h4>
+          <p><code>static</code> shadowing, 재귀 전/후 출력, <strong>포인터 4대 천왕</strong>, 반쪽 swap, <code>p[-1]</code>, 중간 <code>'\\0'</code> 절단, <code>fseek</code> 덮어쓰기, 패딩까지 MSVC 검증 완료!</p>
+          <button class="btn btn-primary btn-sm" id="d1-go-prof">💣 킬러 ${killerCount}제 풀기</button>
         </div>
         <div class="d1-step-card">
-          <h4>4단계 (3:00~4:00) ⏱️ 실전 35문제 모의고사 (60분)</h4>
-          <p>버튼을 누를 때마다 숫자·선지·순서·개념/출력 비율이 완전히 새로 바뀌는 동적 35문제 모의고사! 채점 후 오답을 AI에게 복사해 분석 받으세요.</p>
-          <button class="btn btn-danger btn-sm" id="d1-go-mock">⏱️ 60분 모의고사 시작</button>
+          <h4>4단계 · ⏱️ 실전 40문제 모의고사 (60분)</h4>
+          <p>버튼을 누를 때마다 숫자·선지·순서·객관식/출력 비율이 완전히 바뀌는 동적 40문제 모의고사! 모든 객관식 5지선다 통일.</p>
+          <button class="btn btn-danger btn-sm" id="d1-go-mock">⏱️ 40제 모의고사 시작</button>
         </div>
         <div class="d1-step-card">
-          <h4>5단계 (4:00~6:00) 🚨 오답 0개 + 6장 무한 양치기</h4>
-          <p>틀렸던 문제(내가 쓴 오답 확인)가 0개가 될 때까지 돌린 뒤, 1~7장 오답 리포트를 채팅에 붙여넣어 마무리!</p>
+          <h4>5단계 · 🚨 오답 0개 + 무한 랜덤 양치기</h4>
+          <p>9장 포인터와 낯선 변형(연쇄 나머지 등)에 익숙해질 때까지 오답 리포트를 반복 복습하세요.</p>
           <button class="btn btn-secondary btn-sm" id="d1-go-wrong">🚨 오답만 다시 풀기 (${state.wrongIds.length})</button>
         </div>
         <div class="d1-step-card">
-          <h4>보너스 · 📖 7장 배열 &amp; 1~7장 개념서 (${(window.STUDY_GUIDE || []).length}장)</h4>
-          <p>중간에 헷갈리는 개념이 생기면 예제 코드 + 콘솔 출력 + 일상 비유로 눈으로 1분만 읽고 돌아오세요.</p>
-          <button class="btn btn-secondary btn-sm" id="d1-go-guide">📖 7장 개념서 바로 보기</button>
+          <h4>보너스 · 📖 8~13장 개념서 (${(window.STUDY_GUIDE || []).length}장)</h4>
+          <p>포인터가 막힐 때마다 일상 비유 + 실제 C 코드 + 실행 결과로 눈으로 1분씩 읽고 오세요.</p>
+          <button class="btn btn-secondary btn-sm" id="d1-go-guide">📖 9장 포인터 개념서</button>
         </div>
       </div>
 
       <div class="d1-rules-card">
-        <h3>⚠️ 감점 0점 시험장 철칙 6가지 (녹음 1~7 직접 경고!)</h3>
+        <h3>⚠️ 중간고사 복기 교훈 &amp; 기말고사 철칙</h3>
         <ul>
-          <li><strong>객관식은 반드시 오른쪽 <code>ANS</code> 칸에 번호 기재!</strong> 보기에 동그라미·체크만 하면 0점 처리됩니다.</li>
-          <li><strong>"모두 고르세요"</strong>는 정답이 1개 이상이며, <strong>모두 정확히 골라야</strong> 정답 (부분점수 없음).</li>
-          <li><strong>그리드(격자) 답안은 1칸 1글자!</strong> 예: <code>63</code> → <code>[6][3]</code>. 맨 앞 <code>\\n\\n</code>이면 1·2행 비우고 <strong>3행 1열부터!</strong></li>
-          <li><strong><code>printf</code> 큰따옴표 안 문자 그대로!</strong> 콤마(<code>,</code>)·대괄호(<code>[ ]</code>)·줄바꿈(<code>\\n</code>) 1글자라도 빼면 오답! (<code>a,b,c,d,e,</code>)</li>
-          <li><strong>생략 ≠ 오류!</strong> 시험지 지면상 <code>#include</code>, <code>main()</code>, <code>return 0;</code> 빠져 있어도 정상 코드입니다.</li>
-          <li><strong>엄격 채점 &amp; 규정:</strong> <code>float=%f</code>, <code>double=%lf</code> (<code>printf</code>·<code>scanf</code> 모두!) / 빈 종이 금지, 폰·스마트워치 제출, 양손 손목 이상 책상 위!</li>
+          <li><strong>강의자료 밖 변형 대비:</strong> 중간고사에서 <code>%8%5+3</code> 범위가 출제됐듯, 숫자만 외우지 말고 <strong>원리와 공식</strong>(예: <code>C ~ C + min(A,B) - 1</code>)으로 익힙니다.</li>
+          <li><strong>9장 포인터가 핵심 분기점:</strong> <code>*p++</code>, <code>(*p)++</code>, <code>*++p</code>, <code>++*p</code> 4대 천왕과 <code>sizeof(*p)</code> 주소 이동 폭을 손으로 100% 추적할 수 있어야 합니다.</li>
+          <li><strong>10장 문자열 주의:</strong> <code>strlen</code>(<code>'\\0'</code> 제외) vs <code>sizeof</code>(<code>'\\0'</code> 포함), <code>strcmp</code> 같을 때 <code>0</code>(거짓), <code>s[]</code> vs <code>*p</code> 차이를 반드시 구분!</li>
+          <li><strong>11~13장 암기 포인트:</strong> <code>p2 = p1</code>(O) vs <code>p1 == p2</code>(X), <code>p-&gt;x == (*p).x</code>, <code>fgetc</code> 반환형 <code>int</code>, <code>calloc</code> 0 초기화, 구조체 패딩(<code>100+4+8=112</code>)!</li>
+          <li><strong>시험지 작성 원칙:</strong> 객관식은 <code>ANS</code> 칸에 번호 기재, <code>printf</code> 큰따옴표 안 문자(콤마·공백·줄바꿈) 그대로 작성!</li>
         </ul>
       </div>
     `;
@@ -2018,7 +1818,7 @@
     document.getElementById('d1-go-mcq').addEventListener('click', () => switchD1View('mcq'));
     document.getElementById('d1-go-prof').addEventListener('click', () => {
       jumpToTab('trace');
-      const c = document.querySelector('#trace-filters .chip[data-cat="prof"]');
+      const c = document.querySelector('#trace-filters .chip[data-cat="killer"]');
       if (c) c.click();
     });
     document.getElementById('d1-go-mock').addEventListener('click', () => switchD1View('mock'));
@@ -2029,7 +1829,7 @@
     });
     document.getElementById('d1-go-guide').addEventListener('click', () => {
       jumpToTab('guide');
-      const c = document.querySelector('#guide-filters .chip[data-ch="ch7"]');
+      const c = document.querySelector('#guide-filters .chip[data-ch="ch9"]');
       if (c) c.click();
     });
   }
@@ -2137,6 +1937,7 @@
         </div>
         <p class="q-prompt" style="margin-top:6px;">${escapeHtml(m.q)}</p>
         ${m.code ? renderCodeWindow(m.code, `${m.id}.c`) : ''}
+        ${m.showAsciiTable ? renderAsciiTableBox() : ''}
         <div class="choice-grid" style="grid-template-columns: 1fr;">
           ${m.choices.map((ch, ci) => `
             <label class="multi-choice-item" data-mi="${ci}">
@@ -2265,8 +2066,8 @@
     stage.innerHTML = `
       <div class="mock-topbar">
         <div>
-          <strong>⏱️ 실전 35문제 중간고사 모의고사 (부분점수 없음)</strong>
-          <div class="muted-text" style="font-size:12px;">5지선다 통일 · 고난도 실전 변형 · 객관식 ${mcqCount}제 + 콘솔 출력 예측 ${traceCount}제</div>
+          <strong>⏱️ 실전 40문제 기말고사 모의고사 (40점 만점 · 60분)</strong>
+          <div class="muted-text" style="font-size:12px;">8~13장 전 범위 · 5지선다 통일 · 객관식 ${mcqCount}제 + 콘솔 출력 예측 ${traceCount}제</div>
         </div>
         <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
           <button class="btn btn-ghost btn-sm" id="btn-regen-mock">🔄 새 모의고사 뽑기</button>
@@ -2326,7 +2127,7 @@
         }).join('')}
       </div>
       <div style="text-align:center; margin:20px 0;">
-        <button class="btn btn-danger" id="btn-submit-mock-bottom">📝 시험 종료 및 35점 만점 채점하기</button>
+        <button class="btn btn-danger" id="btn-submit-mock-bottom">📝 시험 종료 및 40점 만점 채점하기</button>
       </div>
     `;
 
@@ -2387,13 +2188,13 @@
         state.mockBest = score;
         saveState();
       }
-      const gradeLabel = score >= 30 ? '🏆 A+ 안정권!' : (score >= 25 ? '🥇 A권 유력!' : (score >= 20 ? '👍 중간값 근처 — 오답만 잡으면 A!' : '🔥 오답 패턴 집중 복습 필요!'));
+      const gradeLabel = score >= 36 ? '🏆 A+ 역전 안정권!' : (score >= 32 ? '🥇 A권 유력!' : (score >= 26 ? '👍 상승 중 — 포인터/오답 집중!' : '🔥 개념서·킬러 20제 먼저 정복!'));
       const resArea = document.getElementById('mock-result-area');
       resArea.innerHTML = `
         <div class="mock-score-hero">
           <div class="mock-score-big">${score} / ${items.length}점</div>
           <div style="font-size:17px; font-weight:800; margin:6px 0;">${gradeLabel}</div>
-          <div class="muted-text" style="font-size:13px; margin-bottom:14px;">이번 구성: 객관식 ${mcqCount}제 + 출력 ${traceCount}제 · 최고 기록: ${state.mockBest}/35점</div>
+          <div class="muted-text" style="font-size:13px; margin-bottom:14px;">이번 구성: 객관식 ${mcqCount}제 + 출력 ${traceCount}제 · 최고 기록: ${state.mockBest}/40점</div>
           <div style="display:flex; gap:10px; justify-content:center; flex-wrap:wrap;">
             <button class="btn btn-warning" id="btn-copy-mock-wrong">📋 모의고사 오답 AI 분석용 복사 (${wrongSummary.length}개)</button>
             <button class="btn btn-primary" id="btn-regen-mock-after">🔄 새 숫자로 모의고사 다시 뽑기</button>
@@ -2401,7 +2202,7 @@
         </div>
       `;
       document.getElementById('btn-copy-mock-wrong').addEventListener('click', (e) => {
-        const txt = [`[C언어 중간고사 실전 35문제 모의고사 — ${score}/35점 (객관식 ${mcqCount} + 출력 ${traceCount})]`, ...wrongSummary].join('\n');
+        const txt = [`[C언어 기말고사 실전 40문제 모의고사 — ${score}/40점 (객관식 ${mcqCount} + 출력 ${traceCount})]`, ...wrongSummary].join('\n');
         navigator.clipboard?.writeText(txt).then(() => { e.target.textContent = '✅ 복사 완료! 채팅에 Ctrl+V'; });
       });
       document.getElementById('btn-regen-mock-after').addEventListener('click', () => {
@@ -2412,7 +2213,7 @@
     }
 
     document.getElementById('btn-regen-mock').addEventListener('click', () => {
-      if (!mockSubmitted && !confirm('새 숫자와 선지로 35문제를 완전히 다시 뽑을까요? 현재 풀던 답안과 타이머가 초기화됩니다.')) return;
+      if (!mockSubmitted && !confirm('새 숫자와 선지로 40문제를 완전히 다시 뽑을까요? 현재 풀던 답안과 타이머가 초기화됩니다.')) return;
       renderD1Mock();
       window.scrollTo({ top: 0, behavior: 'smooth' });
     });
@@ -2432,7 +2233,7 @@
   function switchD1View(view) {
     if (view === 'go-prof') {
       jumpToTab('trace');
-      const c = document.querySelector('#trace-filters .chip[data-cat="prof"]');
+      const c = document.querySelector('#trace-filters .chip[data-cat="killer"]');
       if (c) c.click();
       return;
     }
@@ -2456,7 +2257,7 @@
     strictNlToggle.checked = state.strictNewline !== false;
     renderWarmup();
     renderStudyGuide();
-    buildTraceQueue('prof', false);
+    buildTraceQueue('killer', false);
     renderInfinite();
     buildFcDeck('all');
     buildSpeedQueue('warmup_easy', false);

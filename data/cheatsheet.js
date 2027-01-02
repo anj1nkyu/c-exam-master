@@ -1,132 +1,127 @@
-// 시험 직전 1분 치트시트 & 왕초보 용어 1초 번역기
+// 기말고사 8~13장 직전 1분 치트시트 (6개 탭: ch8 ~ ch13)
 window.CHEATSHEET_DATA = {
-  glossary: `
+  ch8: `
     <div class="cs-card">
-      <h4>🗣️ 외계어처럼 느껴지는 C언어 용어 1초 번역기</h4>
+      <h4>8장 함수 (Function) · 지역/전역/static · 재귀 · 난수</h4>
       <table class="cs-table">
-        <thead><tr><th>용어 / 기호</th><th>왕초보 1초 번역</th><th>시험 핵심 포인트</th></tr></thead>
+        <thead><tr><th>핵심 개념</th><th>규칙 / 문법</th><th>시험 출제 포인트</th></tr></thead>
         <tbody>
-          <tr><td><code>변수 (Variable)</code></td><td>값을 담는 이름표 붙은 상자</td><td>초기화 안 하면 쓰레기값(garbage value)</td></tr>
-          <tr><td><code>자료형 (Type)</code></td><td>상자의 종류와 크기 (정수/실수/문자)</td><td>정수 상자에 실수 넣으면 소수점 버림</td></tr>
-          <tr><td><code>printf</code></td><td>화면에 찍어주는 프린터</td><td><code>&amp;</code> 안 붙임! <code>%</code> 개수 = 뒤 변수 개수</td></tr>
-          <tr><td><code>scanf</code></td><td>키보드 입력을 상자에 배달하는 택배기사</td><td>변수 앞에 주소 <code>&amp;</code> 필수! VS에선 <code>#define _CRT_SECURE_NO_WARNINGS</code></td></tr>
-          <tr><td><code>%d, %lf, %c</code></td><td>"여기에 변수 값 끼워 넣어!" 빈칸 도장</td><td>scanf에서 float=<code>%f</code>, double=<code>%lf</code> 엄격 구분</td></tr>
-          <tr><td><code>&amp;x</code> (scanf)</td><td>변수 x의 집 주소(메모리 주소)</td><td>키보드 입력을 상자에 저장할 때 필수!</td></tr>
-          <tr><td><code>=</code> vs <code>==</code></td><td><code>=</code>는 대입(←), <code>==</code>는 같은지 비교</td><td>비교 결과는 참=<code>1</code>, 거짓=<code>0</code></td></tr>
-          <tr><td><code>형변환 (Casting)</code></td><td>상자 종류를 강제로 바꿔서 계산</td><td><code>(double)5/4 = 1.25</code> vs <code>(double)(5/4) = 1.0</code></td></tr>
-          <tr><td><code>오버플로우</code></td><td>상자 최대치를 넘쳐 최솟값으로 한 바퀴 돎</td><td><code>short</code>: <code>32767 + 1 = -32768</code></td></tr>
-          <tr><td><code>return 0;</code></td><td>OS에 "정상 종료했습니다" 보고</td><td>"출력 없음(void)"과 다름!</td></tr>
+          <tr><td><code>인수 vs 매개변수</code></td><td>호출 시 넘기는 값 = 인수(argument)<br/>받는 변수 = 매개변수(parameter)</td><td>인수는 여러 개 가능, <b>return 값은 딱 1개!</b></td></tr>
+          <tr><td><code>반환형 자동 형변환</code></td><td><code>int f(void) { return 3.9; }</code></td><td>반환형이 <code>int</code>면 <code>3</code>으로 버림, <code>double</code>이면 실수 승급</td></tr>
+          <tr><td><code>함수 원형(prototype)</code></td><td><code>int add(int, int);</code></td><td>세미콜론 <code>;</code> 필수! 매개변수 이름 생략 가능</td></tr>
+          <tr><td><code>지역 vs 전역</code></td><td>지역: 블록 내부 / 미초기화=쓰레기값<br/>전역: 함수 바깥 / 자동 <b>0</b> 초기화</td><td>이름이 같으면 <b>지역 변수가 전역 변수를 가림(shadowing)!</b></td></tr>
+          <tr><td><code>static 지역변수</code></td><td><code>static int cnt = 0;</code></td><td>선언된 함수 안에서만 접근, <b>프로그램 종료까지 값 유지!</b></td></tr>
+          <tr><td><code>재귀 함수</code></td><td>자기 자신 호출 + <b>종료 조건(base case)</b></td><td>종료 조건 없으면 스택 오버플로우(무한 호출)</td></tr>
+          <tr><td><code>수학 함수 &lt;math.h&gt;</code></td><td><code>ceil(3.2)=4.0</code>, <code>floor(3.9)=3.0</code><br/><code>fabs(-3.5)=3.5</code>, <code>pow(2,3)=8.0</code></td><td>대부분 반환형이 <b><code>double</code></b>! <code>sqrt(4.0)=2.0</code></td></tr>
         </tbody>
       </table>
-    </div>
-  `,
-  types: `
-    <div class="cs-card">
-      <h4>📦 자료형 크기 & 범위표 (Visual Studio 기준 — 3장 p.14 별표 암기!)</h4>
-      <table class="cs-table">
-        <thead><tr><th>자료형</th><th>크기</th><th>표현 범위</th><th>형식 지정자</th></tr></thead>
-        <tbody>
-          <tr><td><code>char</code></td><td>1 byte</td><td>-128 ~ 127 (문자 1개)</td><td><code>%c</code> (숫자로 보면 <code>%d</code>)</td></tr>
-          <tr><td><code>short</code></td><td>2 byte</td><td>-32,768 ~ 32,767</td><td><code>%hi</code> (half int) / <code>%hd</code></td></tr>
-          <tr><td><code>int</code></td><td>4 byte</td><td>약 -21억 ~ +21억 (정수 기본)</td><td><code>%d</code></td></tr>
-          <tr><td><code>long</code></td><td>4 byte</td><td>약 -21억 ~ +21억 (VS 기준)</td><td><code>%ld</code></td></tr>
-          <tr><td><code>long long</code></td><td>8 byte</td><td>매우 큰 정수</td><td><code>%lld</code></td></tr>
-          <tr><td><code>float</code></td><td>4 byte</td><td>실수 (소수점 약 6자리)</td><td><code>%f</code></td></tr>
-          <tr><td><code>double</code></td><td>8 byte</td><td>실수 기본 (소수점 약 15자리)</td><td><code>%lf</code> (printf는 <code>%f</code>도 OK)</td></tr>
-        </tbody>
-      </table>
-      <p><strong>💡 변수 명명 규칙(3장 p.12, 녹음4):</strong> 공백 X, <b>첫 글자는 영문자 또는 <code>_</code></b>, 숫자 시작 불가, 키워드 단독 불가(<b>단 <code>_for_</code>, <code>for_while</code>은 O!</b>)</p>
-    </div>
-  `,
-  precedence: `
-    <div class="cs-card">
-      <h4>⚖️ 연산자 우선순위 1초 공식 (4장 p.45–46 빨간 별표 2개!)</h4>
-      <p style="font-size:15px; font-weight:800; color:var(--primary); text-align:center; padding:8px; background:var(--surface); border-radius:8px;">
-        괄호 () &gt; 단항 (++, --, !, (형변환)) &gt; 산술 (*, /, % &gt; +, -) &gt; 관계 (&lt;, &gt;, ==, !=) &gt; 논리 (&amp;&amp; &gt; ||) &gt; 삼항 (?:) &gt; 대입 (=, +=) &gt; 콤마 (,)
+      <p style="margin-top:10px; padding:10px; background:var(--surface); border-radius:8px;">
+        <strong>중간고사 복기 · 연쇄 나머지(mod) 범위 공식:</strong><br/>
+        <code>rand() % A % B + C</code> 의 결과 범위는 <b><code>C</code> ~ <code>C + min(A, B) - 1</code></b>!<br/>
+        예: <code>rand() % 8 % 5 + 3</code> → <code>%8</code> 결과는 0~7, 다시 <code>%5</code> 하면 0~4, <code>+3</code> 하면 <b><code>3 ~ 7</code></b>!
       </p>
-      <ul>
-        <li><b>우결합(오른쪽 → 왼쪽)</b> : 단항 연산자, <b>대입 연산자(<code>a = b = 1</code>)</b>, 삼항 연산자</li>
-        <li><b>좌결합(왼쪽 → 오른쪽)</b> : 산술·관계·논리 등 대부분의 이항 연산자 (예: <code>a % b / c</code>는 <code>(a % b) / c</code>)</li>
-        <li><b>복합 대입 전개</b> : <code>x *= y + 1</code> → 반드시 우변 전체 괄호! <code>x = x * (y + 1)</code></li>
-        <li><b>자동 형변환(승급)</b> : 서로 다른 자료형 연산 시 더 크고 넓은 쪽(<code>int → double</code>)으로 자동 변환</li>
-        <li><b>명시적 형변환 괄호</b> : <code>(double)5 / 4 = 1.25</code> / <code>(double)(5 / 4) = 1.0</code> / <code>(int)1.3 + (int)1.8 = 2</code></li>
-      </ul>
     </div>
   `,
-  traps: `
+  ch9: `
     <div class="cs-card">
-      <h4>🚨 5장 조건문 & 4장 킬러 함정 5선</h4>
-      <ol>
-        <li><b><code>if / else</code> 중괄호 <code>{ }</code> 생략 함정 (5장 p.14)</b><br/>중괄호가 없으면 바로 아래 <b>딱 1줄만</b> 조건에 종속! 들여쓰기가 되어 있어도 2번째 줄은 무조건 출력됩니다.</li>
-        <li><b><code>switch</code>에서 <code>break;</code> 누락 (fall-through, 5장 p.40)</b><br/>일치하는 <code>case</code>로 점프한 뒤 <code>break;</code>를 만날 때까지 아래 <code>case</code>와 <code>default</code>까지 줄줄이 전부 실행됩니다.</li>
-        <li><b>전위(<code>++x</code>) vs 후위(<code>x++</code>) (4장 p.16–17)</b><br/><code>y = ++x</code>는 먼저 증가 후 대입 / <code>y = x++</code>는 먼저 대입 후 나중에 증가!</li>
-        <li><b>관계 연산자 섞인 수식 (4장 p.33 시험 유형!)</b><br/><code>(3 &gt;= 2) + 5</code> → 참은 숫자 <code>1</code>이므로 <code>1 + 5 = 6</code>!</li>
-        <li><b><code>if (조건);</code> 뒤에 세미콜론 함정 (5장 p.8)</b><br/><code>if (score &gt;= 60);</code> 처럼 세미콜론을 붙이면 조건문이 거기서 끝나버려 다음 줄이 무조건 실행됩니다.</li>
-      </ol>
-    </div>
-  `,
-  ascii: `
-    <div class="cs-card">
-      <h4>🔤 아스키코드 & 이스케이프 시퀀스 (3장 p.50–58)</h4>
+      <h4>9장 포인터 (Pointer) · 기말 최고 배점·핵심 승부처</h4>
       <table class="cs-table">
-        <thead><tr><th>문자 / 기호</th><th>값 / 의미</th><th>비고</th></tr></thead>
+        <thead><tr><th>연산 / 표기</th><th>정확한 의미</th><th>주의사항</th></tr></thead>
         <tbody>
-          <tr><td><code>NULL</code></td><td>0</td><td>3장 p.51 형광펜 강조</td></tr>
-          <tr><td><code>'\\a'</code> (BELL)</td><td>7</td><td>경고음(삐 소리), 3장 p.51 형광펜</td></tr>
-          <tr><td><code>'0'</code> ~ <code>'9'</code></td><td>48 ~ 57</td><td>숫자 <code>1</code>(값 1) ≠ 문자 <code>'1'</code>(값 49)</td></tr>
-          <tr><td><code>'A'</code> ~ <code>'Z'</code></td><td>65 ~ 90</td><td><code>'A' + 1</code> = <code>'B'</code> (66)</td></tr>
-          <tr><td><code>'a'</code> ~ <code>'z'</code></td><td>97 ~ 122</td><td>소문자 = 대문자 + 32</td></tr>
-          <tr><td><code>'\\n'</code> / <code>'\\t'</code> / <code>'\\b'</code></td><td>줄바꿈 / 탭 / 백스페이스</td><td>이스케이프 시퀀스는 <b>문자 1개</b> 취급!</td></tr>
-          <tr><td><code>%%</code> (printf 안)</td><td><code>%</code> 기호 자체 출력</td><td>4장 p.9 예제</td></tr>
+          <tr><td><code>&amp;x</code></td><td>변수 <code>x</code>의 메모리 주소</td><td>주소는 바이트(byte) 단위로 부여</td></tr>
+          <tr><td><code>*p</code></td><td>포인터 <code>p</code>가 가리키는 곳의 값(역참조)</td><td><code>*p = 20;</code> 하면 원본 변수 값이 20으로 변경!</td></tr>
+          <tr><td><code>p + k</code> / <code>++p</code></td><td><code>p + k * sizeof(*p)</code> 바이트 이동!</td><td><code>char*</code>:+1 / <code>short*</code>:+2 / <code>int*</code>:+4 / <code>double*</code>:+8</td></tr>
+          <tr><td><code>*p++</code></td><td><b>① 현재 <code>*p</code> 사용 → ② 주소 <code>p</code> 증가</b></td><td><code>++</code>와 <code>*</code>는 우선순위 같고 <b>우결합</b>!</td></tr>
+          <tr><td><code>(*p)++</code></td><td><b>① 현재 <code>*p</code> 사용 → ② 가리키는 값 증가</b></td><td>괄호 때문에 주소 <code>p</code>는 그대로!</td></tr>
+          <tr><td><code>*++p</code></td><td><b>① 주소 <code>p</code> 먼저 증가 → ② 새 위치 값 사용</b></td><td>다음 칸으로 먼저 이동 후 읽기</td></tr>
+          <tr><td><code>++*p</code></td><td><b>① 가리키는 값 먼저 +1 → ② 증가된 값 사용</b></td><td><code>++(*p)</code>와 동일, 주소 <code>p</code>는 그대로!</td></tr>
+          <tr><td><code>Call-by-Value</code></td><td><code>swap(int x, int y)</code></td><td>복사본만 교환 → <b>호출측 원본 불변!</b></td></tr>
+          <tr><td><code>Call-by-Ref</code></td><td><code>swap(int *px, int *py)</code></td><td>주소를 받아 <code>*px</code> 교환 → <b>원본 변경!</b></td></tr>
+          <tr><td><code>포인터와 배열</code></td><td><code>a == &amp;a[0]</code>, <code>*(a + k) == a[k]</code></td><td><code>p = &amp;a[2];</code>이면 <code>p[-1] == a[1]</code>!</td></tr>
         </tbody>
       </table>
-      <p><strong>💡 입력 버퍼 주의 (3장 p.59):</strong> 숫자 <code>scanf("%d", &amp;n)</code> 뒤 곧바로 문자 <code>scanf("%c", &amp;c)</code>를 쓰면 엔터키(<code>'\\n'</code>)가 먹혀버립니다 → 중간에 <code>getchar();</code>로 버퍼를 비워야 함!</p>
+      <p style="margin-top:10px; padding:10px; background:var(--surface); border-radius:8px;">
+        <strong>안전·오류 체크:</strong> 미초기화 포인터 역참조 금지 → <code>int *p = NULL;</code> /
+        자료형 불일치 오류: <code>int i = 10; double *pd = &amp;i;</code> (타입 다르면 경고/오류)
+      </p>
     </div>
   `,
-  loops: `
+  ch10: `
     <div class="cs-card">
-      <h4>🔄 6장 반복문 3총사 비교 (필기 핵심 총정리!)</h4>
+      <h4>10장 문자열 (String) · &lt;string.h&gt; · 배열 vs 포인터</h4>
       <table class="cs-table">
-        <thead><tr><th>종류</th><th>최소 실행</th><th>특징 &amp; 용도</th><th>주의 포인트</th></tr></thead>
+        <thead><tr><th>함수 / 구문</th><th>동작</th><th>시험 출제 포인트</th></tr></thead>
         <tbody>
-          <tr><td><code>while (조건)</code></td><td><b>0회</b></td><td>조건 먼저 검사 (횟수 모를 때)</td><td><code>while(1)</code>·<code>while(-1)</code>은 참(무한), <code>while(0)</code>은 거짓</td></tr>
-          <tr><td><code>do { ... } while (조건);</code></td><td><b>1회</b></td><td>일단 실행 후 조건 검사 (메뉴·자릿수)</td><td><b>끝에 세미콜론 <code>;</code> 필수!</b></td></tr>
-          <tr><td><code>for (초기; 조건; 증감)</code></td><td><b>0회</b></td><td>횟수 정해졌을 때</td><td><code>for(;;)</code>는 무한 반복</td></tr>
+          <tr><td><code>'\\0'</code> (NULL)</td><td>문자열 끝 표시 (아스키 0)</td><td><code>"Hello"</code> 저장엔 최소 <b>6바이트</b>(5글자+<code>'\\0'</code>)</td></tr>
+          <tr><td><code>strlen(s)</code></td><td><code>'\\0'</code> 직전까지의 글자 수</td><td><code>'\\0'</code> 미포함! <code>sizeof("Hi")=3</code> vs <code>strlen("Hi")=2</code></td></tr>
+          <tr><td><code>strcpy(dst, src)</code></td><td><code>src</code>를 <code>dst</code>로 복사 (<code>'\\0'</code> 포함)</td><td>배열에 <code>s = "abc";</code> 대입 불가 → <code>strcpy</code> 사용</td></tr>
+          <tr><td><code>strcat(s1, s2)</code></td><td><code>s1</code>의 <code>'\\0'</code> 자리에 <code>s2</code> 이어붙임</td><td><code>s1</code> 버퍼 크기 충분해야 함</td></tr>
+          <tr><td><code>strcmp(s1, s2)</code></td><td>사전순(아스키값) 비교</td><td>같으면 <b><code>0</code></b>, s1&lt;s2면 음수, s1&gt;s2면 양수</td></tr>
+          <tr><td><code>atoi / sscanf / sprintf</code></td><td>문자열 ↔ 정수 변환</td><td><code>atoi("123")=123</code>, <code>sprintf(buf, "%d", 7)</code></td></tr>
+          <tr><td><code>getchar / _getch</code></td><td><code>getchar</code>: 버퍼 O, 에코 O (<code>int</code> 반환)<br/><code>_getch</code>: 버퍼 X, 에코 X (<code>&lt;conio.h&gt;</code>)</td><td><code>gets_s(buf, size)</code>는 공백 포함 1줄 입력</td></tr>
         </tbody>
       </table>
-      <ul>
-        <li><b><code>for</code> 실행 순서 (p.31)</b> : <b>①초기화(1회) → ②조건 → ③몸체 → ④증감 → ②조건</b> (탈출 직후 <code>i</code>는 경계값 +1!)</li>
-        <li><b>초기화 공식 (p.13, 17)</b> : 덧셈 누적 <code>sum = 0</code> / 곱셈·팩토리얼 누적 <code>fact = 1</code></li>
-        <li><b><code>for (...);</code> 함정</b> : 세미콜론 붙이면 공회전만 하고 종료! (다음 줄이 1번만 실행됨)</li>
-        <li><b>중첩 루프 (p.42–43)</b> : 총 실행 횟수 = <code>바깥 × 안쪽</code>, <code>printf("\\n")</code>은 바깥 루프 안(안쪽 루프 끝)에 배치</li>
-        <li><b><code>break;</code> (p.45–46)</b> : 자신이 속한 <b>가장 가까운 루프 딱 1개만</b> 즉시 탈출! (바깥 루프는 계속 실행)</li>
-        <li><b><code>continue;</code> (p.49–51)</b> : 뒤 문장 무시하고 다음 반복(<code>for</code>는 증감식 <code>i++</code>)으로 점프!</li>
-        <li><b>형식 지정자 엄격 채점 (녹음4)</b> : <code>float=%f</code>, <code>double=%lf</code> (<code>printf</code>·<code>scanf</code> 모두 정석!) · <code>printf("%d", 3.4)</code>는 <b>쓰레기값!</b></li>
-        <li><b>서식 &amp; 난수</b> : <code>%5d</code>(공백 오른쪽 정렬), <code>%05d</code>(앞자리 <code>0</code> 채움), 난수는 <code>srand(time(NULL));</code> (<code>&lt;stdlib.h&gt;</code>, <code>&lt;time.h&gt;</code>)</li>
-      </ul>
+      <p style="margin-top:10px; padding:10px; background:var(--surface); border-radius:8px;">
+        <strong>최빈 함정 2선:</strong><br/>
+        1) <code>if (s == "abc")</code> → 주소 비교(거짓)! 반드시 <code>strcmp(s, "abc") == 0</code><br/>
+        2) <code>char s[] = "Hi";</code>(수정 가능 <code>s[0]='B'</code> O, 재대입 <code>s="By"</code> X) vs
+        <code>char *p = "Hi";</code>(읽기 전용 <code>p[0]='B'</code> X/크래시, 포인터 변경 <code>p="By"</code> O)
+      </p>
     </div>
   `,
-  arrays: `
+  ch11: `
     <div class="cs-card">
-      <h4>📦 7장 배열 &amp; D-1 시험장 철칙 (녹음 1~7 총결산!)</h4>
+      <h4>11장 구조체 · 공용체 · 열거형 · typedef</h4>
       <table class="cs-table">
-        <thead><tr><th>핵심 항목</th><th>정답 공식</th><th>출제 형태</th></tr></thead>
+        <thead><tr><th>키워드</th><th>특징</th><th>시험 핵심</th></tr></thead>
         <tbody>
-          <tr><td>인덱스 범위 (p.16)</td><td>첫 <b><code>0</code></b> ~ 마지막 <b><code>n - 1</code></b></td><td>범위 초과 시 컴파일러 미검사</td></tr>
-          <tr><td>선언 크기 (p.8)</td><td>⭕ 양의 정수, <code>#define</code> / ❌ 변수, 음수, 실수, 0</td><td>6지선다 모두 고르세요</td></tr>
-          <tr><td><code>sizeof(배열명)</code></td><td><b>전체 바이트</b> (예: <code>int a[4]</code> → <b><code>16</code></b>)</td><td>출력값 주관식 확정!</td></tr>
-          <tr><td>1차원 초기화</td><td>부족분 <b><code>0</code></b> / 초과분 <b>오류</b> / 미초기화 <b>쓰레기값</b></td><td>객관식 + 출력값</td></tr>
-          <tr><td>2차원 초기화 (p.19)</td><td>⭕ <code>{1,2,3,4,5,6}</code> (행우선) / ❌ <code>{{1,2,3,4,5,6}}</code></td><td>오류 판별 + 출력값 확정!</td></tr>
-          <tr><td>0 초기화 (p.37)</td><td><code>int a[3][2] = { 0 };</code> (<b><code>=</code> 필수!</b>)</td><td>학생 필기 오타 교정</td></tr>
-          <tr><td>교환 swap (p.32)</td><td><code>temp=a[i]; a[i]=a[j]; a[j]=temp;</code></td><td>객관식 빈칸 (A)(B) 확정!</td></tr>
-          <tr><td>콤마 함정 (p.12)</td><td><code>printf("%c,", c[i]);</code> → <b><code>a,b,c,d,e,</code></b></td><td>43명 중 2명 정답!</td></tr>
+          <tr><td><code>struct</code></td><td>서로 다른 타입을 하나로 묶음</td><td>닫는 중괄호 뒤 <b>세미콜론 <code>;</code> 필수!</b></td></tr>
+          <tr><td><code>대입 vs 비교</code></td><td><code>p2 = p1;</code> (<b>허용!</b> 멤버 전체 복사)<br/><code>p1 == p2</code> (<b>컴파일 오류!</b>)</td><td>두 구조체 비교는 멤버별로 직접 비교해야 함</td></tr>
+          <tr><td><code>구조체 포인터</code></td><td><code>p-&gt;x</code> == <code>(*p).x</code></td><td><code>.</code>이 <code>*</code>보다 우선순위 높음! <code>*p.x</code>는 오류</td></tr>
+          <tr><td><code>구조체 함수 전달</code></td><td><code>struct vec add(struct vec a, struct vec b)</code></td><td>배열과 달리 구조체는 <b>Call-by-Value (복사본 전달)!</b></td></tr>
+          <tr><td><code>union (공용체)</code></td><td>모든 멤버가 <b>같은 메모리 공간 공유</b></td><td>크기 = <b>가장 큰 멤버 크기</b>! 하나 바꾸면 나머지 덮어씀</td></tr>
+          <tr><td><code>enum (열거형)</code></td><td>이름 붙은 정수 상수 묶음</td><td>기본 0, 1, 2… 지정 시 다음 멤버는 <b>앞 값 + 1</b></td></tr>
+          <tr><td><code>typedef</code></td><td>기존 자료형에 새 별명 부여</td><td><code>typedef struct { int x, y; } POINT;</code></td></tr>
         </tbody>
       </table>
-      <ul>
-        <li><b>시험 규정</b> : 12/31 12:00 입실 · <b>60분 · 35문제(35점, 부분점수 X)</b> · 신분증 지참 · 폰/스마트워치 제출 · 양손 책상 위</li>
-        <li><b>ANS &amp; 그리드</b> : 객관식은 반드시 <b><code>ANS</code> 칸</b>! 그리드는 1칸 1글자, 맨 앞 <code>\\n\\n</code>이면 <b>3행부터!</b></li>
-        <li><b>생략 ≠ 오류</b> : <code>#include</code>, <code>main()</code>, <code>return 0;</code> 빠져 있어도 정상 코드!</li>
-      </ul>
+    </div>
+  `,
+  ch12: `
+    <div class="cs-card">
+      <h4>12장 파일 입출력 (File I/O)</h4>
+      <table class="cs-table">
+        <thead><tr><th>구분 / 함수</th><th>시그니처 / 의미</th><th>주의사항</th></tr></thead>
+        <tbody>
+          <tr><td><code>표준 스트림 3종</code></td><td><code>stdin</code>(0, 키보드), <code>stdout</code>(1, 모니터), <code>stderr</code>(2, 모니터)</td><td><code>FILE *fp = NULL;</code> 열기 실패 시 <code>NULL</code> 반환</td></tr>
+          <tr><td><code>열기 모드</code></td><td><code>"r"</code>(읽기), <code>"w"</code>(새로쓰기/기존내용삭제), <code>"a"</code>(이어쓰기)</td><td>이진 파일은 뒤에 <code>b</code> 부착 (<code>"rb"</code>, <code>"wb"</code>, <code>"ab"</code>)</td></tr>
+          <tr><td><code>fgetc(fp)</code></td><td>파일에서 문자 1개 읽기</td><td>반환형은 반드시 <b><code>int</code></b>! (<code>EOF = -1</code> 판별용)</td></tr>
+          <tr><td><code>fputc / fputs / fgets</code></td><td>문자 1개 쓰기 / 문자열 쓰기 / 한 줄 읽기</td><td><code>fputs</code>는 <code>puts</code>와 달리 자동 줄바꿈 안 함!</td></tr>
+          <tr><td><code>fprintf / fscanf</code></td><td>서식 지정 파일 출력 / 입력</td><td>맨 앞 인자에 <code>fp</code>만 추가됨</td></tr>
+          <tr><td><code>fwrite / fread</code></td><td><code>fwrite(ptr, size, count, fp);</code></td><td>인자 순서: <b>주소, 1개 크기, 개수, fp</b></td></tr>
+          <tr><td><code>fseek / ftell</code></td><td><code>fseek(fp, offset, origin);</code></td><td><code>SEEK_SET=0</code>(처음), <code>SEEK_CUR=1</code>(현재), <code>SEEK_END=2</code>(끝)</td></tr>
+        </tbody>
+      </table>
+      <p style="margin-top:10px; padding:10px; background:var(--surface); border-radius:8px;">
+        <strong>텍스트 vs 이진:</strong> 텍스트 파일 줄바꿈 — Windows <code>\\r\\n</code>, Unix <code>\\n</code>, Mac <code>\\r</code>.
+        <code>fseek(fp, 11, SEEK_SET); fputs("apple", fp);</code> 처럼 중간 위치를 덮어쓰면 그 자리 글자 수만큼 대체됨!
+      </p>
+    </div>
+  `,
+  ch13: `
+    <div class="cs-card">
+      <h4>13장 동적 메모리 할당 (malloc / free / padding)</h4>
+      <table class="cs-table">
+        <thead><tr><th>구분 / 함수</th><th>문법 / 특징</th><th>시험 출제 포인트</th></tr></thead>
+        <tbody>
+          <tr><td><code>정적 vs 동적</code></td><td>정적: 컴파일 시 크기 고정 (<code>int a[10];</code>)<br/>동적: 실행 중 필요한 만큼 할당 후 반납</td><td>동적 할당 헤더: <b><code>&lt;stdlib.h&gt;</code></b></td></tr>
+          <tr><td><code>malloc</code></td><td><code>int *p = (int *)malloc(n * sizeof(int));</code></td><td>반환형 <code>void*</code>, 실패 시 <b><code>NULL</code></b> 반환! 쓰레기값 상태</td></tr>
+          <tr><td><code>calloc</code></td><td><code>calloc(n, sizeof(int))</code></td><td>n개 할당 + <b>자동 0 초기화</b></td></tr>
+          <tr><td><code>realloc</code></td><td><code>realloc(p, new_bytes)</code></td><td>기존 동적 메모리 크기 변경</td></tr>
+          <tr><td><code>free(p)</code></td><td>할당한 힙 메모리 반납</td><td>안 하면 <b>메모리 누수(memory leak)</b>!</td></tr>
+          <tr><td><code>동적 배열 접근</code></td><td><code>*(p + i)</code> == <code>p[i]</code></td><td>동적 구조체: <code>p[1].num</code> == <code>(*(p+1)).num</code> == <code>(p+1)-&gt;num</code></td></tr>
+          <tr><td><code>구조체 패딩(padding)</code></td><td><code>struct movie { char title[100]; double rating; };</code></td><td>100+8=108이 아니라 8바이트 정렬 때문에 <b>112바이트!</b></td></tr>
+        </tbody>
+      </table>
     </div>
   `
 };

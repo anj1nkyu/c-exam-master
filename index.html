@@ -5,26 +5,26 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="mobile-web-app-capable" content="yes" />
-  <title>C언어 1~7장 중간고사 최종판 (D-1 A+)</title>
+  <title>C언어 8~13장 기말고사 마스터 (40점 만점 · A역전판)</title>
   <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
-  <!-- 상단 고정 화이트 헤더 + 언더라인 탭 (스크린샷 스타일) -->
+  <!-- 상단 고정 화이트 헤더 + 언더라인 탭 -->
   <header class="top-bar">
     <div class="top-bar-inner">
       <div class="header-row">
         <div class="header-left">
-          <div class="logo-badge">C;</div>
+          <div class="logo-badge">C*</div>
           <div>
             <div class="title-row">
-              <h1>C언어 1~7장 중간고사 최종판</h1>
-              <span class="exam-pill">12/31 12:30 · 35문제 60분</span>
+              <h1>C언어 8~13장 기말고사 마스터</h1>
+              <span class="exam-pill">기말고사 40점 만점 · 60분</span>
             </div>
-            <p class="subtitle">녹음 1~7 + 1~7장 빨간필기 100% 반영 (부분점수 없음 · 객관식 + 콘솔 출력)</p>
+            <p class="subtitle">함수·포인터·문자열·구조체·파일·동적메모리 고난도 실전 변형판 (중간 24/35 → A 역전!)</p>
           </div>
         </div>
         <div class="header-actions">
-          <button id="btn-cheatsheet" class="btn-cs">📋 시험 직전 치트시트 (1~7장)</button>
+          <button id="btn-cheatsheet" class="btn-cs">📋 기말 치트시트 (8~13장)</button>
           <button id="btn-theme" class="btn-icon" title="다크/라이트 모드 전환">🌙</button>
           <button id="btn-reset" class="btn-reset">🗑️ 초기화</button>
         </div>
@@ -32,23 +32,23 @@
 
       <nav class="underline-tabs" role="tablist">
         <button class="tab-btn active" data-tab="d1" role="tab">
-          🎯 D-1 최종 족보 &amp; 모의고사
-          <span class="tab-count" id="badge-d1">35제</span>
+          🎯 기말 전략 &amp; 40제 모의고사
+          <span class="tab-count" id="badge-d1">40제</span>
         </button>
         <button class="tab-btn" data-tab="trace" role="tab">
           🖥️ 출력값 예측 훈련
-          <span class="tab-count" id="badge-trace">0/145</span>
+          <span class="tab-count" id="badge-trace">0/60</span>
         </button>
         <button class="tab-btn" data-tab="speed" role="tab">
           🎧 음악 워밍업 &amp; 스피드
         </button>
         <button class="tab-btn" data-tab="guide" role="tab">
           📖 눈으로 읽는 개념서
-          <span class="tab-count" id="badge-guide">0/42</span>
+          <span class="tab-count" id="badge-guide">0/24</span>
         </button>
         <button class="tab-btn" data-tab="flashcard" role="tab">
           🔁 암기 카드
-          <span class="tab-count" id="badge-flashcard">0/58</span>
+          <span class="tab-count" id="badge-flashcard">0/45</span>
         </button>
         <button class="tab-btn" data-tab="infinite" role="tab">
           ♾️ 무한 랜덤 양치기
@@ -59,14 +59,14 @@
 
   <main class="page-wrap">
 
-    <!-- ==================== TAB 0: 🎯 D-1 최종 족보 & 35문제 모의고사 ==================== -->
+    <!-- ==================== TAB 0: 🎯 기말 전략 & 40문제 모의고사 ==================== -->
     <section id="tab-d1" class="tab-panel active">
       <div class="filter-wrap">
         <div class="filter-chips" id="d1-subtabs">
-          <button class="chip active" data-d1="plan">🗺️ 6시간 A+ 루트 &amp; 철칙</button>
-          <button class="chip" data-d1="mcq">☑️ 교수님 확정 객관식·모두고르기 (18제)</button>
-          <button class="chip" data-d1="go-prof">🔥 교수님 직격 출력 족보 (26제) →</button>
-          <button class="chip" data-d1="mock">⏱️ 실전 35문제 모의고사 (60분)</button>
+          <button class="chip active" data-d1="plan">🗺️ A 역전 전략 &amp; 철칙</button>
+          <button class="chip" data-d1="mcq">☑️ 5지선다 핵심 객관식·모두고르기 (24제)</button>
+          <button class="chip" data-d1="go-prof">💣 고난도 킬러 출력 훈련 (20제) →</button>
+          <button class="chip" data-d1="mock">⏱️ 실전 40문제 모의고사 (60분)</button>
         </div>
       </div>
       <div id="d1-stage"></div>
@@ -76,13 +76,14 @@
     <section id="tab-trace" class="tab-panel">
       <div class="filter-wrap">
         <div class="filter-chips" id="trace-filters">
-          <button class="chip active" id="chip-prof" data-cat="prof">⭐ 교수님 직격 족보 (<span id="cnt-prof">0</span>)</button>
-          <button class="chip" data-cat="weak">🔥 A+ 핵심 필출 코스 (<span id="cnt-weak">0</span>)</button>
+          <button class="chip active" id="chip-killer" data-cat="killer">💣 킬러 20제 (<span id="cnt-killer">0</span>)</button>
           <button class="chip" data-cat="wrong">🚨 오답만 다시 풀기 (<span id="cnt-wrong">0</span>)</button>
-          <button class="chip" data-cat="ch7">📦 7장 배열 (<span id="cnt-ch7">0</span>)</button>
-          <button class="chip" data-cat="ch6">🔄 6장 반복문 (<span id="cnt-ch6">0</span>)</button>
-          <button class="chip" data-cat="quiz">📝 수업 퀴즈·변형 (<span id="cnt-quiz">0</span>)</button>
-          <button class="chip" data-cat="all">📚 전체 1~7장 (<span id="cnt-all">0</span>)</button>
+          <button class="chip" data-cat="ch8">8장 함수 (<span id="cnt-ch8">0</span>)</button>
+          <button class="chip" data-cat="ch9">9장 포인터 (<span id="cnt-ch9">0</span>)</button>
+          <button class="chip" data-cat="ch10">10장 문자열 (<span id="cnt-ch10">0</span>)</button>
+          <button class="chip" data-cat="ch11">11장 구조체·공용체 (<span id="cnt-ch11">0</span>)</button>
+          <button class="chip" data-cat="ch1213">12~13장 파일·동적 (<span id="cnt-ch1213">0</span>)</button>
+          <button class="chip" data-cat="all">📚 전체 8~13장 (<span id="cnt-all">0</span>)</button>
         </div>
         <div class="trace-sub-controls">
           <label class="fast-toggle" title="실제 필기시험 콘솔 기준! 여러 줄 출력 시 줄바꿈까지 맞혀야 정답 처리합니다">
@@ -111,22 +112,21 @@
       <div id="trace-question-area"></div>
     </section>
 
-    <!-- ==================== TAB: 눈으로 읽는 핵심 개념서 (1~6장) ==================== -->
+    <!-- ==================== TAB: 눈으로 읽는 핵심 개념서 (8~13장) ==================== -->
     <section id="tab-guide" class="tab-panel">
       <div class="filter-wrap">
         <div class="filter-chips" id="guide-filters">
-          <button class="chip active" data-ch="all">전체 (42)</button>
-          <button class="chip" data-ch="hot">🔥 필출·바이트·함정</button>
-          <button class="chip" data-ch="ch7">7장 배열 &amp; D-1</button>
-          <button class="chip" data-ch="ch1">1장 소개</button>
-          <button class="chip" data-ch="ch2">2장 기초</button>
-          <button class="chip" data-ch="ch3">3장 자료형·바이트</button>
-          <button class="chip" data-ch="ch4">4장 연산자</button>
-          <button class="chip" data-ch="ch5">5장 조건문</button>
-          <button class="chip" data-ch="ch6">6장 반복문</button>
+          <button class="chip active" data-ch="all">전체 (24)</button>
+          <button class="chip" data-ch="hot">🔥 필출·핵심</button>
+          <button class="chip" data-ch="ch8">8장 함수</button>
+          <button class="chip" data-ch="ch9">9장 포인터</button>
+          <button class="chip" data-ch="ch10">10장 문자열</button>
+          <button class="chip" data-ch="ch11">11장 구조체</button>
+          <button class="chip" data-ch="ch12">12장 파일</button>
+          <button class="chip" data-ch="ch13">13장 동적메모리</button>
         </div>
         <div class="trace-sub-controls">
-          <span class="muted-text" id="guide-status-text">읽음: 0 / 36</span>
+          <span class="muted-text" id="guide-status-text">읽음: 0 / 24</span>
         </div>
       </div>
       <div class="progress-track">
@@ -135,17 +135,17 @@
       <div id="guide-container"></div>
     </section>
 
-    <!-- ==================== TAB 2: 개념 반복 암기 카드 ==================== -->
+    <!-- ==================== TAB: 개념 반복 암기 카드 (45장) ==================== -->
     <section id="tab-flashcard" class="tab-panel">
       <div class="filter-wrap">
         <div class="filter-chips" id="fc-filters">
           <button class="chip active" data-fc="all">전체 카드</button>
-          <button class="chip" data-fc="ch7">7장 배열 &amp; D-1 필수</button>
-          <button class="chip" data-fc="ch6">6장 반복문·break/continue</button>
-          <button class="chip" data-fc="ch4">4장 연산자·우선순위·형변환</button>
-          <button class="chip" data-fc="ch5">5장 조건문 함정</button>
-          <button class="chip" data-fc="ch3">3장 변수·자료형</button>
-          <button class="chip" data-fc="ch12">1~2장 기초·입출력</button>
+          <button class="chip" data-fc="ch8">8장 함수</button>
+          <button class="chip" data-fc="ch9">9장 포인터</button>
+          <button class="chip" data-fc="ch10">10장 문자열</button>
+          <button class="chip" data-fc="ch11">11장 구조체·공용체</button>
+          <button class="chip" data-fc="ch12">12장 파일</button>
+          <button class="chip" data-fc="ch13">13장 동적메모리</button>
         </div>
         <div class="trace-sub-controls">
           <span class="muted-text" id="fc-status-text">남은 카드: 0장</span>
@@ -155,17 +155,17 @@
       <div id="flashcard-stage"></div>
     </section>
 
-    <!-- ==================== TAB 3: 1초 컷 스피드 드릴 ==================== -->
+    <!-- ==================== TAB: 음악 워밍업 & 1초 컷 스피드 드릴 ==================== -->
     <section id="tab-speed" class="tab-panel">
       <div class="filter-wrap">
         <div class="filter-chips" id="speed-filters">
-          <button class="chip active" data-sp="warmup_easy">🎧 음악 워밍업 (<span id="cnt-sp-warmup">33</span>)</button>
+          <button class="chip active" data-sp="warmup_easy">🎧 음악 워밍업 (<span id="cnt-sp-warmup">30</span>)</button>
           <button class="chip" data-sp="wrong">🚨 오답만 다시 풀기 (<span id="cnt-sp-wrong">0</span>)</button>
-          <button class="chip" data-sp="arr">📦 7장 배열 &amp; 함정</button>
-          <button class="chip" data-sp="loop">반복문·break·continue</button>
-          <button class="chip" data-sp="ops">우선순위·형변환·연산</button>
-          <button class="chip" data-sp="cond">조건문·스위치·아스키</button>
-          <button class="chip" data-sp="format">형식 지정자 &amp; 자료형</button>
+          <button class="chip" data-sp="ch8">8장 함수</button>
+          <button class="chip" data-sp="ch9">9장 포인터</button>
+          <button class="chip" data-sp="ch10">10장 문자열</button>
+          <button class="chip" data-sp="ch11">11장 구조체</button>
+          <button class="chip" data-sp="ch1213">12~13장 파일·동적</button>
           <button class="chip" data-sp="all">전체 믹스</button>
         </div>
         <div class="trace-sub-controls">
@@ -186,23 +186,22 @@
       <div id="speed-stage"></div>
     </section>
 
-    <!-- ==================== TAB 4: 무한 랜덤 양치기 ==================== -->
+    <!-- ==================== TAB: 무한 랜덤 양치기 (12개 토픽) ==================== -->
     <section id="tab-infinite" class="tab-panel">
       <div class="filter-wrap">
         <div class="filter-chips" id="infinite-topic-chips">
           <button class="chip active" data-topic="mix">🎲 전 유형 올인원 (출력+개념)</button>
-          <button class="chip" data-topic="concept">📚 개념·객관식·모두고르기</button>
-          <button class="chip" data-topic="inc">📈 전위/후위 (++x/x++)</button>
-          <button class="chip" data-topic="cast">🔄 형변환 괄호</button>
-          <button class="chip" data-topic="prec">⚖️ 우선순위·관계</button>
-          <button class="chip" data-topic="divmod">➗ 나머지·좌결합</button>
-          <button class="chip" data-topic="compound">📦 복합 대입</button>
-          <button class="chip" data-topic="ifbrace">🚨 if 중괄호 생략</button>
-          <button class="chip" data-topic="switchfall">🌊 switch fall-through</button>
-          <button class="chip" data-topic="loopcnt">🔄 for/while 반복·누적</button>
-          <button class="chip" data-topic="breakcont">🚧 break vs continue</button>
-          <button class="chip" data-topic="arr2d">📦 7장 배열·sizeof·2D</button>
-          <button class="chip" data-topic="logickiller">💣 0% 킬러·continue+break</button>
+          <button class="chip" data-topic="concept">📚 개념·5지선다·모두고르기</button>
+          <button class="chip" data-topic="func">8장 static·shadowing</button>
+          <button class="chip" data-topic="recur">8장 재귀 호출</button>
+          <button class="chip" data-topic="modrange">8장 연쇄 나머지(%A%B+C)</button>
+          <button class="chip" data-topic="ptrmath">9장 포인터 산술</button>
+          <button class="chip" data-topic="ptrinc">9장 4대 천왕(*p++)</button>
+          <button class="chip" data-topic="callref">9장 Call-by-Ref/Value</button>
+          <button class="chip" data-topic="ptrarr">9장 배열·p[-1]</button>
+          <button class="chip" data-topic="str">10장 문자열·NULL·ASCII</button>
+          <button class="chip" data-topic="struct">11장 구조체·공용체·enum</button>
+          <button class="chip" data-topic="filemem">12~13장 fseek·malloc·패딩</button>
         </div>
         <div class="trace-sub-controls">
           <span class="stat-chip">🔥 연속 <strong id="inf-streak">0</strong></span>
@@ -212,39 +211,25 @@
       <div id="infinite-question-area"></div>
     </section>
 
-    <!-- ==================== TAB 5: 5분 왕초보 워밍업 ==================== -->
-    <section id="tab-warmup" class="tab-panel">
-      <div class="progress-meta">
-        <span id="warmup-progress-text">워밍업 완료 0 / 8</span>
-        <span class="muted-text">2~3장 기초가 헷갈릴 때 5분 만에 뚫고 가세요!</span>
-      </div>
-      <div class="progress-track">
-        <div class="progress-fill" id="warmup-progress-bar" style="width: 0%"></div>
-      </div>
-      <div class="warmup-stepper" id="warmup-stepper"></div>
-      <div class="q-card" id="warmup-card"></div>
-    </section>
-
   </main>
 
-  <!-- 시험 직전 치트시트 모달 -->
+  <!-- 기말고사 치트시트 모달 -->
   <div id="cheatsheet-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true">
     <div class="modal-dialog">
       <div class="modal-header">
         <div>
-          <h2>📋 시험 직전 1분 치트시트 &amp; 왕초보 용어 사전</h2>
+          <h2>📋 기말고사 8~13장 1분 치트시트</h2>
           <p class="modal-sub">문제 풀다 헷갈리면 언제든 펼쳐보세요! (ESC로 닫기)</p>
         </div>
         <button id="btn-close-modal" class="btn-icon">✕</button>
       </div>
       <div class="modal-tabs" id="cheatsheet-tabs">
-        <button class="chip active" data-cs="glossary">🗣️ 왕초보 1초 번역기</button>
-        <button class="chip" data-cs="types">📦 자료형 &amp; 형식지정자</button>
-        <button class="chip" data-cs="precedence">⚖️ 우선순위 &amp; 형변환</button>
-        <button class="chip" data-cs="traps">🚨 5장 킬러 함정 5선</button>
-        <button class="chip" data-cs="loops">🔄 6장 반복문 · break/continue</button>
-        <button class="chip" data-cs="arrays">📦 7장 배열 &amp; D-1 철칙</button>
-        <button class="chip" data-cs="ascii">🔤 아스키 &amp; 이스케이프</button>
+        <button class="chip active" data-cs="ch8">8장 함수</button>
+        <button class="chip" data-cs="ch9">9장 포인터</button>
+        <button class="chip" data-cs="ch10">10장 문자열</button>
+        <button class="chip" data-cs="ch11">11장 구조체·공용체</button>
+        <button class="chip" data-cs="ch12">12장 파일 입출력</button>
+        <button class="chip" data-cs="ch13">13장 동적 메모리</button>
       </div>
       <div class="modal-body" id="cheatsheet-body"></div>
     </div>
