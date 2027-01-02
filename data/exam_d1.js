@@ -6,7 +6,7 @@
 // ==================== 1. 핵심 객관식 & 모두 고르세요 (24제, 전원 5지선다) ====================
 window.PROFESSOR_MCQ = [
   {
-    id: 'fm01', multi: false,
+    id: 'fm01', ch: 'ch8', multi: false,
     source: '8장 · 함수 정의와 반환',
     q: 'C언어 함수에 대한 설명으로 가장 옳은 것은?',
     choices: [
@@ -20,7 +20,7 @@ window.PROFESSOR_MCQ = [
     exp: '함수 원형 int add(int, int); 처럼 이름 생략이 가능하고 세미콜론(;)이 필수입니다. return 값은 최대 1개이며 호출 시 넘기는 값은 인수(argument)입니다.'
   },
   {
-    id: 'fm02', multi: false,
+    id: 'fm02', ch: 'ch8', multi: false,
     source: '8장 · 기억 클래스(지역/전역/static)',
     q: '다음 중 초기화하지 않은 변수의 초기값과 수명에 대한 설명으로 옳은 것은?',
     choices: [
@@ -34,7 +34,7 @@ window.PROFESSOR_MCQ = [
     exp: 'static 지역 변수는 블록 내부 접근(scope)을 유지하면서 수명(lifetime)만 프로그램 종료까지 이어지며 자동 0 초기화됩니다.'
   },
   {
-    id: 'fm03', multi: true,
+    id: 'fm03', ch: 'ch8', multi: true,
     source: '8장 · 함수와 변수의 유효 범위',
     q: '[모두 고르세요] 다음 중 컴파일 오류 없이 올바른 함수 원형(prototype) 선언을 모두 고르세요.',
     choices: [
@@ -48,7 +48,7 @@ window.PROFESSOR_MCQ = [
     exp: '정답: 1, 2, 5번! 3번은 세미콜론 누락, 4번은 매개변수 y의 자료형이 누락되어 오류입니다.'
   },
   {
-    id: 'fm04', multi: false,
+    id: 'fm04', ch: 'ch8', multi: false,
     source: '8장 · 난수 연쇄 나머지 (중간고사 복기!)',
     q: 'rand() % 9 % 6 + 4 가 생성할 수 있는 정수의 범위는?',
     choices: [
@@ -62,7 +62,7 @@ window.PROFESSOR_MCQ = [
     exp: '%9 → 0~8, 다시 %6 → 0~5, +4 → 4~9! 공식: C ~ C + min(A, B) - 1'
   },
   {
-    id: 'fm05', multi: false,
+    id: 'fm05', ch: 'ch8', multi: false,
     source: '8장 · 재귀 함수',
     q: '재귀 함수 작성 시 반드시 포함해야 하는 요소와, 누락 시 발생하는 문제는?',
     choices: [
@@ -76,7 +76,7 @@ window.PROFESSOR_MCQ = [
     exp: '기저(종료) 조건이 없으면 자기 호출이 끝나지 않아 스택이 가득 차며 스택 오버플로우가 발생합니다.'
   },
   {
-    id: 'fm06', multi: false,
+    id: 'fm06', ch: 'ch9', multi: false,
     source: '9장 · 포인터 기초와 크기',
     q: '64비트 환경에서 int x = 10; double d = 3.14; int *pi = &x; double *pd = &d; 일 때 옳은 설명은?',
     choices: [
@@ -90,7 +90,7 @@ window.PROFESSOR_MCQ = [
     exp: '포인터 자체 크기는 주소 길이라서 64비트에서는 모두 8바이트로 동일합니다. 다만 p+1 이동 폭은 각각 sizeof(int)=4, sizeof(double)=8입니다.'
   },
   {
-    id: 'fm07', multi: false,
+    id: 'fm07', ch: 'ch9', multi: false,
     source: '9장 · 포인터 산술 연산',
     q: 'int *p = (int *)2000; double *q = (double *)2000; 일 때 (p + 3)과 (q + 2)의 주소 값은?',
     choices: [
@@ -104,7 +104,7 @@ window.PROFESSOR_MCQ = [
     exp: 'int는 4바이트이므로 2000 + 3×4 = 2012, double은 8바이트이므로 2000 + 2×8 = 2016!'
   },
   {
-    id: 'fm08', multi: true,
+    id: 'fm08', ch: 'ch9', multi: true,
     source: '9장 · 포인터와 배열의 동치 관계',
     q: '[모두 고르세요] int a[5] = {10, 20, 30, 40, 50}; int *p = a; 일 때 컴파일 오류 없이 a[2]의 값(30)을 뜻하는 식을 모두 고르세요.',
     choices: [
@@ -118,7 +118,7 @@ window.PROFESSOR_MCQ = [
     exp: '정답: 1, 2, 3번! *a + 2는 a[0]+2=12이고, ++a는 상수 포인터인 배열 이름 변경 시도라 컴파일 오류입니다.'
   },
   {
-    id: 'fm09', multi: false,
+    id: 'fm09', ch: 'ch9', multi: false,
     source: '9장 · 4대 천왕 증감 우선순위',
     q: 'int a[3] = {5, 10, 15}; int *p = a; 일 때 int v = (*p)++; 실행 직후 v, a[0], *p 값은?',
     choices: [
@@ -132,7 +132,7 @@ window.PROFESSOR_MCQ = [
     exp: '(*p)++는 현재 값(5)을 v에 먼저 대입하고, 주소 p는 그대로 둔 채 가리키는 값(a[0])만 6으로 올립니다!'
   },
   {
-    id: 'fm10', multi: false,
+    id: 'fm10', ch: 'ch9', multi: false,
     source: '9장 · Call-by-Value vs Call-by-Reference',
     q: '다음 중 두 int 변수의 원본 값을 함수 호출로 맞바꾸기 위한 올바른 함수 정의와 호출은?',
     choices: [
@@ -146,7 +146,7 @@ window.PROFESSOR_MCQ = [
     exp: '주소를 넘기고(&a, &b), 역참조(*x, *y)로 실제 메모리 값을 교환해야 합니다. 3번처럼 지역 포인터 x, y만 바꾸면 원본은 변하지 않습니다!'
   },
   {
-    id: 'fm11', multi: false,
+    id: 'fm11', ch: 'ch9', multi: false,
     source: '9장 · 포인터 뺄셈',
     q: 'double arr[10]; double *p = &arr[2]; double *q = &arr[7]; 일 때 q - p 의 결과는?',
     choices: [
@@ -160,7 +160,7 @@ window.PROFESSOR_MCQ = [
     exp: '같은 배열 내 포인터끼리 빼면 바이트 수(40)가 아니라 원소 개수 차이(7 - 2 = 5)가 나옵니다.'
   },
   {
-    id: 'fm12', multi: true,
+    id: 'fm12', ch: 'ch9', multi: true,
     source: '9장 · 포인터 안전 수칙',
     q: '[모두 고르세요] 다음 중 위험하거나 컴파일 오류가 발생하는 포인터 문장을 모두 고르세요.',
     choices: [
@@ -174,7 +174,7 @@ window.PROFESSOR_MCQ = [
     exp: '정답: 2, 3, 5번! 미초기화 역참조(*p=10), 자료형 불일치(double* = &int), 배열 이름 증감(a++)은 모두 오류/위험입니다.'
   },
   {
-    id: 'fm13', multi: false,
+    id: 'fm13', ch: 'ch10', multi: false,
     source: '10장 · 문자열 배열 vs 포인터',
     q: 'char s[] = "Hello"; char *p = "Hello"; 에 대한 설명으로 옳은 것은?',
     choices: [
@@ -188,7 +188,7 @@ window.PROFESSOR_MCQ = [
     exp: '배열 s는 원소 수정 OK / 주소 재대입 X, 포인터 p는 리터럴 수정 X(충돌) / 주소 재대입 OK!'
   },
   {
-    id: 'fm14', multi: false,
+    id: 'fm14', ch: 'ch10', multi: false,
     source: '10장 · strcmp 동작 원리',
     q: '문자열 s1과 s2의 내용이 완전히 같은지 검사하는 올바른 조건식과 그 반환값은?',
     choices: [
@@ -202,7 +202,7 @@ window.PROFESSOR_MCQ = [
     exp: '==는 주소 비교이고, strcmp는 두 문자열이 완전히 같을 때 0을 반환합니다.'
   },
   {
-    id: 'fm15', multi: true,
+    id: 'fm15', ch: 'ch10', multi: true,
     source: '10장 · <string.h> & <stdlib.h> 함수',
     q: '[모두 고르세요] 다음 중 문자열 관련 설명으로 옳은 것을 모두 고르세요.',
     choices: [
@@ -216,7 +216,7 @@ window.PROFESSOR_MCQ = [
     exp: '정답: 1, 2, 3, 5번! 4번: %s는 공백에서 입력이 끊기므로 공백 포함 한 줄은 gets_s 등을 사용합니다.'
   },
   {
-    id: 'fm16', multi: false,
+    id: 'fm16', ch: 'ch10', multi: false,
     source: '10장 · 아스키코드와 문자 변환',
     showAsciiTable: true,
     q: 'char c = \'C\'; 일 때 c + (\'a\' - \'A\') 의 결과 문자와 아스키 코드 값은?',
@@ -231,7 +231,7 @@ window.PROFESSOR_MCQ = [
     exp: "표에서 'a'-'A' = 97-65 = 32, 'C'=67이므로 67+32 = 99('c')입니다."
   },
   {
-    id: 'fm17', multi: false,
+    id: 'fm17', ch: 'ch11', multi: false,
     source: '11장 · 구조체 대입 vs 비교',
     q: '같은 구조체 타입 변수 p1, p2 선언 후 컴파일 오류가 발생하는 문장은?',
     choices: [
@@ -245,7 +245,7 @@ window.PROFESSOR_MCQ = [
     exp: '구조체 변수끼리의 통째 대입(p2 = p1)은 허용되지만, 통째 비교(p1 == p2)는 컴파일 오류입니다!'
   },
   {
-    id: 'fm18', multi: true,
+    id: 'fm18', ch: 'ch11', multi: true,
     source: '11장 · 구조체 포인터 & 화살표 연산자',
     q: '[모두 고르세요] struct student { int id; char name[10]; }; struct student s = {1, "Kim"}, *p = &s; 일 때 올바른 문장을 모두 고르세요.',
     choices: [
@@ -259,7 +259,7 @@ window.PROFESSOR_MCQ = [
     exp: '정답: 1, 2, 4번! *p.id는 우선순위(. > *) 때문에 *(p.id)로 해석되어 오류, s.name은 배열이므로 = 대입 불가입니다.'
   },
   {
-    id: 'fm19', multi: false,
+    id: 'fm19', ch: 'ch11', multi: false,
     source: '11장 · union vs struct',
     q: '공용체(union)의 메모리 구조와 크기에 대한 설명으로 옳은 것은?',
     choices: [
@@ -273,7 +273,7 @@ window.PROFESSOR_MCQ = [
     exp: 'union은 메모리를 공유하므로 가장 큰 멤버 크기를 가지며, 새 값을 쓰면 기존 멤버가 덮어씌워집니다.'
   },
   {
-    id: 'fm20', multi: false,
+    id: 'fm20', ch: 'ch11', multi: false,
     source: '11장 · enum(열거형)',
     q: 'enum level { low = 1, mid, high = 10, max }; 에서 mid와 max의 값은?',
     choices: [
@@ -287,7 +287,7 @@ window.PROFESSOR_MCQ = [
     exp: 'low=1 → mid=2, high=10 → max=11! 지정하지 않은 멤버는 직전 멤버 값 + 1입니다.'
   },
   {
-    id: 'fm21', multi: false,
+    id: 'fm21', ch: 'ch12', multi: false,
     source: '12장 · 파일 열기 모드 & fgetc',
     q: '파일 입출력 함수에 대한 설명으로 가장 잘못된 것은?',
     choices: [
@@ -301,7 +301,7 @@ window.PROFESSOR_MCQ = [
     exp: 'puts()는 자동 줄바꿈을 붙이지만, fputs()는 자동 줄바꿈을 붙이지 않습니다!'
   },
   {
-    id: 'fm22', multi: false,
+    id: 'fm22', ch: 'ch12', multi: false,
     source: '12장 · 이진 파일 fwrite 인자 순서',
     q: 'int arr[5] = {1,2,3,4,5}; 전체를 이진 파일 fp에 기록하는 올바른 fwrite 호출은?',
     choices: [
@@ -315,7 +315,7 @@ window.PROFESSOR_MCQ = [
     exp: '순서: fwrite(메모리 주소, 원소 1개 크기, 원소 개수, 파일포인터)!'
   },
   {
-    id: 'fm23', multi: true,
+    id: 'fm23', ch: 'ch13', multi: true,
     source: '13장 · 동적 메모리 할당(<stdlib.h>)',
     q: '[모두 고르세요] 동적 메모리 할당에 대한 설명으로 옳은 것을 모두 고르세요.',
     choices: [
@@ -329,7 +329,7 @@ window.PROFESSOR_MCQ = [
     exp: '정답: 1, 2, 4, 5번! 3번: 동적 할당 메모리는 힙에 놓이므로 반드시 free()로 직접 반납해야 합니다.'
   },
   {
-    id: 'fm24', multi: false,
+    id: 'fm24', ch: 'ch13', multi: false,
     source: '13장 · 구조체 패딩(padding)',
     q: '64비트 MSVC/표준 정렬 기준 struct movie { char title[100]; double rating; }; 의 sizeof(struct movie)는?',
     choices: [
@@ -343,7 +343,7 @@ window.PROFESSOR_MCQ = [
     exp: 'char[100] 뒤 8바이트 정렬을 위해 4바이트 패딩이 들어가고 double(8)이 붙어 총 100 + 4 + 8 = 112바이트입니다!'
   },
   {
-    id: 'fm25', multi: false,
+    id: 'fm25', ch: 'ch9', multi: false,
     source: '교수님 성향 추론(sizeof) · 9장 배열 매개변수 퇴화',
     q: '64비트 환경에서 void func(int arr[]) 함수 내부의 sizeof(arr) 값은 무엇을 뜻하는가?',
     choices: [
@@ -357,7 +357,7 @@ window.PROFESSOR_MCQ = [
     exp: '함수 매개변수로 선언된 int arr[]는 int *arr로 취급(포인터 퇴화)되므로 sizeof(arr)는 배열 전체가 아니라 포인터 크기(64비트 8B)입니다!'
   },
   {
-    id: 'fm26', multi: true,
+    id: 'fm26', ch: 'ch10', multi: true,
     source: '교수님 성향 추론 · 10~12장 기말 종합 함정',
     q: '[모두 고르세요] 다음 중 C언어 표준 동작으로 옳은 설명을 모두 고르세요.',
     choices: [
@@ -374,36 +374,36 @@ window.PROFESSOR_MCQ = [
 
 // ==================== 2. 음악 들으며 푸는 쉬운 워밍업 (30제) ====================
 window.MUSIC_WARMUP = [
-  { id: 'fw01', cat: 'warmup_easy', q: 'C언어 함수가 한 번에 return할 수 있는 값의 개수는?', choices: ['0개', '1개', '2개', '무제한'], ans: 1, exp: '인수는 여러 개 가능하지만 반환값은 최대 1개!' },
-  { id: 'fw02', cat: 'warmup_easy', q: '함수가 아무 값도 반환하지 않을 때 쓰는 반환형은?', choices: ['int', 'void', 'NULL', 'empty'], ans: 1, exp: 'void는 반환값이 없다는 뜻입니다.' },
-  { id: 'fw03', cat: 'warmup_easy', q: '초기화하지 않은 전역 변수의 기본 값은?', choices: ['쓰레기값', '0', '-1', 'NULL'], ans: 1, exp: '전역·static 변수는 자동으로 0 초기화됩니다.' },
-  { id: 'fw04', cat: 'warmup_easy', q: '함수가 다시 호출돼도 값을 기억하는 지역 변수 키워드는?', choices: ['auto', 'static', 'short', 'const'], ans: 1, exp: 'static 지역 변수는 프로그램 끝까지 값이 유지됩니다.' },
-  { id: 'fw05', cat: 'warmup_easy', q: '재귀 함수가 자기 자신을 멈추기 위해 꼭 필요한 것은?', choices: ['종료 조건', 'scanf', '포인터', '배열'], ans: 0, exp: '종료 조건(base case)이 없으면 스택 오버플로우!' },
-  { id: 'fw06', cat: 'warmup_easy', q: 'rand() % 5 의 결과 범위는?', choices: ['1 ~ 5', '0 ~ 4', '0 ~ 5', '1 ~ 4'], ans: 1, exp: '나머지는 항상 0 ~ 나누는 수 - 1!' },
-  { id: 'fw07', cat: 'warmup_easy', q: 'rand() % 8 % 5 + 3 의 최댓값은?', choices: ['5', '7', '10', '8'], ans: 1, exp: '0~4 + 3 = 3 ~ 7이므로 최댓값은 7!' },
-  { id: 'fw08', cat: 'warmup_easy', q: '변수 x의 메모리 주소를 구하는 연산자는?', choices: ['*', '&', '%', '->'], ans: 1, exp: '&x는 변수 x의 주소!' },
-  { id: 'fw09', cat: 'warmup_easy', q: '포인터 p가 가리키는 곳의 값을 읽는 연산자는?', choices: ['&p', '*p', 'p&', 'p*'], ans: 1, exp: '*p는 역참조(값 읽기·쓰기)!' },
-  { id: 'fw10', cat: 'warmup_easy', q: 'int *p = (int *)100; 일 때 p + 1 은?', choices: ['101', '102', '104', '108'], ans: 2, exp: 'int는 4바이트라 +4!' },
-  { id: 'fw11', cat: 'warmup_easy', q: 'double *p = (double *)100; 일 때 p + 1 은?', choices: ['101', '102', '104', '108'], ans: 3, exp: 'double은 8바이트라 +8!' },
-  { id: 'fw12', cat: 'warmup_easy', q: 'char *p = (char *)100; 일 때 p + 3 은?', choices: ['103', '106', '112', '124'], ans: 0, exp: 'char는 1바이트라 +3!' },
-  { id: 'fw13', cat: 'warmup_easy', q: '배열 이름 a는 어떤 주소와 같은가?', choices: ['&a[0]', '&a[1]', 'a[0]', 'NULL'], ans: 0, exp: 'a == &a[0]!' },
-  { id: 'fw14', cat: 'warmup_easy', q: '포인터 표현 *(a + 3) 과 같은 배열 표현은?', choices: ['a[2]', 'a[3]', 'a[4]', 'a[0]+3'], ans: 1, exp: '*(a + k) == a[k]!' },
-  { id: 'fw15', cat: 'warmup_easy', q: '아무것도 안 가리키는 안전한 포인터 초기값은?', choices: ['EOF', 'NULL', '-1', 'void'], ans: 1, exp: '포인터 초기화는 NULL!' },
-  { id: 'fw16', cat: 'warmup_easy', q: 'C언어 문자열 맨 끝을 표시하는 문자는?', choices: ["'\\n'", "'\\0'", "' '", "'\\t'"], ans: 1, exp: "널 문자 '\\0'(값 0)!" },
-  { id: 'fw17', cat: 'warmup_easy', q: 'strlen("ABC") 의 값은?', choices: ['2', '3', '4', '5'], ans: 1, exp: "strlen은 '\\0' 제외 글자 수 → 3!" },
-  { id: 'fw18', cat: 'warmup_easy', q: 'sizeof("ABC") 의 값은?', choices: ['2', '3', '4', '5'], ans: 2, exp: "sizeof는 '\\0' 포함 바이트 수 → 4!" },
-  { id: 'fw19', cat: 'warmup_easy', q: '두 문자열이 완전히 같을 때 strcmp의 반환값은?', choices: ['1', '0', '-1', '참'], ans: 1, exp: '같으면 차이가 0!' },
-  { id: 'fw20', cat: 'warmup_easy', q: '문자열을 복사할 때 쓰는 표준 함수는?', choices: ['strcmp', 'strcpy', 'strlen', 'atoi'], ans: 1, exp: 'strcpy(목적지, 원본)!' },
-  { id: 'fw21', cat: 'warmup_easy', q: '문자열 뒤에 다른 문자열을 이어붙이는 함수는?', choices: ['strcpy', 'strcat', 'strcmp', 'puts'], ans: 1, exp: 'strcat(s1, s2)!' },
-  { id: 'fw22', cat: 'warmup_easy', q: '구조체 정의 중괄호 } 끝에 꼭 붙이는 기호는?', choices: [':', ';', '.', ','], ans: 1, exp: 'struct ... { ... }; 세미콜론 필수!' },
-  { id: 'fw23', cat: 'warmup_easy', q: '구조체 변수 s의 멤버 x에 접근하는 연산자는?', choices: ['s->x', 's.x', '*s.x', 's&x'], ans: 1, exp: '변수는 점(.), 포인터는 화살표(->)!' },
-  { id: 'fw24', cat: 'warmup_easy', q: '구조체 포인터 p의 멤버 x에 접근하는 연산자는?', choices: ['p.x', 'p->x', '&p.x', '*p.x'], ans: 1, exp: 'p->x == (*p).x!' },
-  { id: 'fw25', cat: 'warmup_easy', q: 'union u { char c; int i; }; 의 크기는?', choices: ['1', '4', '5', '8'], ans: 1, exp: '공용체는 가장 큰 멤버(int 4) 크기!' },
-  { id: 'fw26', cat: 'warmup_easy', q: 'enum { A, B, C }; 에서 C의 값은?', choices: ['1', '2', '3', '0'], ans: 1, exp: '0, 1, 2 순서!' },
-  { id: 'fw27', cat: 'warmup_easy', q: '기존 파일 내용을 유지하고 끝에 이어 쓰는 fopen 모드는?', choices: ['"r"', '"w"', '"a"', '"d"'], ans: 2, exp: '"a"는 append(이어쓰기)!' },
-  { id: 'fw28', cat: 'warmup_easy', q: '파일 끝(EOF) 확인을 위해 fgetc 결과를 담는 자료형은?', choices: ['char', 'int', 'float', 'void'], ans: 1, exp: 'EOF(-1) 판별을 위해 반드시 int!' },
-  { id: 'fw29', cat: 'warmup_easy', q: 'malloc과 free를 쓰기 위한 헤더 파일은?', choices: ['<stdio.h>', '<string.h>', '<stdlib.h>', '<math.h>'], ans: 2, exp: '동적 메모리 함수는 <stdlib.h>!' },
-  { id: 'fw30', cat: 'warmup_easy', q: '할당된 메모리를 모두 0으로 채워주는 함수는?', choices: ['malloc', 'calloc', 'realloc', 'free'], ans: 1, exp: 'calloc은 자동 0 초기화!' }
+  { id: 'fw01', cat: 'warmup_easy', ch: 'ch8', q: 'C언어 함수가 한 번에 return할 수 있는 값의 개수는?', choices: ['0개', '1개', '2개', '무제한'], ans: 1, exp: '인수는 여러 개 가능하지만 반환값은 최대 1개!' },
+  { id: 'fw02', cat: 'warmup_easy', ch: 'ch8', q: '함수가 아무 값도 반환하지 않을 때 쓰는 반환형은?', choices: ['int', 'void', 'NULL', 'empty'], ans: 1, exp: 'void는 반환값이 없다는 뜻입니다.' },
+  { id: 'fw03', cat: 'warmup_easy', ch: 'ch8', q: '초기화하지 않은 전역 변수의 기본 값은?', choices: ['쓰레기값', '0', '-1', 'NULL'], ans: 1, exp: '전역·static 변수는 자동으로 0 초기화됩니다.' },
+  { id: 'fw04', cat: 'warmup_easy', ch: 'ch8', q: '함수가 다시 호출돼도 값을 기억하는 지역 변수 키워드는?', choices: ['auto', 'static', 'short', 'const'], ans: 1, exp: 'static 지역 변수는 프로그램 끝까지 값이 유지됩니다.' },
+  { id: 'fw05', cat: 'warmup_easy', ch: 'ch8', q: '재귀 함수가 자기 자신을 멈추기 위해 꼭 필요한 것은?', choices: ['종료 조건', 'scanf', '포인터', '배열'], ans: 0, exp: '종료 조건(base case)이 없으면 스택 오버플로우!' },
+  { id: 'fw06', cat: 'warmup_easy', ch: 'ch8', q: 'rand() % 5 의 결과 범위는?', choices: ['1 ~ 5', '0 ~ 4', '0 ~ 5', '1 ~ 4'], ans: 1, exp: '나머지는 항상 0 ~ 나누는 수 - 1!' },
+  { id: 'fw07', cat: 'warmup_easy', ch: 'ch8', q: 'rand() % 8 % 5 + 3 의 최댓값은?', choices: ['5', '7', '10', '8'], ans: 1, exp: '0~4 + 3 = 3 ~ 7이므로 최댓값은 7!' },
+  { id: 'fw08', cat: 'warmup_easy', ch: 'ch9', q: '변수 x의 메모리 주소를 구하는 연산자는?', choices: ['*', '&', '%', '->'], ans: 1, exp: '&x는 변수 x의 주소!' },
+  { id: 'fw09', cat: 'warmup_easy', ch: 'ch9', q: '포인터 p가 가리키는 곳의 값을 읽는 연산자는?', choices: ['&p', '*p', 'p&', 'p*'], ans: 1, exp: '*p는 역참조(값 읽기·쓰기)!' },
+  { id: 'fw10', cat: 'warmup_easy', ch: 'ch9', q: 'int *p = (int *)100; 일 때 p + 1 은?', choices: ['101', '102', '104', '108'], ans: 2, exp: 'int는 4바이트라 +4!' },
+  { id: 'fw11', cat: 'warmup_easy', ch: 'ch9', q: 'double *p = (double *)100; 일 때 p + 1 은?', choices: ['101', '102', '104', '108'], ans: 3, exp: 'double은 8바이트라 +8!' },
+  { id: 'fw12', cat: 'warmup_easy', ch: 'ch9', q: 'char *p = (char *)100; 일 때 p + 3 은?', choices: ['103', '106', '112', '124'], ans: 0, exp: 'char는 1바이트라 +3!' },
+  { id: 'fw13', cat: 'warmup_easy', ch: 'ch9', q: '배열 이름 a는 어떤 주소와 같은가?', choices: ['&a[0]', '&a[1]', 'a[0]', 'NULL'], ans: 0, exp: 'a == &a[0]!' },
+  { id: 'fw14', cat: 'warmup_easy', ch: 'ch9', q: '포인터 표현 *(a + 3) 과 같은 배열 표현은?', choices: ['a[2]', 'a[3]', 'a[4]', 'a[0]+3'], ans: 1, exp: '*(a + k) == a[k]!' },
+  { id: 'fw15', cat: 'warmup_easy', ch: 'ch9', q: '아무것도 안 가리키는 안전한 포인터 초기값은?', choices: ['EOF', 'NULL', '-1', 'void'], ans: 1, exp: '포인터 초기화는 NULL!' },
+  { id: 'fw16', cat: 'warmup_easy', ch: 'ch10', q: 'C언어 문자열 맨 끝을 표시하는 문자는?', choices: ["'\\n'", "'\\0'", "' '", "'\\t'"], ans: 1, exp: "널 문자 '\\0'(값 0)!" },
+  { id: 'fw17', cat: 'warmup_easy', ch: 'ch10', q: 'strlen("ABC") 의 값은?', choices: ['2', '3', '4', '5'], ans: 1, exp: "strlen은 '\\0' 제외 글자 수 → 3!" },
+  { id: 'fw18', cat: 'warmup_easy', ch: 'ch10', q: 'sizeof("ABC") 의 값은?', choices: ['2', '3', '4', '5'], ans: 2, exp: "sizeof는 '\\0' 포함 바이트 수 → 4!" },
+  { id: 'fw19', cat: 'warmup_easy', ch: 'ch10', q: '두 문자열이 완전히 같을 때 strcmp의 반환값은?', choices: ['1', '0', '-1', '참'], ans: 1, exp: '같으면 차이가 0!' },
+  { id: 'fw20', cat: 'warmup_easy', ch: 'ch10', q: '문자열을 복사할 때 쓰는 표준 함수는?', choices: ['strcmp', 'strcpy', 'strlen', 'atoi'], ans: 1, exp: 'strcpy(목적지, 원본)!' },
+  { id: 'fw21', cat: 'warmup_easy', ch: 'ch10', q: '문자열 뒤에 다른 문자열을 이어붙이는 함수는?', choices: ['strcpy', 'strcat', 'strcmp', 'puts'], ans: 1, exp: 'strcat(s1, s2)!' },
+  { id: 'fw22', cat: 'warmup_easy', ch: 'ch11', q: '구조체 정의 중괄호 } 끝에 꼭 붙이는 기호는?', choices: [':', ';', '.', ','], ans: 1, exp: 'struct ... { ... }; 세미콜론 필수!' },
+  { id: 'fw23', cat: 'warmup_easy', ch: 'ch11', q: '구조체 변수 s의 멤버 x에 접근하는 연산자는?', choices: ['s->x', 's.x', '*s.x', 's&x'], ans: 1, exp: '변수는 점(.), 포인터는 화살표(->)!' },
+  { id: 'fw24', cat: 'warmup_easy', ch: 'ch11', q: '구조체 포인터 p의 멤버 x에 접근하는 연산자는?', choices: ['p.x', 'p->x', '&p.x', '*p.x'], ans: 1, exp: 'p->x == (*p).x!' },
+  { id: 'fw25', cat: 'warmup_easy', ch: 'ch11', q: 'union u { char c; int i; }; 의 크기는?', choices: ['1', '4', '5', '8'], ans: 1, exp: '공용체는 가장 큰 멤버(int 4) 크기!' },
+  { id: 'fw26', cat: 'warmup_easy', ch: 'ch11', q: 'enum { A, B, C }; 에서 C의 값은?', choices: ['1', '2', '3', '0'], ans: 1, exp: '0, 1, 2 순서!' },
+  { id: 'fw27', cat: 'warmup_easy', ch: 'ch12', q: '기존 파일 내용을 유지하고 끝에 이어 쓰는 fopen 모드는?', choices: ['"r"', '"w"', '"a"', '"d"'], ans: 2, exp: '"a"는 append(이어쓰기)!' },
+  { id: 'fw28', cat: 'warmup_easy', ch: 'ch12', q: '파일 끝(EOF) 확인을 위해 fgetc 결과를 담는 자료형은?', choices: ['char', 'int', 'float', 'void'], ans: 1, exp: 'EOF(-1) 판별을 위해 반드시 int!' },
+  { id: 'fw29', cat: 'warmup_easy', ch: 'ch13', q: 'malloc과 free를 쓰기 위한 헤더 파일은?', choices: ['<stdio.h>', '<string.h>', '<stdlib.h>', '<math.h>'], ans: 2, exp: '동적 메모리 함수는 <stdlib.h>!' },
+  { id: 'fw30', cat: 'warmup_easy', ch: 'ch13', q: '할당된 메모리를 모두 0으로 채워주는 함수는?', choices: ['malloc', 'calloc', 'realloc', 'free'], ans: 1, exp: 'calloc은 자동 0 초기화!' }
 ];
 
 // ==================== 3. 정적 fallback 블루프린트 (40문제) ====================

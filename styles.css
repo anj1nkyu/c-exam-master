@@ -63,6 +63,9 @@ body {
   line-height: 1.5;
   -webkit-font-smoothing: antialiased;
 }
+code, pre {
+  font-family: 'BackslashFix', Consolas, 'Courier New', monospace;
+}
 
 /* Top Sticky White Bar (Gemini Canvas Aesthetic) */
 .top-bar {
@@ -1101,4 +1104,75 @@ button, .chip, .choice-btn, .tab-btn, .btn-mini, .guide-read-btn {
 }
 .ascii-cell strong {
   color: var(--primary);
+}
+
+/* 장별 데일리 학습 & 무한 양치기 2줄 필터 */
+.chapter-hero {
+  background: linear-gradient(135deg, #1e293b 0%, #312e81 100%);
+  color: #f8fafc;
+  border-radius: 16px;
+  padding: 20px 24px;
+  margin-bottom: 16px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+.chapter-hero h2 { margin: 0 0 6px; font-size: 20px; }
+.chapter-hero p { margin: 0; font-size: 13px; color: #cbd5e1; }
+.chapter-hero-stats { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
+.chapter-steps-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 14px;
+  margin-bottom: 16px;
+}
+.chapter-quick-btns {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 8px;
+}
+.chapter-mini-btn {
+  padding: 5px 10px;
+  font-size: 12px;
+  font-weight: 700;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  background: var(--surface-2);
+  color: var(--text);
+  cursor: pointer;
+  transition: 0.15s ease;
+}
+.chapter-mini-btn:hover {
+  border-color: var(--primary);
+  color: var(--primary);
+  background: var(--primary-soft);
+}
+.inf-filter-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  width: 100%;
+}
+.inf-filter-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.inf-row-label {
+  font-size: 12px;
+  font-weight: 800;
+  color: var(--text-muted);
+  min-width: 64px;
+}
+.chapter-inline-mcq {
+  margin-top: 16px;
+}
+@media (max-width: 720px) {
+  .chapter-hero { padding: 16px; }
+  .chapter-hero h2 { font-size: 17px; }
+  .inf-row-label { min-width: 100%; }
 }

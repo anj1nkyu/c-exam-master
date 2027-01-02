@@ -35,6 +35,10 @@
           🎯 기말 전략 &amp; 40제 모의고사
           <span class="tab-count" id="badge-d1">40제</span>
         </button>
+        <button class="tab-btn" data-tab="chapter" role="tab">
+          📅 장별 데일리 학습
+          <span class="tab-count" id="badge-chapter">8~13장</span>
+        </button>
         <button class="tab-btn" data-tab="trace" role="tab">
           🖥️ 출력값 예측 훈련
           <span class="tab-count" id="badge-trace">0/65</span>
@@ -72,6 +76,21 @@
       <div id="d1-stage"></div>
     </section>
 
+    <!-- ==================== TAB: 📅 장별 데일리 학습 (8~13장 개별 탭) ==================== -->
+    <section id="tab-chapter" class="tab-panel">
+      <div class="filter-wrap">
+        <div class="filter-chips" id="chapter-chips">
+          <button class="chip active" data-chapter="ch8">8장 함수</button>
+          <button class="chip" data-chapter="ch9">9장 포인터</button>
+          <button class="chip" data-chapter="ch10">10장 문자열</button>
+          <button class="chip" data-chapter="ch11">11장 구조체·공용체</button>
+          <button class="chip" data-chapter="ch12">12장 파일 입출력</button>
+          <button class="chip" data-chapter="ch13">13장 동적 메모리</button>
+        </div>
+      </div>
+      <div id="chapter-stage"></div>
+    </section>
+
     <!-- ==================== TAB 1: 출력값 예측 훈련 ==================== -->
     <section id="tab-trace" class="tab-panel">
       <div class="filter-wrap">
@@ -82,7 +101,8 @@
           <button class="chip" data-cat="ch9">9장 포인터 (<span id="cnt-ch9">0</span>)</button>
           <button class="chip" data-cat="ch10">10장 문자열 (<span id="cnt-ch10">0</span>)</button>
           <button class="chip" data-cat="ch11">11장 구조체·공용체 (<span id="cnt-ch11">0</span>)</button>
-          <button class="chip" data-cat="ch1213">12~13장 파일·동적 (<span id="cnt-ch1213">0</span>)</button>
+          <button class="chip" data-cat="ch12">12장 파일 (<span id="cnt-ch12">0</span>)</button>
+          <button class="chip" data-cat="ch13">13장 동적 (<span id="cnt-ch13">0</span>)</button>
           <button class="chip" data-cat="all">📚 전체 8~13장 (<span id="cnt-all">0</span>)</button>
         </div>
         <div class="trace-sub-controls">
@@ -165,7 +185,8 @@
           <button class="chip" data-sp="ch9">9장 포인터</button>
           <button class="chip" data-sp="ch10">10장 문자열</button>
           <button class="chip" data-sp="ch11">11장 구조체</button>
-          <button class="chip" data-sp="ch1213">12~13장 파일·동적</button>
+          <button class="chip" data-sp="ch12">12장 파일</button>
+          <button class="chip" data-sp="ch13">13장 동적메모리</button>
           <button class="chip" data-sp="all">전체 믹스</button>
         </div>
         <div class="trace-sub-controls">
@@ -186,22 +207,32 @@
       <div id="speed-stage"></div>
     </section>
 
-    <!-- ==================== TAB: 무한 랜덤 양치기 (12개 토픽) ==================== -->
+    <!-- ==================== TAB: 무한 랜덤 양치기 (장별 × 1~5단계) ==================== -->
     <section id="tab-infinite" class="tab-panel">
       <div class="filter-wrap">
-        <div class="filter-chips" id="infinite-topic-chips">
-          <button class="chip active" data-topic="mix">🎲 전 유형 올인원 (출력+개념)</button>
-          <button class="chip" data-topic="concept">📚 개념·5지선다·모두고르기</button>
-          <button class="chip" data-topic="func">8장 static·shadowing</button>
-          <button class="chip" data-topic="recur">8장 재귀 호출</button>
-          <button class="chip" data-topic="modrange">8장 연쇄 나머지(%A%B+C)</button>
-          <button class="chip" data-topic="ptrmath">9장 포인터 산술</button>
-          <button class="chip" data-topic="ptrinc">9장 4대 천왕(*p++)</button>
-          <button class="chip" data-topic="callref">9장 Call-by-Ref/Value</button>
-          <button class="chip" data-topic="ptrarr">9장 배열·p[-1]</button>
-          <button class="chip" data-topic="str">10장 문자열·NULL·ASCII</button>
-          <button class="chip" data-topic="struct">11장 구조체·공용체·enum</button>
-          <button class="chip" data-topic="filemem">12~13장 fseek·malloc·패딩</button>
+        <div class="inf-filter-stack">
+          <div class="inf-filter-row">
+            <span class="inf-row-label">📚 단원</span>
+            <div class="filter-chips" id="infinite-chapter-chips">
+              <button class="chip active" data-inf-ch="all">🎲 전체 8~13장</button>
+              <button class="chip" data-inf-ch="ch8">8장 함수</button>
+              <button class="chip" data-inf-ch="ch9">9장 포인터</button>
+              <button class="chip" data-inf-ch="ch10">10장 문자열</button>
+              <button class="chip" data-inf-ch="ch11">11장 구조체·공용체</button>
+              <button class="chip" data-inf-ch="ch12">12장 파일</button>
+              <button class="chip" data-inf-ch="ch13">13장 동적메모리</button>
+            </div>
+          </div>
+          <div class="inf-filter-row">
+            <span class="inf-row-label">🎯 단계</span>
+            <div class="filter-chips" id="infinite-stage-chips">
+              <button class="chip" data-inf-stage="s1">1단계 · 🎧 기초 개념</button>
+              <button class="chip" data-inf-stage="s2">2단계 · ☑️ 5지선다 객관식</button>
+              <button class="chip" data-inf-stage="s3">3단계 · 🖥️ 기본 출력</button>
+              <button class="chip" data-inf-stage="s4">4단계 · 💣 고난도 킬러</button>
+              <button class="chip active" data-inf-stage="s5">5단계 · 🔥 올인원 믹스</button>
+            </div>
+          </div>
         </div>
         <div class="trace-sub-controls">
           <span class="stat-chip">🔥 연속 <strong id="inf-streak">0</strong></span>

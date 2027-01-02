@@ -326,7 +326,7 @@ int main(void) {
 
   // --- Ch. 12~13 파일 입출력·동적 메모리 킬러 (3) ---
   {
-    id: 'f18', cats: ['killer', 'ch1213'],
+    id: 'f18', cats: ['killer', 'ch12', 'ch1213'],
     source: '12장 p.43 · fseek(SEEK_SET) 덮어쓰기 + ftell',
     title: 'fseek로 문자열 중간 덮어쓰기와 파일 크기',
     code: `#define _CRT_SECURE_NO_WARNINGS
@@ -351,7 +351,7 @@ int main(void) {
     trace: ['초기: "HELLO WORLD" (11바이트)', '6번 위치(W)부터 "CEXAM"(5바이트) 덮어쓰기 → "HELLO CEXAM"', 'SEEK_END 직후 ftell = 11']
   },
   {
-    id: 'f19', cats: ['killer', 'ch1213'],
+    id: 'f19', cats: ['killer', 'ch13', 'ch1213'],
     source: '13장 p.18 · 구조체 패딩(padding)',
     title: 'char[100] + double 구조체의 실제 sizeof',
     code: `#include <stdio.h>
@@ -373,7 +373,7 @@ int main(void) {
     trace: ['Movie: title(100) + 패딩(4) + double(8) = 112', 'Small: c(1) + 패딩(3) + n(4) + d(1) + 패딩(3) = 12']
   },
   {
-    id: 'f20', cats: ['killer', 'ch1213'],
+    id: 'f20', cats: ['killer', 'ch13', 'ch1213'],
     source: '13장 · 동적 배열 + 포인터 산술',
     title: 'calloc 초기화 후 포인터 이동 합산',
     code: `#include <stdio.h>
@@ -1017,7 +1017,7 @@ int main(void) {
 
   // --- Ch. 12~13 파일 입출력 & 동적 메모리 (9) ---
   {
-    id: 'f52', cats: ['ch1213'],
+    id: 'f52', cats: ['ch12', 'ch1213'],
     source: '12장 · fprintf / fscanf 왕복',
     title: '파일에 쓰고 다시 읽어 합산',
     code: `#define _CRT_SECURE_NO_WARNINGS
@@ -1039,7 +1039,7 @@ int main(void) {
     trace: ['a=12, b=34 → 46']
   },
   {
-    id: 'f53', cats: ['ch1213'],
+    id: 'f53', cats: ['ch12', 'ch1213'],
     source: '12장 · "a"(append) 모드 누적',
     title: '"w" 후 "a"로 이어쓴 파일 내용',
     code: `#define _CRT_SECURE_NO_WARNINGS
@@ -1061,7 +1061,7 @@ int main(void) {
     trace: ['"w"로 AB 저장', '"a"로 CD 이어붙임 → "ABCD"']
   },
   {
-    id: 'f54', cats: ['ch1213'],
+    id: 'f54', cats: ['ch12', 'ch1213'],
     source: '12장 · fseek(SEEK_END) 음수 오프셋',
     title: '파일 끝에서 뒤로 이동해 문자 1개 읽기',
     code: `#define _CRT_SECURE_NO_WARNINGS
@@ -1081,7 +1081,7 @@ int main(void) {
     trace: ['위치 0:A, 1:B, 2:C, 3:D, 4:E, 끝:5', '5 - 2 = 3 → D']
   },
   {
-    id: 'f55', cats: ['ch1213'],
+    id: 'f55', cats: ['ch12', 'ch1213'],
     source: '12장 · SEEK_CUR 상대 이동',
     title: '현재 위치 기준 fseek(fp, 2, SEEK_CUR)',
     code: `#define _CRT_SECURE_NO_WARNINGS
@@ -1103,7 +1103,7 @@ int main(void) {
     trace: ['위치 1에서 fgetc → a=\'1\', 현재 위치=2', 'SEEK_CUR +2 → 위치=4', '위치 4에서 fgetc → b=\'4\'']
   },
   {
-    id: 'f56', cats: ['ch1213'],
+    id: 'f56', cats: ['ch12', 'ch1213'],
     source: '12장 · SEEK_SET/CUR/END 상수값',
     title: 'fseek origin 표준 상수 숫자 확인',
     code: `#include <stdio.h>
@@ -1116,7 +1116,7 @@ int main(void) {
     trace: ['SEEK_SET=0, SEEK_CUR=1, SEEK_END=2']
   },
   {
-    id: 'f57', cats: ['ch1213'],
+    id: 'f57', cats: ['ch13', 'ch1213'],
     source: '13장 · malloc 동적 배열 쓰기와 읽기',
     title: '*(p + i) 로 동적 배열 접근',
     code: `#include <stdio.h>
@@ -1133,7 +1133,7 @@ int main(void) {
     trace: ['p = {10, 20, 30}', 'p[1]=20, *(p+2)=30']
   },
   {
-    id: 'f58', cats: ['ch1213'],
+    id: 'f58', cats: ['ch13', 'ch1213'],
     source: '13장 · realloc 확장 후 값 유지',
     title: 'realloc으로 배열을 늘려도 앞쪽 데이터 유지',
     code: `#include <stdio.h>
@@ -1152,7 +1152,7 @@ int main(void) {
     trace: ['p[0]=5, p[1]=8 유지', 'p[2] = 5 + 8 = 13']
   },
   {
-    id: 'f59', cats: ['ch1213'],
+    id: 'f59', cats: ['ch13', 'ch1213'],
     source: '13장 · 동적 구조체 배열',
     title: '동적 Book 구조체 배열의 멤버 합',
     code: `#include <stdio.h>
@@ -1171,7 +1171,7 @@ int main(void) {
     trace: ['120 + 80 = 200']
   },
   {
-    id: 'f60', cats: ['ch1213'],
+    id: 'f60', cats: ['ch13', 'ch1213'],
     source: '13장 · 구조체 패딩 멤버 순서 차이',
     title: '같은 멤버, 다른 순서 → 다른 sizeof!',
     code: `#include <stdio.h>

@@ -61,7 +61,8 @@
     if (q.cats.includes('ch9')) return '9장 포인터';
     if (q.cats.includes('ch10')) return '10장 문자열';
     if (q.cats.includes('ch11')) return '11장 구조체·공용체';
-    if (q.cats.includes('ch1213')) return '12~13장 파일·동적';
+    if (q.cats.includes('ch12')) return '12장 파일 입출력';
+    if (q.cats.includes('ch13')) return '13장 동적 메모리';
     return '8~13장 기말';
   }
 
@@ -395,7 +396,8 @@
     setText('cnt-ch9', all.filter(q => q.cats.includes('ch9')).length);
     setText('cnt-ch10', all.filter(q => q.cats.includes('ch10')).length);
     setText('cnt-ch11', all.filter(q => q.cats.includes('ch11')).length);
-    setText('cnt-ch1213', all.filter(q => q.cats.includes('ch1213')).length);
+    setText('cnt-ch12', all.filter(q => q.cats.includes('ch12')).length);
+    setText('cnt-ch13', all.filter(q => q.cats.includes('ch13')).length);
     setText('cnt-wrong', state.wrongIds.length);
     setText('badge-trace', `${state.solvedIds.length}/${all.length}`);
     const kChip = document.getElementById('chip-killer');
@@ -909,246 +911,295 @@
     });
   });
 
-  // ==================== TAB 2: ♾️ 무한 랜덤 양치기 생성기 (4~5장 고난도 집중!) ====================
-  let infTopic = 'mix';
+  // ==================== TAB: ♾️ 무한 랜덤 양치기 (장별 × 1~5단계) ====================
+  let infChapter = 'all';
+  let infStage = 's5';
   let currentInfQ = null;
   let infSubmitted = false;
   let lastInfConceptId = null;
   let submitInfMcqFn = null;
 
-  const INF_EXCLUDED_SPEED_IDS = new Set();
+  const CHAPTER_KEYS = ['ch8', 'ch9', 'ch10', 'ch11', 'ch12', 'ch13'];
+  const CHAPTER_META = {
+    ch8: { label: '8장 함수', desc: '함수 원형 · static/전역 shadowing · 재귀 호출 · 연쇄 나머지(%A%B+C)' },
+    ch9: { label: '9장 포인터', desc: '주소 연산 · 포인터 산술 · 4대 천왕(*p++) · Call-by-Ref · p[-1] · 퇴화' },
+    ch10: { label: '10장 문자열', desc: "NULL('\\0') 절단 · strlen/sizeof · strcmp · puts/printf · ASCII" },
+    ch11: { label: '11장 구조체·공용체', desc: 'struct 복사/비교 · 화살표(->) · union 크기 · enum 자동증가 · typedef' },
+    ch12: { label: '12장 파일 입출력', desc: 'fopen 모드 · fgetc(int) · fwrite/fread · fseek/ftell 임의 접근' },
+    ch13: { label: '13장 동적 메모리', desc: 'malloc/calloc/realloc/free · 동적 구조체 배열 · 구조체 패딩' }
+  };
 
   const randInt = (min, max) => Math.floor(Math.random() * (max - min + 1)) + min;
   const pick = arr => arr[randInt(0, arr.length - 1)];
+  const shuffleArr = arr => {
+    const a = [...arr];
+    for (let i = a.length - 1; i > 0; i--) {
+      const j = randInt(0, i);
+      [a[i], a[j]] = [a[j], a[i]];
+    }
+    return a;
+  };
 
-  function generateInfiniteConceptQuestion() {
-    const mcqPool = (window.PROFESSOR_MCQ || []).map(m => ({
+  function toShuffledInfMcq(m, tagText) {
+    const orig = m.choices.map((text, idx) => ({ text, isAns: m.answers.includes(idx) }));
+    const shuf = shuffleArr(orig);
+    return {
       kind: 'mcq',
       id: m.id,
+      ch: m.ch || '',
       multi: !!m.multi,
-      tag: m.multi ? '☑️ 개념·모두 고르세요' : '📚 개념·객관식',
-      source: m.source,
+      tag: tagText || (m.multi ? '☑️ 5지선다·모두 고르세요' : '☑️ 5지선다 객관식'),
+      source: m.source || '핵심 개념',
       q: m.q,
       code: m.code || '',
-      choices: m.choices,
-      answers: m.answers,
+      choices: shuf.map(x => x.text),
+      answers: shuf.map((x, idx) => (x.isAns ? idx : -1)).filter(idx => idx !== -1).sort((a, b) => a - b),
       showAsciiTable: !!m.showAsciiTable,
       exp: m.exp
-    }));
-    const speedPool = (window.SPEED_DRILL || [])
-      .filter(s => !INF_EXCLUDED_SPEED_IDS.has(s.id))
-      .map(s => ({
-        kind: 'mcq',
-        id: s.id,
-        multi: false,
-        tag: '📚 개념·객관식',
-        source: '개념 핵심',
-        q: s.q,
-        code: '',
-        choices: s.choices,
-        answers: [s.ans],
-        exp: s.exp
-      }));
-
-    let chosenPool;
-    if (mcqPool.length && speedPool.length) {
-      chosenPool = Math.random() < 0.55 ? mcqPool : speedPool;
-    } else {
-      chosenPool = mcqPool.length ? mcqPool : speedPool;
-    }
-
-    const candidates = chosenPool.length > 1
-      ? chosenPool.filter(item => item.id !== lastInfConceptId)
-      : chosenPool;
-    const chosen = pick(candidates);
-    lastInfConceptId = chosen.id;
-    return chosen;
-  }
-
-  function generateInfiniteQuestion(topic) {
-    if (topic === 'concept') {
-      return generateInfiniteConceptQuestion();
-    }
-    if (topic === 'mix' && Math.random() < 0.35) {
-      return generateInfiniteConceptQuestion();
-    }
-    const topics = ['func', 'recur', 'modrange', 'ptrmath', 'ptrinc', 'callref', 'ptrarr', 'str', 'struct', 'filemem'];
-    const t = topic === 'mix' ? pick(topics) : topic;
-
-    if (t === 'func') {
-      const g = randInt(50, 99), s0 = randInt(1, 3), d1 = randInt(2, 4), d2 = randInt(2, 5);
-      const a = s0 + d1, b = a + d2;
-      return {
-        tag: '8장 static & shadowing',
-        title: 'static 지역 변수 누적과 전역 변수 가림',
-        code: `#include <stdio.h>\nint x = ${g};\nint foo(int n) {\n    static int x = ${s0};\n    x += n;\n    return x;\n}\nint main(void) {\n    int a = foo(${d1});\n    int b = foo(${d2});\n    printf("%d %d %d", a, b, x);\n    return 0;\n}`,
-        answer: `${a} ${b} ${g}`,
-        hint: 'foo 내부의 static x와 main에서 출력하는 전역 x를 구분하세요.',
-        trace: [`1회 호출: x = ${s0} + ${d1} = ${a}`, `2회 호출: x = ${a} + ${d2} = ${b}`, `전역 x = ${g} 불변`]
-      };
-    }
-
-    if (t === 'recur') {
-      const n = randInt(2, 4);
-      const down = [], up = [];
-      for (let i = n; i >= 1; i--) down.push(i);
-      for (let i = 1; i <= n; i++) up.push(i);
-      return {
-        tag: '8장 재귀 호출',
-        title: '재귀 호출 전/후 동시 출력',
-        code: `#include <stdio.h>\nvoid f(int n) {\n    if (n <= 0) return;\n    printf("%d", n);\n    f(n - 1);\n    printf("%d", n);\n}\nint main(void) {\n    f(${n});\n    return 0;\n}`,
-        answer: down.join('') + up.join(''),
-        hint: '호출 전 출력과 복귀 후 출력을 순서대로 따라가세요.',
-        trace: [`내려가며: ${down.join('')}`, `올라오며: ${up.join('')}`]
-      };
-    }
-
-    if (t === 'modrange') {
-      const A = randInt(6, 10), B = randInt(4, 7), C = randInt(1, 5);
-      const x1 = randInt(5, 22), x2 = randInt(5, 22), x3 = randInt(5, 22);
-      const fn = v => (v % A) % B + C;
-      return {
-        tag: '8장 연쇄 나머지(%A%B+C)',
-        title: `연쇄 나머지 함수 (r % ${A} % ${B} + ${C})`,
-        code: `#include <stdio.h>\nint pick(int r) {\n    return r % ${A} % ${B} + ${C};\n}\nint main(void) {\n    printf("%d %d %d", pick(${x1}), pick(${x2}), pick(${x3}));\n    return 0;\n}`,
-        answer: `${fn(x1)} ${fn(x2)} ${fn(x3)}`,
-        hint: `왼쪽부터 계산하세요! 전체 가능 범위는 ${C} ~ ${C + Math.min(A, B) - 1}입니다.`,
-        trace: [`${x1}: ${fn(x1)}`, `${x2}: ${fn(x2)}`, `${x3}: ${fn(x3)}`]
-      };
-    }
-
-    if (t === 'ptrmath') {
-      const b = pick([1000, 2000, 4000]);
-      const k = randInt(1, 3);
-      const tot = 1 + k;
-      return {
-        tag: '9장 포인터 산술',
-        title: 'short*, int*, double* 주소 이동 계산',
-        code: `#include <stdio.h>\nint main(void) {\n    short *ps = (short *)${b};\n    int *pi = (int *)${b};\n    double *pd = (double *)${b};\n    ps++; pi++; pd++;\n    printf("%d %d %d", (int)(long long)(ps + ${k}), (int)(long long)(pi + ${k}), (int)(long long)(pd + ${k}));\n    return 0;\n}`,
-        answer: `${b + tot * 2} ${b + tot * 4} ${b + tot * 8}`,
-        hint: `총 ${tot}칸 × 각 자료형 바이트(2, 4, 8)!`,
-        trace: [`short: ${b + tot * 2}`, `int: ${b + tot * 4}`, `double: ${b + tot * 8}`]
-      };
-    }
-
-    if (t === 'ptrinc') {
-      const a0 = randInt(2, 9), a1 = randInt(10, 19), a2 = randInt(20, 29), a3 = randInt(30, 39);
-      return {
-        tag: '9장 4대 천왕',
-        title: '*p++, (*p)++, *++p, ++*p 연속 실행',
-        code: `#include <stdio.h>\nint main(void) {\n    int a[4] = {${a0}, ${a1}, ${a2}, ${a3}};\n    int *p = a;\n    int v1 = *p++;\n    int v2 = (*p)++;\n    int v3 = *++p;\n    int v4 = ++*p;\n    printf("%d %d %d %d", v1, v2, v3, v4);\n    return 0;\n}`,
-        answer: `${a0} ${a1} ${a2} ${a2 + 1}`,
-        hint: '각 줄마다 p의 위치와 배열 값을 따로 메모하세요.',
-        trace: [`v1=${a0}(p→a[1])`, `v2=${a1}(a[1]=${a1 + 1})`, `v3=${a2}(p→a[2])`, `v4=${a2 + 1}`]
-      };
-    }
-
-    if (t === 'callref') {
-      const a = randInt(2, 8), b = randInt(9, 19), k = randInt(1, 5);
-      return {
-        tag: '9장 Call-by-Ref vs Value',
-        title: '값 복사 매개변수와 포인터 매개변수 혼합',
-        code: `#include <stdio.h>\nvoid mix(int x, int *y) {\n    int t = x;\n    x = *y;\n    *y = t + ${k};\n}\nint main(void) {\n    int a = ${a}, b = ${b};\n    mix(a, &b);\n    printf("%d %d", a, b);\n    return 0;\n}`,
-        answer: `${a} ${a + k}`,
-        hint: 'a와 b 중 주소(&)를 넘긴 쪽만 원본이 바뀝니다.',
-        trace: [`a 불변(${a})`, `b = ${a} + ${k} = ${a + k}`]
-      };
-    }
-
-    if (t === 'ptrarr') {
-      const vals = [randInt(1, 5), randInt(2, 6), randInt(3, 7), randInt(4, 8), randInt(5, 9)];
-      const m = randInt(2, 4);
-      const n1 = vals[1] + vals[3], n4 = vals[2] * m;
-      return {
-        tag: '9장 배열과 p[-1]',
-        title: '중간 포인터 음수·양수 인덱스 수정',
-        code: `#include <stdio.h>\nint main(void) {\n    int a[5] = {${vals.join(', ')}};\n    int *p = a + 2;\n    p[-1] += p[1];\n    p[2] = *p * ${m};\n    printf("%d %d %d", a[1], a[2], a[4]);\n    return 0;\n}`,
-        answer: `${n1} ${vals[2]} ${n4}`,
-        hint: 'p가 a[2]를 가리킴을 기준으로 계산하세요.',
-        trace: [`a[1]=${n1}`, `a[2]=${vals[2]}`, `a[4]=${n4}`]
-      };
-    }
-
-    if (t === 'str') {
-      if (Math.random() < 0.5) {
-        const word = pick(['ABCDEF', 'PROGRAM', 'STUDENT', 'POINTER']);
-        const cut = randInt(2, word.length - 2);
-        return {
-          tag: '10장 문자열 NULL 절단',
-          title: "중간 '\\0' 대입 후 %s, strlen, sizeof",
-          code: `#include <stdio.h>\n#include <string.h>\nint main(void) {\n    char s[] = "${word}";\n    s[${cut}] = '\\0';\n    printf("%s %d %d", s, (int)strlen(s), (int)sizeof(s));\n    return 0;\n}`,
-          answer: `${word.slice(0, cut)} ${cut} ${word.length + 1}`,
-          hint: 'strlen과 sizeof가 각각 어디까지 세는지 구분하세요.',
-          trace: [`%s: ${word.slice(0, cut)}`, `strlen=${cut}, sizeof=${word.length + 1}`]
-        };
-      } else {
-        const c1 = pick(['a', 'b', 'c', 'd']);
-        const dig = randInt(1, 5), dd = randInt(1, 3);
-        return {
-          tag: '10장 문자열 ASCII 변환',
-          title: '소문자→대문자 및 숫자 문자 변환',
-          showAsciiTable: true,
-          code: `#include <stdio.h>\nint main(void) {\n    char s[] = "${c1}${dig}x";\n    s[0] = s[0] - ('a' - 'A');\n    s[1] = s[1] + ${dd};\n    printf("%s", s);\n    return 0;\n}`,
-          answer: `${c1.toUpperCase()}${dig + dd}x`,
-          hint: '아스키코드 표에서 대소문자 차이와 숫자 문자를 확인하세요.',
-          trace: [`'${c1}'→'${c1.toUpperCase()}'`, `'${dig}'+${dd}→'${dig + dd}'`]
-        };
-      }
-    }
-
-    if (t === 'struct') {
-      if (Math.random() < 0.5) {
-        const x = randInt(1, 9), y = randInt(1, 9), k = randInt(2, 7);
-        return {
-          tag: '11장 구조체 값 vs 포인터',
-          title: '구조체 복사 전달과 주소 전달 비교',
-          code: `#include <stdio.h>\nstruct V { int x, y; };\nvoid f1(struct V v) { v.x += ${k}; }\nvoid f2(struct V *p) { p->y += ${k}; }\nint main(void) {\n    struct V a = {${x}, ${y}}, b = a;\n    f1(a); f2(&b);\n    printf("%d %d %d %d", a.x, a.y, b.x, b.y);\n    return 0;\n}`,
-          answer: `${x} ${y} ${x} ${y + k}`,
-          hint: '구조체 기본 전달 방식은 Call-by-Value입니다.',
-          trace: [`a: ${x} ${y}`, `b: ${x} ${y + k}`]
-        };
-      } else {
-        const codeNum = randInt(65, 70);
-        return {
-          tag: '11장 union & enum',
-          title: 'enum 상수를 union에 저장해 출력',
-          showAsciiTable: true,
-          code: `#include <stdio.h>\nenum M { M0, M1 = ${codeNum - 1}, M2 };\nunion U { int i; char c; };\nint main(void) {\n    union U u;\n    u.i = M2;\n    printf("%d %c %d", M0, u.c, (int)sizeof(u));\n    return 0;\n}`,
-          answer: `0 ${String.fromCharCode(codeNum)} 4`,
-          hint: 'M2의 숫자와 아스키코드 표, union의 크기를 확인하세요.',
-          trace: [`M0=0, M2=${codeNum}('${String.fromCharCode(codeNum)}'), sizeof=4`]
-        };
-      }
-    }
-
-    // filemem
-    if (Math.random() < 0.5) {
-      const s = 'ABCDEFGH';
-      const off = randInt(1, 4);
-      return {
-        tag: '12장 fseek(SEEK_END)',
-        title: '파일 끝 기준 음수 오프셋 문자 읽기',
-        code: `#define _CRT_SECURE_NO_WARNINGS\n#include <stdio.h>\nint main(void) {\n    FILE *fp = fopen("_inf_f.txt", "w+");\n    fputs("${s}", fp);\n    fseek(fp, -${off}, SEEK_END);\n    int c = fgetc(fp);\n    fclose(fp);\n    remove("_inf_f.txt");\n    printf("%c", c);\n    return 0;\n}`,
-        answer: s[s.length - off],
-        hint: '파일 길이에서 뒤로 몇 바이트 갔는지 세어보세요.',
-        trace: [`인덱스 ${s.length - off} → '${s[s.length - off]}'`]
-      };
-    }
-    const v0 = randInt(2, 7), add1 = randInt(3, 8), v3 = randInt(10, 20);
-    return {
-      tag: '13장 calloc & 포인터 이동',
-      title: '동적 배열 0 초기화 후 오프셋 갱신',
-      code: `#include <stdio.h>\n#include <stdlib.h>\nint main(void) {\n    int *p = (int *)calloc(4, sizeof(int));\n    int *q = p;\n    *q++ = ${v0};\n    (*q) += ${add1};\n    q[2] = ${v3};\n    printf("%d %d %d %d", p[0], p[1], p[2], p[3]);\n    free(p);\n    return 0;\n}`,
-      answer: `${v0} ${add1} 0 ${v3}`,
-      hint: 'calloc 초기값과 q의 현재 위치를 따라가세요.',
-      trace: [`p[0]=${v0}, p[1]=${add1}, p[2]=0, p[3]=${v3}`]
     };
   }
+
+  function genInfBasicMcq(ch) {
+    const warmupPool = (window.MUSIC_WARMUP || [])
+      .filter(w => ch === 'all' || w.ch === ch)
+      .map(w => ({ id: w.id, ch: w.ch, multi: false, source: `${CHAPTER_META[w.ch]?.label || w.ch} · 워밍업`, q: w.q, choices: w.choices, answers: [w.ans], exp: w.exp }));
+    const speedPool = (window.SPEED_DRILL || [])
+      .filter(s => ch === 'all' || s.cat === ch)
+      .map(s => ({ id: s.id, ch: s.cat, multi: false, source: `${CHAPTER_META[s.cat]?.label || s.cat} · 스피드`, q: s.q, choices: s.choices, answers: [s.ans], exp: s.exp }));
+    const pool = [...warmupPool, ...speedPool];
+    const fallbackPool = pool.length ? pool : [...(window.MUSIC_WARMUP || []), ...(window.SPEED_DRILL || [])].map(x => ({ id: x.id, ch: x.ch || x.cat, multi: false, source: '기초 개념', q: x.q, choices: x.choices, answers: [x.ans], exp: x.exp }));
+    const candidates = fallbackPool.length > 1 ? fallbackPool.filter(x => x.id !== lastInfConceptId) : fallbackPool;
+    const chosen = pick(candidates);
+    lastInfConceptId = chosen.id;
+    return toShuffledInfMcq(chosen, '1단계 · 🎧 기초 개념');
+  }
+
+  function genInfHardMcq(ch) {
+    const base = (window.PROFESSOR_MCQ || []).filter(m => ch === 'all' || m.ch === ch);
+    const pool = base.length ? base : (window.PROFESSOR_MCQ || []);
+    const candidates = pool.length > 1 ? pool.filter(x => x.id !== lastInfConceptId) : pool;
+    const chosen = pick(candidates);
+    lastInfConceptId = chosen.id;
+    return toShuffledInfMcq(chosen, chosen.multi ? '2단계 · ☑️ 모두 고르세요' : '2단계 · ☑️ 5지선다 객관식');
+  }
+
+  const INF_TRACE_BASIC = {
+    ch8: [
+      () => {
+        const b = randInt(2, 4), e = randInt(2, 4), pw = Math.pow(b, e);
+        return { tag: '8장 3단계 · 반복 power', title: 'power(x, y)와 power(x, 0)', code: `#include <stdio.h>\nint power(int x, int y) {\n    int r = 1;\n    for (int i = 0; i < y; i++) r *= x;\n    return r;\n}\nint main(void) {\n    printf("%d %d", power(${b}, ${e}), power(${b}, 0));\n    return 0;\n}`, answer: `${pw} 1`, hint: 'y=0이면 for문이 0회 실행됩니다.', trace: [`${b}^${e}=${pw}`, `${b}^0=1`] };
+      },
+      () => {
+        const n = randInt(2, 8) * 2 + 1, h = Math.trunc(n / 2);
+        return { tag: '8장 3단계 · 반환형 형변환', title: 'int 반환형 vs double 반환형 나눗셈', code: `#include <stdio.h>\nint half(int n) { return n / 2.0; }\ndouble dhalf(int n) { return n / 2; }\nint main(void) {\n    printf("%d %.1f", half(${n}), dhalf(${n}));\n    return 0;\n}`, answer: `${h} ${h}.0`, hint: 'return 식 내부 계산과 함수 반환형 변환 시점을 분리하세요.', trace: [`half(${n})=${h}`, `dhalf(${n})=${h}.0`] };
+      },
+      () => {
+        const s0 = randInt(0, 2);
+        return { tag: '8장 3단계 · static vs auto', title: '일반 지역 변수와 static 지역 변수 비교', code: `#include <stdio.h>\nint f(void) {\n    int a = 0;\n    static int b = ${s0};\n    a++; b++;\n    return a + b;\n}\nint main(void) {\n    int r1 = f();\n    int r2 = f();\n    int r3 = f();\n    printf("%d %d %d", r1, r2, r3);\n    return 0;\n}`, answer: `${s0 + 2} ${s0 + 3} ${s0 + 4}`, hint: '매 호출마다 초기화되는 변수와 유지되는 변수를 구분하세요.', trace: [`r1=${s0 + 2}`, `r2=${s0 + 3}`, `r3=${s0 + 4}`] };
+      }
+    ],
+    ch9: [
+      () => {
+        const x = randInt(2, 9), k1 = randInt(2, 6), k2 = randInt(2, 3);
+        return { tag: '9장 3단계 · 포인터 에일리어싱', title: '두 포인터가 같은 변수를 가리킬 때', code: `#include <stdio.h>\nint main(void) {\n    int x = ${x};\n    int *p = &x, *q = &x;\n    *p += ${k1};\n    *q *= ${k2};\n    printf("%d", x);\n    return 0;\n}`, answer: `${(x + k1) * k2}`, hint: 'p와 q 모두 x의 주소를 저장하고 있습니다.', trace: [`x=${x}+${k1}=${x + k1}`, `x=${x + k1}*${k2}=${(x + k1) * k2}`] };
+      },
+      () => {
+        const a = randInt(1, 9), b = randInt(10, 19), na = randInt(2, 8), nb = randInt(3, 9);
+        return { tag: '9장 3단계 · 포인터 대상 변경', title: 'p = &b; 로 가리키는 변수 바꾸기', code: `#include <stdio.h>\nint main(void) {\n    int a = ${a}, b = ${b};\n    int *p = &a;\n    *p = ${na};\n    p = &b;\n    *p = ${nb};\n    printf("%d %d", a, b);\n    return 0;\n}`, answer: `${na} ${nb}`, hint: '*p = ... 와 p = ... 의 차이를 구분하세요.', trace: [`a=${na}`, `b=${nb}`] };
+      },
+      () => {
+        const n = randInt(12, 39), d = randInt(3, 7);
+        return { tag: '9장 3단계 · 출력 매개변수', title: '몫과 나머지를 포인터로 동시 반환', code: `#include <stdio.h>\nvoid dm(int a, int b, int *q, int *r) {\n    *q = a / b;\n    *r = a % b;\n}\nint main(void) {\n    int q, r;\n    dm(${n}, ${d}, &q, &r);\n    printf("%d %d", q, r);\n    return 0;\n}`, answer: `${Math.trunc(n / d)} ${n % d}`, hint: '정수 나눗셈 몫과 나머지입니다.', trace: [`q=${Math.trunc(n / d)}`, `r=${n % d}`] };
+      }
+    ],
+    ch10: [
+      () => {
+        const w = pick(['abcdef', 'student', 'pointer', 'program']);
+        const off = randInt(1, 3), sub = w.slice(off);
+        return { tag: '10장 3단계 · strcpy 오프셋', title: 'strcpy(t, s + k) 복사 결과와 길이', code: `#define _CRT_SECURE_NO_WARNINGS\n#include <stdio.h>\n#include <string.h>\nint main(void) {\n    char s[20] = "${w}";\n    char t[20];\n    strcpy(t, s + ${off});\n    printf("%s %d", t, (int)strlen(t));\n    return 0;\n}`, answer: `${sub} ${sub.length}`, hint: 's + k부터 끝 NULL까지 복사됩니다.', trace: [`t="${sub}"`, `strlen=${sub.length}`] };
+      },
+      () => {
+        const w = pick(['C lang', 'Hi dev', 'A B C', 'Code 1']);
+        return { tag: '10장 3단계 · NULL 수동 길이', title: 'while (s[i] != 0) 종료 후 i', code: `#include <stdio.h>\nint main(void) {\n    char s[] = "${w}";\n    int i = 0;\n    while (s[i] != 0) i++;\n    printf("%d", i);\n    return 0;\n}`, answer: `${w.length}`, hint: '공백도 문자 1개입니다.', trace: [`문자 수: ${w.length}`] };
+      },
+      () => {
+        const n1 = randInt(10, 45), n2 = randInt(5, 29);
+        return { tag: '10장 3단계 · atoi & sprintf', title: '문자열 정수 변환 후 서식 버퍼 출력', code: `#define _CRT_SECURE_NO_WARNINGS\n#include <stdio.h>\n#include <stdlib.h>\nint main(void) {\n    char buf[20];\n    int n = atoi("${n1}") + ${n2};\n    sprintf(buf, "R=%d", n);\n    printf("%s", buf);\n    return 0;\n}`, answer: `R=${n1 + n2}`, hint: 'atoi로 숫자로 바꾼 뒤 sprintf 문자열을 출력합니다.', trace: [`n=${n1 + n2}`, `buf="R=${n1 + n2}"`] };
+      }
+    ],
+    ch11: [
+      () => {
+        const x = randInt(1, 9), y = randInt(1, 9);
+        return { tag: '11장 3단계 · 지정 초기화자', title: '멤버 순서를 바꾼 struct 초기화', code: `#include <stdio.h>\nstruct P { int x, y, z; };\nint main(void) {\n    struct P a = { .y = ${y}, .x = ${x} };\n    printf("%d %d %d", a.x, a.y, a.z);\n    return 0;\n}`, answer: `${x} ${y} 0`, hint: '생략된 멤버 z의 초기값을 기억하세요.', trace: [`x=${x}, y=${y}, z=0`] };
+      },
+      () => {
+        const x = randInt(3, 12), add = randInt(2, 6), mul = randInt(2, 3);
+        return { tag: '11장 3단계 · (*p).m & p->m', title: '구조체 포인터 멤버 연속 수정', code: `#include <stdio.h>\nstruct B { int n; };\nint main(void) {\n    struct B x = {${x}};\n    struct B *p = &x;\n    (*p).n += ${add};\n    p->n *= ${mul};\n    printf("%d", x.n);\n    return 0;\n}`, answer: `${(x + add) * mul}`, hint: '두 표기 모두 같은 x.n을 가리킵니다.', trace: [`(${x}+${add})*${mul}=${(x + add) * mul}`] };
+      },
+      () => {
+        const m1 = randInt(1, 4), m2 = randInt(10, 18);
+        return { tag: '11장 3단계 · enum 수식 계산', title: '지정값 이후 자동 +1 증가', code: `#include <stdio.h>\nenum D { D1 = ${m1}, D2, D3 = ${m2}, D4, D5 };\nint main(void) {\n    printf("%d", D2 + D5);\n    return 0;\n}`, answer: `${(m1 + 1) + (m2 + 2)}`, hint: '각 열거 상수의 숫자를 하나씩 적으세요.', trace: [`D2=${m1 + 1}`, `D5=${m2 + 2}`] };
+      }
+    ],
+    ch12: [
+      () => {
+        const s = 'ABCDEFGH', off = randInt(1, 4);
+        return { tag: '12장 3단계 · fseek(SEEK_END)', title: '파일 끝 기준 음수 오프셋 읽기', code: `#define _CRT_SECURE_NO_WARNINGS\n#include <stdio.h>\nint main(void) {\n    FILE *fp = fopen("_inf12a.txt", "w+");\n    fputs("${s}", fp);\n    fseek(fp, -${off}, SEEK_END);\n    int c = fgetc(fp);\n    fclose(fp);\n    remove("_inf12a.txt");\n    printf("%c", c);\n    return 0;\n}`, answer: s[s.length - off], hint: '파일 길이에서 뒤로 몇 칸 이동했는지 세어보세요.', trace: [`인덱스 ${s.length - off} → '${s[s.length - off]}'`] };
+      },
+      () => {
+        const s = '01234567', p1 = randInt(0, 2), step = randInt(1, 3);
+        const p2 = p1 + 1 + step;
+        return { tag: '12장 3단계 · SEEK_CUR 상대 이동', title: 'fgetc 후 SEEK_CUR 이동 위치 추적', code: `#define _CRT_SECURE_NO_WARNINGS\n#include <stdio.h>\nint main(void) {\n    FILE *fp = fopen("_inf12b.txt", "w+");\n    fputs("${s}", fp);\n    fseek(fp, ${p1}, SEEK_SET);\n    int a = fgetc(fp);\n    fseek(fp, ${step}, SEEK_CUR);\n    int b = fgetc(fp);\n    fclose(fp);\n    remove("_inf12b.txt");\n    printf("%c%c", a, b);\n    return 0;\n}`, answer: `${s[p1]}${s[p2]}`, hint: 'fgetc 호출 직후 현재 위치가 자동으로 +1 이동합니다.', trace: [`a='${s[p1]}'(pos=${p1 + 1})`, `+${step} → pos=${p2}`, `b='${s[p2]}'`] };
+      },
+      () => {
+        const a = pick(['AB', 'HI', 'GO']), b = pick(['CD', 'XY', 'UP']);
+        return { tag: '12장 3단계 · "a" 이어쓰기', title: '"w" 후 "a" 모드로 파일 이어쓰기', code: `#define _CRT_SECURE_NO_WARNINGS\n#include <stdio.h>\nint main(void) {\n    FILE *fp = fopen("_inf12c.txt", "w");\n    fputs("${a}", fp); fclose(fp);\n    fp = fopen("_inf12c.txt", "a");\n    fputs("${b}", fp); fclose(fp);\n    fp = fopen("_inf12c.txt", "r");\n    char s[20] = {0};\n    fgets(s, 20, fp); fclose(fp);\n    remove("_inf12c.txt");\n    printf("%s", s);\n    return 0;\n}`, answer: `${a}${b}`, hint: '"a" 모드는 기존 내용 뒤에 추가합니다.', trace: [`"${a}" + "${b}" = "${a}${b}"`] };
+      }
+    ],
+    ch13: [
+      () => {
+        const k = randInt(3, 9);
+        return { tag: '13장 3단계 · malloc 동적 배열', title: '*(p + i) 동적 배열 채우기', code: `#include <stdio.h>\n#include <stdlib.h>\nint main(void) {\n    int *p = (int *)malloc(3 * sizeof(int));\n    for (int i = 0; i < 3; i++) *(p + i) = (i + 1) * ${k};\n    printf("%d %d", p[1], *(p + 2));\n    free(p);\n    return 0;\n}`, answer: `${2 * k} ${3 * k}`, hint: 'p[i]와 *(p + i)는 같은 표현입니다.', trace: [`p[1]=${2 * k}`, `p[2]=${3 * k}`] };
+      },
+      () => {
+        const v0 = randInt(2, 9), v1 = randInt(3, 12);
+        return { tag: '13장 3단계 · realloc 값 유지', title: 'realloc 확장 후 기존 원소 유지 확인', code: `#include <stdio.h>\n#include <stdlib.h>\nint main(void) {\n    int *p = (int *)malloc(2 * sizeof(int));\n    p[0] = ${v0}; p[1] = ${v1};\n    p = (int *)realloc(p, 4 * sizeof(int));\n    p[2] = p[0] + p[1];\n    printf("%d %d %d", p[0], p[1], p[2]);\n    free(p);\n    return 0;\n}`, answer: `${v0} ${v1} ${v0 + v1}`, hint: 'realloc은 앞쪽 기존 값을 보존합니다.', trace: [`p[0]=${v0}, p[1]=${v1}, p[2]=${v0 + v1}`] };
+      },
+      () => {
+        const p0 = randInt(40, 120), p1 = randInt(50, 130);
+        return { tag: '13장 3단계 · 동적 구조체 배열', title: '동적 Book 구조체 배열 멤버 합', code: `#include <stdio.h>\n#include <stdlib.h>\nstruct Book { int id; int page; };\nint main(void) {\n    struct Book *p = (struct Book *)malloc(2 * sizeof(struct Book));\n    p[0].page = ${p0};\n    (*(p + 1)).page = ${p1};\n    printf("%d", p->page + (p + 1)->page);\n    free(p);\n    return 0;\n}`, answer: `${p0 + p1}`, hint: 'p->page == p[0].page, (p+1)->page == p[1].page', trace: [`${p0}+${p1}=${p0 + p1}`] };
+      }
+    ]
+  };
+
+  const INF_TRACE_KILLER = {
+    ch8: [
+      () => {
+        const g = randInt(50, 99), s0 = randInt(1, 3), d1 = randInt(2, 4), d2 = randInt(2, 5);
+        const a = s0 + d1, b = a + d2;
+        return { tag: '8장 4단계 · static & shadowing', title: 'static 지역 변수 누적과 전역 변수 가림', code: `#include <stdio.h>\nint x = ${g};\nint foo(int n) {\n    static int x = ${s0};\n    x += n;\n    return x;\n}\nint main(void) {\n    int a = foo(${d1});\n    int b = foo(${d2});\n    printf("%d %d %d", a, b, x);\n    return 0;\n}`, answer: `${a} ${b} ${g}`, hint: 'foo 안의 x와 main의 x가 같은 변수인지 확인하세요.', trace: [`1회: x=${a}`, `2회: x=${b}`, `전역 x=${g}`] };
+      },
+      () => {
+        const n = randInt(2, 4), down = [], up = [];
+        for (let i = n; i >= 1; i--) down.push(i);
+        for (let i = 1; i <= n; i++) up.push(i);
+        return { tag: '8장 4단계 · 재귀 전/후 출력', title: '재귀 호출 내려가기·올라오기 동시 출력', code: `#include <stdio.h>\nvoid f(int n) {\n    if (n <= 0) return;\n    printf("%d", n);\n    f(n - 1);\n    printf("%d", n);\n}\nint main(void) {\n    f(${n});\n    return 0;\n}`, answer: down.join('') + up.join(''), hint: '호출 전 printf와 호출 후 printf 순서를 따로 적으세요.', trace: [`내려감: ${down.join('')}`, `올라옴: ${up.join('')}`] };
+      },
+      () => {
+        const n = randInt(3, 5);
+        let sum = 0; for (let i = 2; i <= n; i++) sum += i;
+        const ans = sum + n;
+        return { tag: '8장 4단계 · 재귀 + static', title: '재귀 함수 안 static 카운터 누적 반환', code: `#include <stdio.h>\nint f(int n) {\n    static int cnt = 0;\n    cnt++;\n    if (n <= 1) return cnt;\n    return n + f(n - 1);\n}\nint main(void) {\n    int r = f(${n});\n    printf("%d", r);\n    return 0;\n}`, answer: `${ans}`, hint: '기저 조건 도달 시 cnt가 몇까지 올라갔는지 세어보세요.', trace: [`호출 횟수 cnt=${n}`, `합: ${sum} + ${n} = ${ans}`] };
+      },
+      () => {
+        const A = randInt(6, 10), B = randInt(4, 7), C = randInt(1, 5);
+        const x1 = randInt(5, 22), x2 = randInt(5, 22), x3 = randInt(5, 22);
+        const fn = v => (v % A) % B + C;
+        return { tag: '8장 4단계 · 연쇄 나머지', title: `연쇄 나머지 함수 (r % ${A} % ${B} + ${C})`, code: `#include <stdio.h>\nint pick(int r) {\n    return r % ${A} % ${B} + ${C};\n}\nint main(void) {\n    printf("%d %d %d", pick(${x1}), pick(${x2}), pick(${x3}));\n    return 0;\n}`, answer: `${fn(x1)} ${fn(x2)} ${fn(x3)}`, hint: `가능 범위는 ${C} ~ ${C + Math.min(A, B) - 1}입니다.`, trace: [`${x1}:${fn(x1)}, ${x2}:${fn(x2)}, ${x3}:${fn(x3)}`] };
+      }
+    ],
+    ch9: [
+      () => {
+        const b = pick([1000, 2000, 4000]), k = randInt(1, 3), tot = 1 + k;
+        return { tag: '9장 4단계 · 포인터 산술', title: 'short*, int*, double* 주소 이동 계산', code: `#include <stdio.h>\nint main(void) {\n    short *ps = (short *)${b};\n    int *pi = (int *)${b};\n    double *pd = (double *)${b};\n    ps++; pi++; pd++;\n    printf("%d %d %d", (int)(long long)(ps + ${k}), (int)(long long)(pi + ${k}), (int)(long long)(pd + ${k}));\n    return 0;\n}`, answer: `${b + tot * 2} ${b + tot * 4} ${b + tot * 8}`, hint: `총 ${tot}칸 × 자료형 바이트(2, 4, 8)!`, trace: [`${b + tot * 2} ${b + tot * 4} ${b + tot * 8}`] };
+      },
+      () => {
+        const a0 = randInt(2, 9), a1 = randInt(10, 19), a2 = randInt(20, 29), a3 = randInt(30, 39);
+        return { tag: '9장 4단계 · 4대 천왕', title: '*p++, (*p)++, *++p, ++*p 연속 실행', code: `#include <stdio.h>\nint main(void) {\n    int a[4] = {${a0}, ${a1}, ${a2}, ${a3}};\n    int *p = a;\n    int v1 = *p++;\n    int v2 = (*p)++;\n    int v3 = *++p;\n    int v4 = ++*p;\n    printf("%d %d %d %d", v1, v2, v3, v4);\n    return 0;\n}`, answer: `${a0} ${a1} ${a2} ${a2 + 1}`, hint: '각 줄마다 p의 위치와 배열 값을 따로 메모하세요.', trace: [`v1=${a0}, v2=${a1}, v3=${a2}, v4=${a2 + 1}`] };
+      },
+      () => {
+        const a = randInt(2, 8), b = randInt(9, 19), k = randInt(1, 5);
+        return { tag: '9장 4단계 · 반쪽 swap', title: 'Call-by-Value + Call-by-Reference 혼합', code: `#include <stdio.h>\nvoid mix(int x, int *y) {\n    int t = x;\n    x = *y;\n    *y = t + ${k};\n}\nint main(void) {\n    int a = ${a}, b = ${b};\n    mix(a, &b);\n    printf("%d %d", a, b);\n    return 0;\n}`, answer: `${a} ${a + k}`, hint: '주소를 넘긴 변수만 원본이 바뀝니다.', trace: [`a=${a}`, `b=${a + k}`] };
+      },
+      () => {
+        const vals = [randInt(1, 5), randInt(2, 6), randInt(3, 7), randInt(4, 8), randInt(5, 9)], m = randInt(2, 4);
+        return { tag: '9장 4단계 · 음수 인덱스 p[-1]', title: '중간 포인터 음수·양수 인덱스 수정', code: `#include <stdio.h>\nint main(void) {\n    int a[5] = {${vals.join(', ')}};\n    int *p = a + 2;\n    p[-1] += p[1];\n    p[2] = *p * ${m};\n    printf("%d %d %d", a[1], a[2], a[4]);\n    return 0;\n}`, answer: `${vals[1] + vals[3]} ${vals[2]} ${vals[2] * m}`, hint: 'p가 a[2]를 가리킴을 기준으로 계산하세요.', trace: [`a[1]=${vals[1] + vals[3]}, a[2]=${vals[2]}, a[4]=${vals[2] * m}`] };
+      },
+      () => {
+        const s = randInt(1, 5) * 10, arr = [s, s + 5, s + 10, s + 15];
+        return { tag: '9장 4단계 · 마지막 콤마', title: 'printf("%d,", *p++) 마지막 콤마 포함 출력', code: `#include <stdio.h>\nint main(void) {\n    int a[4] = {${arr.join(', ')}};\n    int *p = a;\n    for (int i = 0; i < 4; i++) printf("%d,", *p++);\n    return 0;\n}`, answer: `${arr.join(',')},`, hint: '큰따옴표 안의 문자는 매 반복마다 그대로 출력됩니다.', trace: [`출력: ${arr.join(',')},`] };
+      }
+    ],
+    ch10: [
+      () => {
+        const word = pick(['ABCDEF', 'PROGRAM', 'STUDENT', 'POINTER']), cut = randInt(2, word.length - 2);
+        return { tag: '10장 4단계 · 중간 NULL 절단', title: "s[k] = '\\0' 후 %s, strlen, sizeof", code: `#include <stdio.h>\n#include <string.h>\nint main(void) {\n    char s[] = "${word}";\n    s[${cut}] = '\\0';\n    printf("%s %d %d", s, (int)strlen(s), (int)sizeof(s));\n    return 0;\n}`, answer: `${word.slice(0, cut)} ${cut} ${word.length + 1}`, hint: 'strlen과 sizeof의 기준을 구분하세요.', trace: [`%s=${word.slice(0, cut)}, strlen=${cut}, sizeof=${word.length + 1}`] };
+      },
+      () => {
+        const c1 = pick(['a', 'b', 'c', 'd']), dig = randInt(1, 5), dd = randInt(1, 3);
+        return { tag: '10장 4단계 · ASCII 변환', title: '소문자→대문자 및 숫자 문자 변환', showAsciiTable: true, code: `#include <stdio.h>\nint main(void) {\n    char s[] = "${c1}${dig}x";\n    s[0] = s[0] - ('a' - 'A');\n    s[1] = s[1] + ${dd};\n    printf("%s", s);\n    return 0;\n}`, answer: `${c1.toUpperCase()}${dig + dd}x`, hint: '아스키코드 표에서 대소문자 차이와 숫자 문자를 확인하세요.', trace: [`'${c1}'→'${c1.toUpperCase()}', '${dig}'+${dd}→'${dig + dd}'`] };
+      },
+      () => {
+        const w1 = pick(['HI', 'OK', 'AB']), w2 = pick(['CD', 'XY', 'MN']), w3 = pick(['EF', 'ZZ', 'RS']);
+        return { tag: '10장 4단계 · puts 줄바꿈', title: 'puts() 와 printf() 줄바꿈 혼용 추적', code: `#include <stdio.h>\nint main(void) {\n    puts("${w1}");\n    printf("${w2}");\n    puts("${w3}");\n    return 0;\n}`, answer: `${w1}\n${w2}${w3}`, hint: 'puts는 자동 줄바꿈, printf는 줄바꿈 없음!', trace: [`1행:${w1}`, `2행:${w2}${w3}`] };
+      },
+      () => {
+        const rows = pick([2, 3, 4]), cols = pick([8, 10, 12]), w = pick(['cat', 'code', 'hello', 'exam']);
+        return { tag: '10장 4단계 · 2D 문자열 크기', title: `char m[${rows}][${cols}] sizeof & strlen`, code: `#include <stdio.h>\n#include <string.h>\nint main(void) {\n    char m[${rows}][${cols}] = {"a", "${w}"};\n    printf("%d %d %d", (int)sizeof(m), (int)sizeof(m[0]), (int)strlen(m[1]));\n    return 0;\n}`, answer: `${rows * cols} ${cols} ${w.length}`, hint: '전체 크기, 1행 크기, 문자열 길이를 각각 계산하세요.', trace: [`${rows * cols} ${cols} ${w.length}`] };
+      }
+    ],
+    ch11: [
+      () => {
+        const x = randInt(1, 9), y = randInt(1, 9), k = randInt(2, 7);
+        return { tag: '11장 4단계 · 구조체 값 vs 포인터', title: '복사 전달과 주소 전달 혼합', code: `#include <stdio.h>\nstruct V { int x, y; };\nvoid f1(struct V v) { v.x += ${k}; }\nvoid f2(struct V *p) { p->y += ${k}; }\nint main(void) {\n    struct V a = {${x}, ${y}}, b = a;\n    f1(a); f2(&b);\n    printf("%d %d %d %d", a.x, a.y, b.x, b.y);\n    return 0;\n}`, answer: `${x} ${y} ${x} ${y + k}`, hint: '구조체 기본 전달 방식은 Call-by-Value입니다.', trace: [`a:${x} ${y}`, `b:${x} ${y + k}`] };
+      },
+      () => {
+        const codeNum = randInt(65, 70);
+        return { tag: '11장 4단계 · union & enum', title: 'enum 상수를 union에 저장해 출력', showAsciiTable: true, code: `#include <stdio.h>\nenum M { M0, M1 = ${codeNum - 1}, M2 };\nunion U { int i; char c; };\nint main(void) {\n    union U u;\n    u.i = M2;\n    printf("%d %c %d", M0, u.c, (int)sizeof(u));\n    return 0;\n}`, answer: `0 ${String.fromCharCode(codeNum)} 4`, hint: 'M2의 숫자와 아스키코드 표, union 크기를 확인하세요.', trace: [`M0=0, M2=${codeNum}('${String.fromCharCode(codeNum)}'), sizeof=4`] };
+      },
+      () => {
+        const n1 = pick(['Kim', 'Lee', 'Han']), n2 = pick(['Seo', 'Cho', 'Min']);
+        return { tag: '11장 4단계 · 구조체 복사 + strcpy', title: '구조체 대입 b=a 이후 b.name 변경', code: `#define _CRT_SECURE_NO_WARNINGS\n#include <stdio.h>\n#include <string.h>\ntypedef struct { int no; char name[10]; } ST;\nint main(void) {\n    ST a = {1, "${n1}"}, b;\n    b = a;\n    strcpy(b.name, "${n2}");\n    printf("%s %s", a.name, b.name);\n    return 0;\n}`, answer: `${n1} ${n2}`, hint: '구조체 대입은 배열 멤버도 독립적으로 통째 복사합니다.', trace: [`a.name="${n1}"`, `b.name="${n2}"`] };
+      }
+    ],
+    ch12: [
+      () => {
+        const base = 'HELLO WORLD', rep = pick(['CEXAM', 'FINAL', 'MAGIC']);
+        return { tag: '12장 4단계 · fseek 덮어쓰기', title: 'SEEK_SET 중간 덮어쓰기와 ftell 길이', code: `#define _CRT_SECURE_NO_WARNINGS\n#include <stdio.h>\nint main(void) {\n    FILE *fp = fopen("_inf12k.txt", "w+");\n    fputs("${base}", fp);\n    fseek(fp, 6, SEEK_SET);\n    fputs("${rep}", fp);\n    fseek(fp, 0, SEEK_END);\n    long sz = ftell(fp);\n    rewind(fp);\n    char buf[30] = {0};\n    fgets(buf, 30, fp);\n    fclose(fp);\n    remove("_inf12k.txt");\n    printf("%s %ld", buf, sz);\n    return 0;\n}`, answer: `${base.slice(0, 6) + rep} ${base.length}`, hint: '6번 위치부터 5글자가 덮어씌워집니다.', trace: [`"${base.slice(0, 6) + rep}"`, `sz=${base.length}`] };
+      },
+      () => {
+        const s = 'ABCDEFG', p = randInt(1, 3), rep = pick(['X', 'Z', 'Q']);
+        const out = s.slice(0, p) + rep + s.slice(p + 1);
+        return { tag: '12장 4단계 · fseek + fputc', title: '파일 중간 1바이트 덮어쓰기', code: `#define _CRT_SECURE_NO_WARNINGS\n#include <stdio.h>\nint main(void) {\n    FILE *fp = fopen("_inf12k2.txt", "w+");\n    fputs("${s}", fp);\n    fseek(fp, ${p}, SEEK_SET);\n    fputc('${rep}', fp);\n    rewind(fp);\n    char buf[20] = {0};\n    fgets(buf, 20, fp);\n    fclose(fp);\n    remove("_inf12k2.txt");\n    printf("%s", buf);\n    return 0;\n}`, answer: out, hint: '0부터 시작해 몇 번째 글자가 바뀌는지 확인하세요.', trace: [`인덱스 ${p} → '${rep}'`, `결과: ${out}`] };
+      }
+    ],
+    ch13: [
+      () => {
+        const v0 = randInt(2, 7), add1 = randInt(3, 8), v3 = randInt(10, 20);
+        return { tag: '13장 4단계 · calloc + 포인터', title: 'calloc 초기화 후 포인터 오프셋 갱신', code: `#include <stdio.h>\n#include <stdlib.h>\nint main(void) {\n    int *p = (int *)calloc(4, sizeof(int));\n    int *q = p;\n    *q++ = ${v0};\n    (*q) += ${add1};\n    q[2] = ${v3};\n    printf("%d %d %d %d", p[0], p[1], p[2], p[3]);\n    free(p);\n    return 0;\n}`, answer: `${v0} ${add1} 0 ${v3}`, hint: 'calloc 초기값(0)과 q의 현재 위치를 계속 따라가세요.', trace: [`p={${v0}, ${add1}, 0, ${v3}}`] };
+      },
+      () => {
+        const pair = pick([
+          { bodyA: 'char c1; int x; char c2;', szA: 12, bodyB: 'int x; char c1; char c2;', szB: 8 },
+          { bodyA: 'char title[100]; double rating;', szA: 112, bodyB: 'char c; double d;', szB: 16 },
+          { bodyA: 'char c; double d; int i;', szA: 24, bodyB: 'double d; int i; char c;', szB: 16 }
+        ]);
+        return { tag: '13장 4단계 · 구조체 패딩', title: '멤버 배치 순서에 따른 sizeof 차이', code: `#include <stdio.h>\nstruct A { ${pair.bodyA} };\nstruct B { ${pair.bodyB} };\nint main(void) {\n    printf("%d %d", (int)sizeof(struct A), (int)sizeof(struct B));\n    return 0;\n}`, answer: `${pair.szA} ${pair.szB}`, hint: '가장 큰 멤버 크기 배수 정렬(패딩)을 계산하세요.', trace: [`sizeof(A)=${pair.szA}`, `sizeof(B)=${pair.szB}`] };
+      }
+    ]
+  };
+
+  function generateInfiniteQuestion(ch = infChapter, stage = infStage) {
+    const targetCh = ch === 'all' ? pick(CHAPTER_KEYS) : ch;
+    let targetStage = stage;
+    if (stage === 's5') {
+      const r = Math.random();
+      if (r < 0.20) targetStage = 's1';
+      else if (r < 0.45) targetStage = 's2';
+      else if (r < 0.70) targetStage = 's3';
+      else targetStage = 's4';
+    }
+    if (targetStage === 's1') return genInfBasicMcq(ch);
+    if (targetStage === 's2') return genInfHardMcq(ch);
+    if (targetStage === 's3') return pick(INF_TRACE_BASIC[targetCh])();
+    return pick(INF_TRACE_KILLER[targetCh])();
+  }
+  window.__testInfinite = (ch, stage) => generateInfiniteQuestion(ch, stage);
 
   function renderInfinite() {
     document.getElementById('inf-streak').textContent = state.infStreak;
     document.getElementById('inf-total').textContent = state.infTotal;
-    currentInfQ = generateInfiniteQuestion(infTopic);
+    currentInfQ = generateInfiniteQuestion(infChapter, infStage);
     infSubmitted = false;
     submitInfMcqFn = null;
     const q = currentInfQ;
@@ -1310,11 +1361,20 @@
     submitInfMcqFn();
   });
 
-  document.querySelectorAll('#infinite-topic-chips .chip').forEach(c => {
+  document.querySelectorAll('#infinite-chapter-chips .chip').forEach(c => {
     c.addEventListener('click', () => {
-      document.querySelectorAll('#infinite-topic-chips .chip').forEach(x => x.classList.remove('active'));
+      document.querySelectorAll('#infinite-chapter-chips .chip').forEach(x => x.classList.remove('active'));
       c.classList.add('active');
-      infTopic = c.dataset.topic;
+      infChapter = c.dataset.infCh;
+      renderInfinite();
+    });
+  });
+
+  document.querySelectorAll('#infinite-stage-chips .chip').forEach(c => {
+    c.addEventListener('click', () => {
+      document.querySelectorAll('#infinite-stage-chips .chip').forEach(x => x.classList.remove('active'));
+      c.classList.add('active');
+      infStage = c.dataset.infStage;
       renderInfinite();
     });
   });
@@ -1434,7 +1494,8 @@
       ch9: '9장 포인터',
       ch10: '10장 문자열',
       ch11: '11장 구조체·공용체',
-      ch1213: '12~13장 파일·동적'
+      ch12: '12장 파일 입출력',
+      ch13: '13장 동적 메모리'
     };
     return map[cat] || cat.toUpperCase();
   }
@@ -1796,6 +1857,19 @@
           <p>포인터가 막힐 때마다 일상 비유 + 실제 C 코드 + 실행 결과로 눈으로 1분씩 읽고 오세요.</p>
           <button class="btn btn-secondary btn-sm" id="d1-go-guide">📖 9장 포인터 개념서</button>
         </div>
+        <div class="d1-step-card">
+          <h4>데일리 · 📅 장별 1~5단계 마스터 (8~13장)</h4>
+          <p>매일 그날 배운 장만 골라 개념서·워밍업·객관식·출력·무한 1~5단계를 한 번에 반복해 100점을 완성하세요.</p>
+          <button class="btn btn-primary btn-sm" id="d1-go-chapter">📅 장별 데일리 탭 열기</button>
+          <div class="chapter-quick-btns">
+            <button class="chapter-mini-btn" data-jump-ch="ch8">8장</button>
+            <button class="chapter-mini-btn" data-jump-ch="ch9">9장</button>
+            <button class="chapter-mini-btn" data-jump-ch="ch10">10장</button>
+            <button class="chapter-mini-btn" data-jump-ch="ch11">11장</button>
+            <button class="chapter-mini-btn" data-jump-ch="ch12">12장</button>
+            <button class="chapter-mini-btn" data-jump-ch="ch13">13장</button>
+          </div>
+        </div>
       </div>
 
       <div class="d1-rules-card">
@@ -1833,7 +1907,314 @@
       const c = document.querySelector('#guide-filters .chip[data-ch="ch9"]');
       if (c) c.click();
     });
+    document.getElementById('d1-go-chapter').addEventListener('click', () => {
+      jumpToTab('chapter');
+      renderChapterDaily(activeDailyCh);
+    });
+    stage.querySelectorAll('.chapter-mini-btn[data-jump-ch]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const ch = btn.dataset.jumpCh;
+        jumpToTab('chapter');
+        renderChapterDaily(ch);
+      });
+    });
   }
+
+  // ==================== TAB: 📅 장별 데일리 학습 (8~13장 개별 탭 + 1~5단계) ====================
+  let activeDailyCh = 'ch8';
+  let chMcqFilter = 'all';
+  let chMcqQueue = [];
+  let chMcqPos = 0;
+  let chMcqSubmitted = false;
+  let chMcqOpen = false;
+  let submitChMcqFn = null;
+
+  function openInfinitePreset(ch, stage) {
+    infChapter = ch;
+    infStage = stage;
+    document.querySelectorAll('#infinite-chapter-chips .chip').forEach(x => {
+      x.classList.toggle('active', x.dataset.infCh === ch);
+    });
+    document.querySelectorAll('#infinite-stage-chips .chip').forEach(x => {
+      x.classList.toggle('active', x.dataset.infStage === stage);
+    });
+    jumpToTab('infinite');
+    renderInfinite();
+  }
+
+  function renderChapterInlineMcq() {
+    submitChMcqFn = null;
+    const box = document.getElementById('chapter-inline-mcq');
+    if (!box) return;
+    if (!chMcqOpen) { box.innerHTML = ''; return; }
+
+    const allChMcq = (window.PROFESSOR_MCQ || []).filter(m => m.ch === activeDailyCh);
+    const solvedSet = new Set(state.profMcqSolved || []);
+    const wrongSet = new Set(state.profMcqWrongIds || []);
+    const wrongCount = allChMcq.filter(m => wrongSet.has(m.id)).length;
+    const doneInSet = chMcqQueue.filter(m => solvedSet.has(m.id)).length;
+    const pct = chMcqQueue.length ? Math.round((doneInSet / chMcqQueue.length) * 100) : 0;
+
+    const head = `
+      <div class="filter-wrap" style="margin:12px 0 8px;">
+        <div class="filter-chips" id="ch-mcq-chips">
+          <button class="chip ${chMcqFilter === 'all' ? 'active' : ''}" data-chmcqf="all">☑️ 전체 (${allChMcq.length})</button>
+          <button class="chip ${chMcqFilter === 'wrong' ? 'active' : ''}" data-chmcqf="wrong">🚨 오답만 (${wrongCount})</button>
+        </div>
+        <button class="btn btn-ghost btn-sm" id="btn-ch-mcq-close">✕ 접기</button>
+      </div>
+      <div class="progress-meta"><span>진행률: ${doneInSet} / ${chMcqQueue.length} 완료</span><span class="progress-pct">${pct}%</span></div>
+      <div class="progress-track"><div class="progress-fill" style="width:${pct}%"></div></div>
+    `;
+
+    const bindHead = () => {
+      box.querySelectorAll('#ch-mcq-chips .chip').forEach(c => {
+        c.addEventListener('click', () => {
+          chMcqFilter = c.dataset.chmcqf;
+          chMcqQueue = chMcqFilter === 'wrong' ? allChMcq.filter(m => (state.profMcqWrongIds || []).includes(m.id)) : [...allChMcq];
+          chMcqPos = 0;
+          chMcqSubmitted = false;
+          renderChapterInlineMcq();
+        });
+      });
+      const closeBtn = document.getElementById('btn-ch-mcq-close');
+      if (closeBtn) closeBtn.addEventListener('click', () => { chMcqOpen = false; renderChapterInlineMcq(); });
+    };
+
+    if (chMcqQueue.length === 0) {
+      box.innerHTML = head + `<div class="card empty-state" style="text-align:center;"><h3>🎉 이 장의 틀린 객관식이 0개입니다!</h3></div>`;
+      bindHead();
+      return;
+    }
+
+    if (chMcqPos >= chMcqQueue.length) {
+      const remWrong = chMcqQueue.filter(m => (state.profMcqWrongIds || []).includes(m.id));
+      box.innerHTML = head + `
+        <div class="card empty-state" style="text-align:center;">
+          <h3>🏁 ${escapeHtml(CHAPTER_META[activeDailyCh].label)} 객관식 완료!</h3>
+          <p>정복: <strong>${doneInSet} / ${chMcqQueue.length}</strong> · 남은 오답: <strong>${remWrong.length}개</strong></p>
+          <div style="display:flex; gap:8px; justify-content:center; flex-wrap:wrap; margin-top:12px;">
+            ${remWrong.length > 0 ? `<button class="btn btn-danger btn-sm" id="btn-ch-mcq-rw">🚨 오답만 다시 풀기 (${remWrong.length})</button>` : ''}
+            <button class="btn btn-primary btn-sm" id="btn-ch-mcq-re">🔄 처음부터 다시</button>
+          </div>
+        </div>
+      `;
+      bindHead();
+      const rw = document.getElementById('btn-ch-mcq-rw');
+      if (rw) rw.addEventListener('click', () => { chMcqFilter = 'wrong'; chMcqQueue = remWrong; chMcqPos = 0; chMcqSubmitted = false; renderChapterInlineMcq(); });
+      document.getElementById('btn-ch-mcq-re').addEventListener('click', () => { chMcqPos = 0; chMcqSubmitted = false; renderChapterInlineMcq(); });
+      return;
+    }
+
+    const m = chMcqQueue[chMcqPos];
+    const badge = wrongSet.has(m.id) ? '<span class="tag tag-retry">❌ 오답</span>' : (solvedSet.has(m.id) ? '<span class="tag tag-solved">✅ 맞힘</span>' : '<span class="tag tag-source">⬜ 미풀이</span>');
+    box.innerHTML = head + `
+      <div class="mock-q-card">
+        <div class="q-header">
+          <div class="tag-group">
+            <span class="tag">${chMcqPos + 1} / ${chMcqQueue.length}</span>
+            <span class="tag ${m.multi ? 'tag-hot' : 'tag-source'}">${m.multi ? '복수정답 · 모두 고르세요' : '5지선다 객관식'}</span>
+            ${badge}
+          </div>
+          <span class="ans-box-preview">ANS: <span id="ch-mcq-prev">_</span></span>
+        </div>
+        <p class="q-prompt" style="margin-top:6px;">${escapeHtml(m.q)}</p>
+        ${m.code ? renderCodeWindow(m.code, `${m.id}.c`) : ''}
+        ${m.showAsciiTable ? renderAsciiTableBox() : ''}
+        <div class="choice-grid" style="grid-template-columns: 1fr;">
+          ${m.choices.map((ch, ci) => `
+            <label class="multi-choice-item">
+              <input type="${m.multi ? 'checkbox' : 'radio'}" name="ch-mcq-cur" value="${ci}" />
+              <span>${ci + 1}. ${escapeHtml(ch)}</span>
+            </label>
+          `).join('')}
+        </div>
+        <div class="answer-actions" style="margin-top:14px;">
+          <div style="display:flex; gap:8px;">
+            <button class="btn btn-ghost btn-sm" id="btn-ch-mcq-prev" ${chMcqPos === 0 ? 'disabled' : ''}>← 이전 (←)</button>
+            <button class="btn btn-ghost btn-sm" id="btn-ch-mcq-skip">건너뛰기 (→)</button>
+          </div>
+          <button class="btn btn-primary" id="btn-ch-mcq-submit">정답 확인하기 (Enter)</button>
+        </div>
+        <div id="ch-mcq-fb"></div>
+      </div>
+    `;
+    bindHead();
+
+    const inputs = box.querySelectorAll('input[name="ch-mcq-cur"]');
+    const prevEl = document.getElementById('ch-mcq-prev');
+    inputs.forEach(inp => inp.addEventListener('change', () => {
+      const picked = [...inputs].filter(x => x.checked).map(x => Number(x.value) + 1);
+      prevEl.textContent = picked.length ? picked.join(', ') : '_';
+    }));
+    document.getElementById('btn-ch-mcq-prev').addEventListener('click', () => { if (chMcqPos > 0) { chMcqPos--; chMcqSubmitted = false; renderChapterInlineMcq(); } });
+    document.getElementById('btn-ch-mcq-skip').addEventListener('click', () => { if (chMcqPos < chMcqQueue.length) { chMcqPos++; chMcqSubmitted = false; renderChapterInlineMcq(); } });
+
+    const doSubmit = () => {
+      if (chMcqSubmitted) { chMcqPos++; chMcqSubmitted = false; renderChapterInlineMcq(); return; }
+      const picked = [...inputs].filter(x => x.checked).map(x => Number(x.value)).sort((a, b) => a - b);
+      const fb = document.getElementById('ch-mcq-fb');
+      if (!picked.length) { fb.innerHTML = `<div class="feedback-box wrong" style="margin-top:10px;"><div class="feedback-title">먼저 보기를 선택한 뒤 Enter를 눌러주세요!</div></div>`; return; }
+      chMcqSubmitted = true;
+      const expected = [...m.answers].sort((a, b) => a - b);
+      const ok = picked.length === expected.length && picked.every((v, i) => v === expected[i]);
+      inputs.forEach(i => { i.disabled = true; });
+      box.querySelectorAll('.multi-choice-item').forEach((lbl, i) => {
+        if (expected.includes(i)) lbl.classList.add('is-correct');
+        else if (picked.includes(i)) lbl.classList.add('is-wrong');
+      });
+      if (ok) {
+        if (!state.profMcqSolved.includes(m.id)) state.profMcqSolved.push(m.id);
+        state.profMcqWrongIds = state.profMcqWrongIds.filter(id => id !== m.id);
+      } else {
+        if (!state.profMcqWrongIds.includes(m.id)) state.profMcqWrongIds.push(m.id);
+      }
+      saveState();
+      document.getElementById('btn-ch-mcq-submit').textContent = chMcqPos + 1 >= chMcqQueue.length ? '결과 보기 → (Enter)' : '다음 문제 → (Enter)';
+      fb.innerHTML = `<div class="feedback-box ${ok ? 'correct' : 'wrong'}" style="margin-top:10px;"><div class="feedback-title">${ok ? '🎉 정확해요!' : `❌ 오답! 정답 ANS: ${expected.map(x => x + 1).join(', ')}`}</div><div style="font-size:13px;">${escapeHtml(m.exp)}</div></div>`;
+    };
+    submitChMcqFn = doSubmit;
+    document.getElementById('btn-ch-mcq-submit').addEventListener('click', doSubmit);
+  }
+
+  document.addEventListener('keydown', e => {
+    const chPanel = document.getElementById('tab-chapter');
+    if (!chPanel || !chPanel.classList.contains('active') || !chMcqOpen) return;
+    if (!modal.classList.contains('hidden')) return;
+    if (chMcqPos >= chMcqQueue.length) return;
+    if (e.key === 'ArrowLeft') { e.preventDefault(); if (chMcqPos > 0) { chMcqPos--; chMcqSubmitted = false; renderChapterInlineMcq(); } }
+    else if (e.key === 'ArrowRight') { e.preventDefault(); if (chMcqPos < chMcqQueue.length) { chMcqPos++; chMcqSubmitted = false; renderChapterInlineMcq(); } }
+    else if (e.key === 'Enter' && submitChMcqFn) {
+      const ae = document.activeElement;
+      if (ae && (ae.tagName === 'BUTTON' || ae.tagName === 'A')) return;
+      e.preventDefault();
+      submitChMcqFn();
+    }
+  });
+
+  function renderChapterDaily(ch) {
+    if (!CHAPTER_META[ch]) ch = 'ch8';
+    if (activeDailyCh !== ch) { chMcqOpen = false; chMcqFilter = 'all'; }
+    activeDailyCh = ch;
+    document.querySelectorAll('#chapter-chips .chip').forEach(c => {
+      c.classList.toggle('active', c.dataset.chapter === ch);
+    });
+
+    const meta = CHAPTER_META[ch];
+    const guides = (window.STUDY_GUIDE || []).filter(g => g.ch === ch);
+    const guideDone = guides.filter(g => state.guideRead.includes(g.id)).length;
+    const fcs = (window.FLASHCARDS || []).filter(f => f.cat === ch);
+    const fcDone = fcs.filter(f => state.fcMastered.includes(f.id)).length;
+    const spItems = (window.SPEED_DRILL || []).filter(s => s.cat === ch);
+    const wuItems = (window.MUSIC_WARMUP || []).filter(w => w.ch === ch);
+    const spDone = spItems.filter(s => state.speedSolvedIds.includes(s.id)).length;
+    const mcqs = (window.PROFESSOR_MCQ || []).filter(m => m.ch === ch);
+    const mcqDone = mcqs.filter(m => (state.profMcqSolved || []).includes(m.id)).length;
+    const traces = getAllQuestions().filter(q => q.cats.includes(ch));
+    const traceDone = traces.filter(q => state.solvedIds.includes(q.id)).length;
+
+    const stage = document.getElementById('chapter-stage');
+    if (!stage) return;
+    stage.innerHTML = `
+      <div class="chapter-hero">
+        <div>
+          <h2>📅 ${escapeHtml(meta.label)} — 오늘의 100점 데일리 코스</h2>
+          <p>${escapeHtml(meta.desc)}</p>
+          <div class="chapter-hero-stats">
+            <span class="d1-pill">개념서 ${guideDone}/${guides.length}</span>
+            <span class="d1-pill">암기카드 ${fcDone}/${fcs.length}</span>
+            <span class="d1-pill">스피드 ${spDone}/${spItems.length}</span>
+            <span class="d1-pill">객관식 ${mcqDone}/${mcqs.length}</span>
+            <span class="d1-pill">출력예측 ${traceDone}/${traces.length}</span>
+          </div>
+        </div>
+        <button class="btn btn-warning btn-sm" id="ch-open-cs">📋 ${escapeHtml(meta.label)} 치트시트</button>
+      </div>
+
+      <div class="chapter-steps-grid">
+        <div class="d1-step-card">
+          <h4>1단계 · 📖 개념서 &amp; 📋 1분 치트시트</h4>
+          <p>오늘 배운 핵심 비유, 실제 C 코드, 실행 결과를 눈으로 먼저 익히고 시작하세요. (${guideDone}/${guides.length} 완료)</p>
+          <div class="chapter-quick-btns">
+            <button class="btn btn-primary btn-sm" id="ch-go-guide">📖 이 장 개념서</button>
+            <button class="btn btn-secondary btn-sm" id="ch-go-cs">📋 치트시트</button>
+          </div>
+        </div>
+        <div class="d1-step-card">
+          <h4>2단계 · 🎧 워밍업·스피드 &amp; 🔁 암기카드</h4>
+          <p>스피드 4지선다 ${spItems.length}제(워밍업 ${wuItems.length}제 포함) + 암기카드 ${fcs.length}장으로 용어를 자동반사화하세요.</p>
+          <div class="chapter-quick-btns">
+            <button class="btn btn-primary btn-sm" id="ch-go-speed">⚡ 스피드 드릴</button>
+            <button class="btn btn-secondary btn-sm" id="ch-go-fc">🔁 암기카드 (${fcDone}/${fcs.length})</button>
+          </div>
+        </div>
+        <div class="d1-step-card">
+          <h4>3단계 · ☑️ 이 장 5지선다 객관식 (${mcqs.length}제)</h4>
+          <p>5지선다·"모두 고르세요"를 이 자리에서 바로 풀고 오답만 골라 다시 복습합니다. (${mcqDone}/${mcqs.length} 정복)</p>
+          <button class="btn btn-primary btn-sm" id="ch-open-mcq">☑️ 여기서 바로 풀기</button>
+        </div>
+        <div class="d1-step-card">
+          <h4>4단계 · 🖥️ 이 장 출력값 예측 (${traces.length}제)</h4>
+          <p>MSVC 검증된 ${escapeHtml(meta.label)} C 코드를 손으로 추적하며 콘솔 출력을 정확히 맞혀보세요. (${traceDone}/${traces.length} 정복)</p>
+          <button class="btn btn-danger btn-sm" id="ch-go-trace">🖥️ 출력값 예측 시작</button>
+        </div>
+        <div class="d1-step-card">
+          <h4>5단계 · ♾️ 이 장 무한 랜덤 양치기 (1~5단계)</h4>
+          <p>숫자와 선지가 계속 바뀌는 ${escapeHtml(meta.label)} 전용 무한 드릴! 원하는 단계를 눌러 바로 반복하세요.</p>
+          <div class="chapter-quick-btns">
+            <button class="chapter-mini-btn" data-inf-st="s1">1단계 기초</button>
+            <button class="chapter-mini-btn" data-inf-st="s2">2단계 객관식</button>
+            <button class="chapter-mini-btn" data-inf-st="s3">3단계 기본출력</button>
+            <button class="chapter-mini-btn" data-inf-st="s4">4단계 킬러</button>
+            <button class="chapter-mini-btn" data-inf-st="s5">5단계 올인원</button>
+          </div>
+        </div>
+      </div>
+      <div id="chapter-inline-mcq" class="chapter-inline-mcq"></div>
+    `;
+
+    const openCs = () => { modal.classList.remove('hidden'); renderCheatsheet(ch); };
+    document.getElementById('ch-open-cs').addEventListener('click', openCs);
+    document.getElementById('ch-go-cs').addEventListener('click', openCs);
+    document.getElementById('ch-go-guide').addEventListener('click', () => {
+      jumpToTab('guide');
+      const c = document.querySelector(`#guide-filters .chip[data-ch="${ch}"]`);
+      if (c) c.click();
+    });
+    document.getElementById('ch-go-speed').addEventListener('click', () => {
+      jumpToTab('speed');
+      const c = document.querySelector(`#speed-filters .chip[data-sp="${ch}"]`);
+      if (c) c.click();
+    });
+    document.getElementById('ch-go-fc').addEventListener('click', () => {
+      jumpToTab('flashcard');
+      const c = document.querySelector(`#fc-filters .chip[data-fc="${ch}"]`);
+      if (c) c.click();
+    });
+    document.getElementById('ch-go-trace').addEventListener('click', () => {
+      jumpToTab('trace');
+      const c = document.querySelector(`#trace-filters .chip[data-cat="${ch}"]`);
+      if (c) c.click();
+    });
+    document.getElementById('ch-open-mcq').addEventListener('click', () => {
+      chMcqOpen = true;
+      chMcqFilter = 'all';
+      chMcqQueue = [...mcqs];
+      chMcqPos = 0;
+      chMcqSubmitted = false;
+      renderChapterInlineMcq();
+      document.getElementById('chapter-inline-mcq')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    });
+    stage.querySelectorAll('.chapter-mini-btn[data-inf-st]').forEach(btn => {
+      btn.addEventListener('click', () => openInfinitePreset(ch, btn.dataset.infSt));
+    });
+
+    if (chMcqOpen) renderChapterInlineMcq();
+  }
+
+  document.querySelectorAll('#chapter-chips .chip').forEach(c => {
+    c.addEventListener('click', () => renderChapterDaily(c.dataset.chapter));
+  });
 
   // 확정 객관식 유한 1문제씩 풀이 + 오답만 다시 풀기 + ←/→/Enter 키보드 지원
   let mcqFilter = 'all';
@@ -2262,6 +2643,7 @@
     renderInfinite();
     buildFcDeck('all');
     buildSpeedQueue('warmup_easy', false);
+    renderChapterDaily('ch8');
     renderD1Plan();
   }
 

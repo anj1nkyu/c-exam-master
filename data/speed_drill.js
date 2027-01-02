@@ -47,14 +47,15 @@ window.SPEED_DRILL = [
   { id: 'fs38', cat: 'ch11', q: 'typedef struct point { int x, y; } POINT; 이후 올바른 변수 선언은?', choices: ['POINT p;', 'typedef p;', 'point p;', 'struct POINT p;'], ans: 0, exp: 'typedef로 지정한 별명 POINT를 자료형처럼 바로 사용합니다.' },
   { id: 'fs39', cat: 'ch11', q: '구조체 안의 char name[10]; 멤버에 "Kim"을 넣는 올바른 코드는?', choices: ['s.name = "Kim";', 'strcpy(s.name, "Kim");', 's->name = "Kim";', 'strcmp(s.name, "Kim");'], ans: 1, exp: '배열 멤버이므로 = 대입 대신 strcpy를 써야 합니다.' },
 
-  // ch1213 (9)
-  { id: 'fs40', cat: 'ch1213', q: '파일 열기 모드 중 기존 파일 내용을 지우지 않고 끝에 이어 쓰는 모드는?', choices: ['"r"', '"w"', '"a"', '"x"'], ans: 2, exp: '"a"(append)는 기존 내용 뒤에 이어 쓰고, "w"는 기존 내용을 지웁니다.' },
-  { id: 'fs41', cat: 'ch1213', q: 'fgetc(fp)의 반환값을 저장할 변수 c의 올바른 자료형은?', choices: ['char', 'int', 'double', 'FILE*'], ans: 1, exp: 'EOF(-1)를 정상 문자와 구분하려면 반드시 int형이어야 합니다!' },
-  { id: 'fs42', cat: 'ch1213', q: 'fseek(fp, 0, SEEK_END); 직후 ftell(fp)를 호출하면 얻는 값은?', choices: ['0', '파일의 총 바이트 크기', '줄 개수', '-1'], ans: 1, exp: '파일 끝으로 이동한 뒤 현재 위치를 읽으면 파일 크기(바이트)가 됩니다.' },
-  { id: 'fs43', cat: 'ch1213', q: 'SEEK_SET, SEEK_CUR, SEEK_END의 숫자 상수 값은 순서대로?', choices: ['1, 2, 3', '0, 1, 2', '-1, 0, 1', '0, -1, 1'], ans: 1, exp: 'SEEK_SET=0(처음), SEEK_CUR=1(현재), SEEK_END=2(끝).' },
-  { id: 'fs44', cat: 'ch1213', q: 'fwrite(buf, sizeof(int), 5, fp); 가 파일에 쓰는 총 바이트 수는?', choices: ['5', '9', '20', '4'], ans: 2, exp: 'sizeof(int)(4) × 5 = 20바이트!' },
-  { id: 'fs45', cat: 'ch1213', q: 'malloc(), calloc(), realloc(), free() 를 사용하기 위한 헤더 파일은?', choices: ['<stdio.h>', '<string.h>', '<stdlib.h>', '<math.h>'], ans: 2, exp: '동적 메모리 함수 4총사는 모두 <stdlib.h>에 선언되어 있습니다.' },
-  { id: 'fs46', cat: 'ch1213', q: 'malloc이 할당에 실패했을 때 반환하는 값은?', choices: ['0이 아닌 오류코드', 'NULL', '-1', 'EOF'], ans: 1, exp: '항상 if (p == NULL) 로 실패 여부를 점검해야 합니다.' },
-  { id: 'fs47', cat: 'ch1213', q: '할당된 메모리를 모두 0으로 자동 초기화해주는 동적 할당 함수는?', choices: ['malloc', 'calloc', 'realloc', 'free'], ans: 1, exp: 'calloc(count, size)는 0으로 초기화, malloc은 쓰레기값 상태!' },
-  { id: 'fs48', cat: 'ch1213', q: 'int 5개를 동적 할당한 뒤 free(p); 를 호출하지 않으면 생기는 문제는?', choices: ['컴파일 오류', '즉시 0 초기화', '메모리 누수(memory leak)', '자동으로 배열 크기 축소'], ans: 2, exp: '반납하지 않은 힙 메모리는 계속 쌓여 메모리 누수를 일으킵니다.' }
+  // ch12 (5)
+  { id: 'fs40', cat: 'ch12', q: '파일 열기 모드 중 기존 파일 내용을 지우지 않고 끝에 이어 쓰는 모드는?', choices: ['"r"', '"w"', '"a"', '"x"'], ans: 2, exp: '"a"(append)는 기존 내용 뒤에 이어 쓰고, "w"는 기존 내용을 지웁니다.' },
+  { id: 'fs41', cat: 'ch12', q: 'fgetc(fp)의 반환값을 저장할 변수 c의 올바른 자료형은?', choices: ['char', 'int', 'double', 'FILE*'], ans: 1, exp: 'EOF(-1)를 정상 문자와 구분하려면 반드시 int형이어야 합니다!' },
+  { id: 'fs42', cat: 'ch12', q: 'fseek(fp, 0, SEEK_END); 직후 ftell(fp)를 호출하면 얻는 값은?', choices: ['0', '파일의 총 바이트 크기', '줄 개수', '-1'], ans: 1, exp: '파일 끝으로 이동한 뒤 현재 위치를 읽으면 파일 크기(바이트)가 됩니다.' },
+  { id: 'fs43', cat: 'ch12', q: 'SEEK_SET, SEEK_CUR, SEEK_END의 숫자 상수 값은 순서대로?', choices: ['1, 2, 3', '0, 1, 2', '-1, 0, 1', '0, -1, 1'], ans: 1, exp: 'SEEK_SET=0(처음), SEEK_CUR=1(현재), SEEK_END=2(끝).' },
+  { id: 'fs44', cat: 'ch12', q: 'fwrite(buf, sizeof(int), 5, fp); 가 파일에 쓰는 총 바이트 수는?', choices: ['5', '9', '20', '4'], ans: 2, exp: 'sizeof(int)(4) × 5 = 20바이트!' },
+  // ch13 (4)
+  { id: 'fs45', cat: 'ch13', q: 'malloc(), calloc(), realloc(), free() 를 사용하기 위한 헤더 파일은?', choices: ['<stdio.h>', '<string.h>', '<stdlib.h>', '<math.h>'], ans: 2, exp: '동적 메모리 함수 4총사는 모두 <stdlib.h>에 선언되어 있습니다.' },
+  { id: 'fs46', cat: 'ch13', q: 'malloc이 할당에 실패했을 때 반환하는 값은?', choices: ['0이 아닌 오류코드', 'NULL', '-1', 'EOF'], ans: 1, exp: '항상 if (p == NULL) 로 실패 여부를 점검해야 합니다.' },
+  { id: 'fs47', cat: 'ch13', q: '할당된 메모리를 모두 0으로 자동 초기화해주는 동적 할당 함수는?', choices: ['malloc', 'calloc', 'realloc', 'free'], ans: 1, exp: 'calloc(count, size)는 0으로 초기화, malloc은 쓰레기값 상태!' },
+  { id: 'fs48', cat: 'ch13', q: 'int 5개를 동적 할당한 뒤 free(p); 를 호출하지 않으면 생기는 문제는?', choices: ['컴파일 오류', '즉시 0 초기화', '메모리 누수(memory leak)', '자동으로 배열 크기 축소'], ans: 2, exp: '반납하지 않은 힙 메모리는 계속 쌓여 메모리 누수를 일으킵니다.' }
 ];
